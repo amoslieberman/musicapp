@@ -174,8 +174,20 @@ export class BrowserNode {
   async navigate(url: string): Promise<void> {
     this.ensurePageOpen();
     console.log(`[BrowserNode] Navigating to ${url}`);
+
+    let fullUrl = url;
+    if (url.startsWith('/') || url.startsWith('.')) {
+      const currentUrl = new URL(this.page!.url());
+      fullUrl = new URL(url, currentUrl).href;
+      console.log(`[BrowserNode] Resolved relative URL to: ${fullUrl}`);
+    } else if (!url.startsWith('http')) {
+      const currentUrl = new URL(this.page!.url());
+      fullUrl = new URL(url, currentUrl).href;
+      console.log(`[BrowserNode] Resolved relative URL to: ${fullUrl}`);
+    }
+
     try {
-      const response = await this.page!.goto(url, { waitUntil: "networkidle", timeout: 30000 });
+      const response = await this.page!.goto(fullUrl, { waitUntil: "networkidle", timeout: 30000 });
       console.log(`[BrowserNode] Navigation response status: ${response?.status()}`);
       console.log(`[BrowserNode] Page title: ${await this.page!.title()}`);
 
@@ -720,5 +732,91 @@ export class BrowserNode {
 
     console.log(`[BrowserNode] Inspected ${info.tag}${info.id ? `#${info.id}` : ""}`);
     return info;
+  }
+
+  async findClickableElements(
+    selector: string
+  ): Promise<
+    Array<{
+      type: string;
+      text: string;
+      selector: string;
+      href?: string;
+    }>
+  > {
+    this.ensurePageOpen();
+    console.log(`[BrowserNode] Finding clickable elements within: ${selector}`);
+
+    const clickables = (await (this.page!.evaluate as any)(
+      (sel: string) => {
+        const container = document.querySelector(sel);
+        if (!container) return [];
+
+        const results: Array<{
+          type: string;
+          text: string;
+          selector: string;
+          href?: string;
+        }> = [];
+
+        // Find all clickable elements
+        const clickables = container.querySelectorAll(
+          "a, button, [role='button'], [onclick], input[type='submit'], input[type='button']"
+        );
+
+        clickables.forEach((el, i) => {
+          const text = el.textContent?.trim().substring(0, 80) || "";
+          const tag = el.tagName.toLowerCase();
+          const href = (el as any).href || (el as any).getAttribute("href") || "";
+
+          results.push({
+            type: tag,
+            text: text || "[empty]",
+            selector: el.id
+              ? `${sel} #${el.id}`
+              : `${sel} > ${tag}:nth-of-type(${i + 1})`,
+            href: href || undefined,
+          });
+        });
+
+        return results;
+      },
+      selector
+    )) as any;
+
+    console.log(`[BrowserNode] Found ${clickables.length} clickable elements`);
+    return clickables;
+  }
+
+  async getFirstClickableLink(selector: string): Promise<string | null> {
+    this.ensurePageOpen();
+    console.log(`[BrowserNode] Getting first clickable link in: ${selector}`);
+
+    const link = (await (this.page!.evaluate as any)(
+      (sel: string) => {
+        const container = document.querySelector(sel);
+        if (!container) return null;
+
+        const link = container.querySelector("a");
+        if (!link) return null;
+
+        return (
+          link.getAttribute("href") ||
+          (link as any).href ||
+          null
+        );
+      },
+      selector
+    )) as any;
+
+    if (link) {
+      console.log(`[BrowserNode] Found link: ${link}`);
+      // Navigate to the link
+      await this.navigate(link);
+      return link;
+    }
+
+    console.log(`[BrowserNode] No clickable link found in ${selector}`);
+    return null;
   }
 }

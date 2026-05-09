@@ -150,6 +150,29 @@ export class ExecutorNode {
         },
       },
       {
+        name: "find_clickable",
+        description:
+          "Find all clickable elements (links, buttons) within a container element. Use this when you need to click on something nested inside another element.",
+        parameters: {
+          selector: {
+            type: "string",
+            description:
+              "CSS selector of the container to search for clickable elements",
+          },
+        },
+      },
+      {
+        name: "navigate_to_link",
+        description:
+          "Navigate to the first link found within an element. Use this when an article or container has a link you need to follow.",
+        parameters: {
+          selector: {
+            type: "string",
+            description: "CSS selector of the element containing the link",
+          },
+        },
+      },
+      {
         name: "extract_structured",
         description:
           "Extract structured data from multiple elements using a schema (e.g., extract headlines, URLs, dates from articles)",
@@ -273,6 +296,13 @@ PATTERN FOR DATA EXTRACTION TASKS (e.g., "get 5 news stories"):
 5. If extraction returns 0 records, use inspect_element() again to verify structure
 6. DO NOT repeatedly call get_page_structure() - it only shows direct children, use inspect_element() instead
 7. When you have enough data, call complete() with what you found
+
+PATTERN FOR CLICKING NESTED ELEMENTS (articles, cards, etc):
+1. find_nodes() to locate the container (article, card, etc)
+2. If click() fails on the container:
+   - Use find_clickable() to see what's clickable inside
+   - Use navigate_to_link() to follow the link
+   - OR use click() on the specific clickable element selector
 
 PATTERN FOR FORM/INTERACTION TASKS:
 1. find_nodes() to locate form fields or buttons
@@ -484,6 +514,35 @@ What is the most important tool to call next?`;
             result = `Element not found: ${selector}`;
           } else {
             result = `${info.tag}${info.id ? `#${info.id}` : ""}${info.classes.length > 0 ? `.${info.classes.join(".")}` : ""} | Text: "${info.text.substring(0, 100)}" | Classes: ${info.classes.join(", ")}`;
+          }
+          break;
+        }
+
+        case "find_clickable": {
+          const selector = parameters.selector as string;
+          const clickables =
+            await this.browserNode.findClickableElements(selector);
+
+          if (clickables.length === 0) {
+            result = `No clickable elements found in ${selector}`;
+          } else {
+            const summary = clickables
+              .slice(0, 5)
+              .map((c) => `${c.type}: "${c.text}"`)
+              .join(" | ");
+            result = `Found ${clickables.length} clickable elements: ${summary}`;
+          }
+          break;
+        }
+
+        case "navigate_to_link": {
+          const selector = parameters.selector as string;
+          const link = await this.browserNode.getFirstClickableLink(selector);
+
+          if (link) {
+            result = `Navigated to link from ${selector}: ${link}`;
+          } else {
+            result = `No clickable link found in ${selector}`;
           }
           break;
         }
