@@ -349,6 +349,27 @@ What is the most important tool to call next?`;
     console.log("\n[ExecutorNode] Calling OpenAI...");
     console.log(`[ExecutorNode] Iteration: ${this.state.iteration}`);
 
+    // Log the request being sent
+    const requestBody = {
+      model: this.model,
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt },
+      ],
+      temperature: 0.7,
+      max_tokens: 500,
+    };
+
+    console.log("\n[OpenAI Request Details]");
+    console.log(`Model: ${requestBody.model}`);
+    console.log(`System prompt length: ${systemPrompt.length} chars`);
+    console.log(`User prompt:\n${userPrompt}\n`);
+    console.log(`State summary:`);
+    console.log(`  - Iteration: ${this.state.iteration}`);
+    console.log(`  - Current URL: ${this.state.current_url}`);
+    console.log(`  - Actions taken: ${this.state.actions_taken.length}`);
+    console.log(`  - Extracted records: ${Object.keys(this.state.extracted_data).length}`);
+
     try {
       const response = await fetch("https://api.openai.com/v1/chat/completions", {
         method: "POST",
@@ -356,15 +377,7 @@ What is the most important tool to call next?`;
           "Content-Type": "application/json",
           Authorization: `Bearer ${this.openaiApiKey}`,
         },
-        body: JSON.stringify({
-          model: this.model,
-          messages: [
-            { role: "system", content: systemPrompt },
-            { role: "user", content: userPrompt },
-          ],
-          temperature: 0.7,
-          max_tokens: 500,
-        }),
+        body: JSON.stringify(requestBody),
       });
 
       if (!response.ok) {
@@ -377,6 +390,9 @@ What is the most important tool to call next?`;
       };
       const content = data.choices[0].message.content;
 
+      console.log("\n[OpenAI Response]");
+      console.log(content);
+
       // Parse JSON response
       const jsonMatch = content.match(/\{[\s\S]*\}/);
       if (!jsonMatch) {
@@ -384,7 +400,7 @@ What is the most important tool to call next?`;
       }
 
       const decision = JSON.parse(jsonMatch[0]) as LLMToolDecision;
-      console.log("[ExecutorNode] LLM Decision:");
+      console.log("\n[ExecutorNode] LLM Decision Parsed:");
       console.log(`  Tool: ${decision.tool_name}`);
       console.log(`  Reasoning: ${decision.reasoning}`);
       console.log(`  Complete: ${decision.is_complete}`);
