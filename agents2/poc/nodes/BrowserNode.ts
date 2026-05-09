@@ -853,71 +853,52 @@ export class BrowserNode {
     this.ensurePageOpen();
     console.log("[BrowserNode] Auto-observing page structure...");
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const observation = (await (this.page!.evaluate as any)(() => {
       // Find main content area
-      const mainContent =
+      const mainContent: any =
         document.querySelector("main") ||
         document.querySelector("[role='main']") ||
         document.querySelector("article") ||
         document.body;
 
       // Helper: get element preview
-      const getPreview = (el: Element, maxLen = 80): string => {
-        const text = el.textContent?.trim() || "";
-        return text.substring(0, maxLen).replace(/\n/g, " ");
-      };
-
-      // Helper: compute selector
-      const computeSelector = (el: Element, parent: Element | null = null): string => {
-        if (el.id) return `#${el.id}`;
-        const classes = Array.from(el.classList)
-          .slice(0, 2)
-          .join(".");
-        const base =
-          el.tagName.toLowerCase() + (classes ? "." + classes : "");
-        if (!parent) return base;
-        if (parent === document.body || parent === document.documentElement) {
-          return base;
-        }
-        return `${parent.tagName.toLowerCase()} ${base}`;
+      const getPreview = (el: any, maxLen?: number): string => {
+        const text = el.textContent ? el.textContent.trim() : "";
+        return text.substring(0, maxLen || 80).replace(/\n/g, " ");
       };
 
       // 1. Top sections: direct children of main/body
       const topSections: any[] = [];
       const sectionParent = mainContent === document.body ? document.body : mainContent;
       const children = Array.from(sectionParent.children);
-      children.slice(0, 10).forEach((child) => {
+      children.slice(0, 10).forEach((child: any) => {
         topSections.push({
-          selector: computeSelector(child as Element, sectionParent),
-          tag: (child as Element).tagName.toLowerCase(),
-          preview: getPreview(child as Element),
-          childCount: (child as Element).children.length,
+          selector: child.id ? "#" + child.id : child.tagName.toLowerCase(),
+          tag: child.tagName.toLowerCase(),
+          preview: getPreview(child),
+          childCount: child.children.length,
         });
       });
 
       // 2. Repeated containers: tags that appear 3+ times
-      const tagCounts: Record<string, Element[]> = {};
+      const tagCounts: Record<string, any[]> = {};
       const allElements = document.querySelectorAll("*");
-      allElements.forEach((el) => {
+      allElements.forEach((el: any) => {
         const tag = el.tagName.toLowerCase();
         if (!tagCounts[tag]) tagCounts[tag] = [];
         tagCounts[tag].push(el);
       });
 
       const repeatedContainers: any[] = [];
-      Object.entries(tagCounts).forEach(([tag, elements]) => {
+      Object.entries(tagCounts).forEach(([tag, elements]: [string, any[]]) => {
         if (elements.length >= 3 && elements.length <= 50) {
-          // Likely article/story cards are these common tags
-          if (
-            ["article", "section", "div", "li", "tr"].includes(tag) &&
-            tag !== "div"
-          ) {
-            const first = elements[0] as HTMLElement;
+          if (["article", "section", "li", "tr"].includes(tag)) {
+            const first = elements[0];
             if (first.offsetHeight > 50 && first.offsetWidth > 100) {
-              // Likely a content container
               repeatedContainers.push({
                 selector: tag,
-                count: Math.min(elements.length, 20), // cap at 20
+                count: Math.min(elements.length, 20),
                 preview: getPreview(first),
               });
             }
@@ -930,8 +911,8 @@ export class BrowserNode {
       const links = mainContent.querySelectorAll("a");
       Array.from(links)
         .slice(0, 8)
-        .forEach((link) => {
-          const href = link.getAttribute("href") || (link as any).href;
+        .forEach((link: any) => {
+          const href = link.getAttribute("href") || link.href;
           if (href) {
             topLinks.push({
               text: (link.textContent || "").trim().substring(0, 60),
@@ -946,10 +927,10 @@ export class BrowserNode {
       return {
         url: window.location.href,
         title: document.title,
-        topSections,
-        repeatedContainers,
-        topLinks,
-        hasForms,
+        topSections: topSections,
+        repeatedContainers: repeatedContainers,
+        topLinks: topLinks,
+        hasForms: hasForms,
       };
     })) as PageObservation;
 
