@@ -47,22 +47,19 @@ describe("ExecutorNode - OODA Loop Brain", () => {
       const prompt =
         "Navigate to Wikipedia main page and find a link about the Treaty of London, then click on it";
 
-      const finalState = await executor.execute(prompt);
+      const result = await executor.execute(prompt);
 
-      console.log("\n📊 FINAL STATE SUMMARY:");
-      console.log(`  URL: ${finalState.current_url}`);
-      console.log(`  Title: ${finalState.page_title}`);
-      console.log(`  Iterations: ${finalState.iteration}`);
-      console.log(`  Actions taken: ${finalState.actions_taken.length}`);
-      console.log(`  Actions:`);
-      finalState.actions_taken.forEach((action, i) => {
-        console.log(`    ${i + 1}. ${action.tool} - ${action.result}`);
-      });
+      console.log("\n📊 RESULT SUMMARY:");
+      console.log(`  URL: ${result.currentUrl}`);
+      console.log(`  Steps: ${result.stepsExecuted}`);
+      console.log(`  LLM calls: ${result.llmCallsMade}`);
+      console.log(`  Success: ${result.success}`);
+      console.log("\n📝 Summary:\n");
+      console.log(result.summary);
       console.log();
 
-      expect(finalState.current_url).toBeDefined();
-      expect(finalState.iteration).toBeGreaterThan(0);
-      expect(finalState.iteration).toBeLessThanOrEqual(20);
+      expect(result.currentUrl).toBeDefined();
+      expect(result.stepsExecuted).toBeGreaterThan(0);
     }, 180000); // 3 minutes max
 
     it("should search and extract data from a page", async () => {
@@ -71,36 +68,38 @@ describe("ExecutorNode - OODA Loop Brain", () => {
       const prompt =
         "Go to example.com, observe the page structure, and extract all text content";
 
-      const finalState = await executor.execute(prompt);
+      const result = await executor.execute(prompt);
 
-      console.log("\n📊 FINAL STATE:");
-      console.log(`  URL: ${finalState.current_url}`);
-      console.log(`  Actions: ${finalState.actions_taken.length}`);
-      console.log(`  Extracted data keys: ${Object.keys(finalState.extracted_data)}`);
+      console.log("\n📊 RESULT:");
+      console.log(`  URL: ${result.currentUrl}`);
+      console.log(`  Records extracted: ${result.data.length}`);
+      console.log(`  Success: ${result.success}`);
       console.log();
 
-      expect(finalState.current_url).toContain("example.com");
-      expect(finalState.extracted_data).toBeDefined();
+      expect(result.currentUrl).toContain("example.com");
+      expect(result.data).toBeDefined();
     }, 120000); // 2 minutes max
   });
 
-  describe("State Management", () => {
-    it("should maintain execution state across iterations", async () => {
-      console.log("\n--- Test 3: State Maintenance ---\n");
+  describe("Result Formatting", () => {
+    it("should return a well-formatted TaskResult", async () => {
+      console.log("\n--- Test 3: Result Formatting ---\n");
 
-      const prompt = "Navigate to example.com and observe the page";
+      const prompt = "Navigate to example.com";
 
-      const finalState = await executor.execute(prompt);
+      const result = await executor.execute(prompt);
 
-      // Check state structure
-      expect(finalState.prompt).toBe(prompt);
-      expect(finalState.current_url).toBeDefined();
-      expect(finalState.page_title).toBeDefined();
-      expect(Array.isArray(finalState.actions_taken)).toBe(true);
-      expect(Array.isArray(finalState.exploration_path)).toBe(true);
-      expect(Array.isArray(finalState.recent_discoveries)).toBe(true);
+      // Check result structure
+      expect(result.goal).toBe(prompt);
+      expect(result.currentUrl).toBeDefined();
+      expect(result.summary).toBeDefined();
+      expect(typeof result.success).toBe("boolean");
+      expect(typeof result.stepsExecuted).toBe("number");
+      expect(typeof result.llmCallsMade).toBe("number");
+      expect(Array.isArray(result.data)).toBe(true);
 
-      console.log("\n✓ State structure verified\n");
+      console.log("\n✓ Result structure verified\n");
+      console.log("Summary:\n", result.summary);
     }, 120000);
   });
 });

@@ -1,8 +1,7 @@
-export { BrowserNode, ElementInfo, StructuredData } from "./BrowserNode";
+export { BrowserNode, ElementInfo, StructuredData, PageObservation } from "./BrowserNode";
 export { PageModel, PageModelData } from "./PageModel";
 export {
   ExecutorNode,
-  ExecutionState,
-  LLMToolDecision,
-  ToolDefinition,
+  TaskResult,
+  PlanStep,
 } from "./ExecutorNode";

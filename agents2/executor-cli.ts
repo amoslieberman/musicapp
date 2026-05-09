@@ -27,28 +27,18 @@ async function runExecutor(prompt: string): Promise<void> {
     console.log("RESULTS");
     console.log("════════════════════════════════════════\n");
 
-    console.log(`✓ Final URL: ${result.current_url}`);
-    console.log(`✓ Title: ${result.page_title}`);
-    console.log(`✓ Iterations: ${result.iteration}`);
-    console.log(`✓ Total actions: ${result.actions_taken.length}`);
+    // Print the formatted markdown summary
+    console.log(result.summary);
 
-    if (result.actions_taken.length > 0) {
-      console.log("\nActions taken:");
-      result.actions_taken.forEach((action, i) => {
-        console.log(
-          `  ${i + 1}. ${action.tool.padEnd(20)} → ${action.result}`
-        );
-      });
-    }
+    console.log(`\nFinal URL: ${result.currentUrl}`);
+    console.log(`Steps executed: ${result.stepsExecuted}`);
+    console.log(`LLM calls: ${result.llmCallsMade}`);
+    console.log(`Records extracted: ${result.data.length}`);
 
-    if (Object.keys(result.extracted_data).length > 0) {
-      console.log("\nExtracted data:");
-      Object.entries(result.extracted_data).forEach(([key, value]) => {
-        const strValue =
-          typeof value === "string"
-            ? value.substring(0, 100)
-            : JSON.stringify(value).substring(0, 100);
-        console.log(`  ${key}: ${strValue}...`);
+    if (result.data.length > 0) {
+      console.log("\nExtracted records:");
+      result.data.forEach((record, i) => {
+        console.log(`  ${i + 1}. ${JSON.stringify(record)}`);
       });
     }
 

@@ -42,6 +42,27 @@ export interface PageStructureNode {
   attributes: Record<string, string>;
 }
 
+export interface PageObservation {
+  url: string;
+  title: string;
+  topSections: Array<{
+    selector: string;
+    tag: string;
+    preview: string;
+    childCount: number;
+  }>;
+  repeatedContainers: Array<{
+    selector: string;
+    count: number;
+    preview: string;
+  }>;
+  topLinks: Array<{
+    text: string;
+    href: string;
+  }>;
+  hasForms: boolean;
+}
+
 export class BrowserNode {
   private static instance: BrowserNode | null = null;
   private browser: Browser | null = null;
@@ -607,7 +628,15 @@ export class BrowserNode {
           Object.entries(sch).forEach(([fieldName, fieldSelector]: any) => {
             const fieldElement = container.querySelector(fieldSelector);
             if (fieldElement) {
-              record[fieldName] = fieldElement.textContent?.trim() || "";
+              // For link fields, extract href; otherwise extract text
+              if (fieldSelector.includes("[href]") || fieldElement.tagName === "A") {
+                const href = (fieldElement as any).href || fieldElement.getAttribute("href");
+                if (href) {
+                  record[fieldName] = href;
+                }
+              } else {
+                record[fieldName] = fieldElement.textContent?.trim() || "";
+              }
             }
           });
 
@@ -818,5 +847,115 @@ export class BrowserNode {
 
     console.log(`[BrowserNode] No clickable link found in ${selector}`);
     return null;
+  }
+
+  async autoObservePage(): Promise<PageObservation> {
+    this.ensurePageOpen();
+    console.log("[BrowserNode] Auto-observing page structure...");
+
+    const observation = (await (this.page!.evaluate as any)(() => {
+      // Find main content area
+      const mainContent =
+        document.querySelector("main") ||
+        document.querySelector("[role='main']") ||
+        document.querySelector("article") ||
+        document.body;
+
+      // Helper: get element preview
+      const getPreview = (el: Element, maxLen = 80): string => {
+        const text = el.textContent?.trim() || "";
+        return text.substring(0, maxLen).replace(/\n/g, " ");
+      };
+
+      // Helper: compute selector
+      const computeSelector = (el: Element, parent: Element | null = null): string => {
+        if (el.id) return `#${el.id}`;
+        const classes = Array.from(el.classList)
+          .slice(0, 2)
+          .join(".");
+        const base =
+          el.tagName.toLowerCase() + (classes ? "." + classes : "");
+        if (!parent) return base;
+        if (parent === document.body || parent === document.documentElement) {
+          return base;
+        }
+        return `${parent.tagName.toLowerCase()} ${base}`;
+      };
+
+      // 1. Top sections: direct children of main/body
+      const topSections: any[] = [];
+      const sectionParent = mainContent === document.body ? document.body : mainContent;
+      const children = Array.from(sectionParent.children);
+      children.slice(0, 10).forEach((child) => {
+        topSections.push({
+          selector: computeSelector(child as Element, sectionParent),
+          tag: (child as Element).tagName.toLowerCase(),
+          preview: getPreview(child as Element),
+          childCount: (child as Element).children.length,
+        });
+      });
+
+      // 2. Repeated containers: tags that appear 3+ times
+      const tagCounts: Record<string, Element[]> = {};
+      const allElements = document.querySelectorAll("*");
+      allElements.forEach((el) => {
+        const tag = el.tagName.toLowerCase();
+        if (!tagCounts[tag]) tagCounts[tag] = [];
+        tagCounts[tag].push(el);
+      });
+
+      const repeatedContainers: any[] = [];
+      Object.entries(tagCounts).forEach(([tag, elements]) => {
+        if (elements.length >= 3 && elements.length <= 50) {
+          // Likely article/story cards are these common tags
+          if (
+            ["article", "section", "div", "li", "tr"].includes(tag) &&
+            tag !== "div"
+          ) {
+            const first = elements[0] as HTMLElement;
+            if (first.offsetHeight > 50 && first.offsetWidth > 100) {
+              // Likely a content container
+              repeatedContainers.push({
+                selector: tag,
+                count: Math.min(elements.length, 20), // cap at 20
+                preview: getPreview(first),
+              });
+            }
+          }
+        }
+      });
+
+      // 3. Top links in main content
+      const topLinks: any[] = [];
+      const links = mainContent.querySelectorAll("a");
+      Array.from(links)
+        .slice(0, 8)
+        .forEach((link) => {
+          const href = link.getAttribute("href") || (link as any).href;
+          if (href) {
+            topLinks.push({
+              text: (link.textContent || "").trim().substring(0, 60),
+              href: href,
+            });
+          }
+        });
+
+      // 4. Check for forms
+      const hasForms = document.querySelector("form") !== null;
+
+      return {
+        url: window.location.href,
+        title: document.title,
+        topSections,
+        repeatedContainers,
+        topLinks,
+        hasForms,
+      };
+    })) as PageObservation;
+
+    console.log(
+      `[BrowserNode] Observed page: ${observation.repeatedContainers.length} repeated container types, ${observation.topLinks.length} links`
+    );
+    return observation;
   }
 }
