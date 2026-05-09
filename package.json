@@ -28,5 +28,7 @@
     "typescript": "^5.0.0",
     "vitest": "^1.0.0"
   },
-  "dependencies": {}
+  "dependencies": {
+    "playwright": "^1.45.0"
+  }
 }

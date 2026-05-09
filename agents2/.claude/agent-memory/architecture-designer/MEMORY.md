@@ -1,0 +1,1 @@
+- [Project Context](project_context.md) — Browser automation agent with OODA-loop ExecutorNode, shifting from full-page extraction to tree-based DOM exploration
