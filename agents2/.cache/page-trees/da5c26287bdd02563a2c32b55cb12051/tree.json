@@ -5,30 +5,122 @@
   "tag": "body",
   "classes": [],
   "depth": 0,
-  "preview": "var dd={'rt':'i','cid':'AHrlqAAAAAMAlSK75ibfh_0A-0aT2w==','hsh':'2013457ADA70C67D6A4123E0A76873','b':1979720,'s':43909,'e':'2bffe099ee84f6d5bf3e39ab9b8397b6b378fc232c10182b91d62d7fbbcc5192fa9f8545d37e",
-  "childCount": 3,
+  "preview": "Skip to main contentExclusive news, data and analytics for financial market professionalsLearn more aboutRefinitivWorldBrowse WorldAfricaAmericasAsia PacificChinaEuropeIndiaIran WarIsrael and Hamas at",
+  "childCount": 6,
   "isExpanded": false,
   "children": [
     {
       "id": "body-child-0",
-      "type": "leaf",
-      "selector": "body > script",
+      "type": "section",
+      "selector": "body > div.fusion-app",
       "depth": 1,
-      "tag": "script",
-      "classes": [],
-      "preview": "var dd={'rt':'i','cid':'AHrlqAAAAAMAlSK75ibfh_0A-0aT2w==','hsh':'2013457ADA70C67D6A4123E0A76873','b':1979720,'s':43909,'e':'2bffe099ee84f6d5bf3e39ab9b8397b6b378fc232c10182b91d62d7fbbcc5192fa9f8545d37e",
-      "childCount": 0,
+      "tag": "div",
+      "classes": [
+        "fusion-app"
+      ],
+      "preview": "Skip to main contentExclusive news, data and analytics for financial market professionalsLearn more aboutRefinitivWorldBrowse WorldAfricaAmericasAsia PacificChinaEuropeIndiaIran WarIsrael and Hamas at",
+      "childCount": 7,
       "isExpanded": false,
       "children": [
         {
-          "id": "body > script-content-0",
+          "id": "body > div.fusion-app-child-0",
           "type": "leaf",
-          "selector": "script",
+          "selector": "body > div.fusion-app > a.button-module__link__A3sD0.button-module__secondary__70gBu",
           "depth": 2,
-          "tag": "script",
+          "tag": "a",
+          "classes": [
+            "button-module__link__A3sD0",
+            "button-module__secondary__70gBu",
+            "button-module__round__QDFgq",
+            "button-module__w_auto__Sem-F",
+            "text-button-module__container__i-tuI",
+            "skip-to-link-module__skiptolink__58Bc4"
+          ],
+          "preview": "Skip to main content",
+          "childCount": 1,
+          "isExpanded": false
+        },
+        {
+          "id": "body > div.fusion-app-child-1",
+          "type": "repeated",
+          "selector": "body > div.fusion-app > div.leaderboard-module__container__0Okmp",
+          "depth": 2,
+          "tag": "div",
+          "classes": [
+            "leaderboard-module__container__0Okmp"
+          ],
+          "preview": "",
+          "childCount": 1,
+          "isExpanded": false,
+          "structure": {}
+        },
+        {
+          "id": "body > div.fusion-app-child-2",
+          "type": "repeated",
+          "selector": "body > div.fusion-app > div.refinitiv-promo-bar-module__container__lbSKl",
+          "depth": 2,
+          "tag": "div",
+          "classes": [
+            "refinitiv-promo-bar-module__container__lbSKl"
+          ],
+          "preview": "Exclusive news, data and analytics for financial market professionalsLearn more aboutRefinitiv",
+          "childCount": 1,
+          "isExpanded": false,
+          "structure": {
+            "title": {
+              "selector": "div.refinitiv-promo-bar-module__inner__5VwdI",
+              "sample": "Exclusive news, data and analytics for financial market professionalsLearn more aboutRefinitiv",
+              "tag": "div"
+            }
+          }
+        },
+        {
+          "id": "body > div.fusion-app-child-3",
+          "type": "section",
+          "selector": "body > div.fusion-app > header",
+          "depth": 2,
+          "tag": "header",
           "classes": [],
-          "preview": "var dd={'rt':'i','cid':'AHrlqAAAAAMAlSK75ibfh_0A-0aT2w==','hsh':'2013457ADA70C67D6A4123E0A76873','b':1979720,'s':43909,'e':'2bffe099ee84f6d5bf3e39ab9b8397b6b378fc232c10182b91d62d7fbbcc5192fa9f8545d37e",
-          "childCount": 0,
+          "preview": "WorldBrowse WorldAfricaAmericasAsia PacificChinaEuropeIndiaIran WarIsrael and Hamas at WarJapanMiddle EastUkraine and Russia at WarUnited KingdomUnited StatesReuters NEXT New YorkBusinessBrowse Busine",
+          "childCount": 1,
+          "isExpanded": false
+        },
+        {
+          "id": "body > div.fusion-app-child-4",
+          "type": "repeated",
+          "selector": "body > div.fusion-app > div.market-bar-module__border-container__-ff-3.spacing-container-module__container__pUI7w",
+          "depth": 2,
+          "tag": "div",
+          "classes": [
+            "market-bar-module__border-container__-ff-3",
+            "spacing-container-module__container__pUI7w"
+          ],
+          "preview": "trading higherPositiveSPX7,398.93+0.84%Positivetrading higherPositiveIXIC26,247.08+1.71%Positivetrading higherPositiveDJI49,609.16+0.02%Positivetrading lowerNegativeSTOXX612.14-0.69%Negativetrading lo",
+          "childCount": 1,
+          "isExpanded": false
+        },
+        {
+          "id": "body > div.fusion-app-child-5",
+          "type": "section",
+          "selector": "body > div.fusion-app > main.slices-layout-module__main__kM1Ex",
+          "depth": 2,
+          "tag": "main",
+          "classes": [
+            "slices-layout-module__main__kM1Ex"
+          ],
+          "preview": "14 mins agoUS, Iran no closer to ending war as Qatari tanker sails toward Strait of HormuzA state of relative calm prevailed around the Strait of Hormuz after days of sporadic flare-ups, as the United",
+          "childCount": 52,
+          "isExpanded": false
+        },
+        {
+          "id": "body > div.fusion-app-child-6",
+          "type": "section",
+          "selector": "body > div.fusion-app > footer",
+          "depth": 2,
+          "tag": "footer",
+          "classes": [],
+          "preview": "Site IndexLatestHomeAuthorsTopic SitemapArchiveArticle SitemapMediaVideosPicturesGraphicsPodcastsLatestHomeAuthorsTopic SitemapArchiveArticle SitemapBrowseWorldBusinessMarketsSustainabilityLegalBreaki",
+          "childCount": 4,
           "isExpanded": false
         }
       ]
@@ -36,23 +128,113 @@
     {
       "id": "body-child-1",
       "type": "leaf",
-      "selector": "body > script",
+      "selector": "body > div",
       "depth": 1,
-      "tag": "script",
+      "tag": "div",
       "classes": [],
       "preview": "",
       "childCount": 0,
       "isExpanded": false,
       "children": [
         {
-          "id": "body > script-content-0",
+          "id": "body > div-child-0",
           "type": "leaf",
-          "selector": "script",
+          "selector": "body > div > a.button-module__link__A3sD0.button-module__secondary__70gBu",
           "depth": 2,
-          "tag": "script",
+          "tag": "a",
+          "classes": [
+            "button-module__link__A3sD0",
+            "button-module__secondary__70gBu",
+            "button-module__round__QDFgq",
+            "button-module__w_auto__Sem-F",
+            "text-button-module__container__i-tuI",
+            "skip-to-link-module__skiptolink__58Bc4"
+          ],
+          "preview": "Skip to main content",
+          "childCount": 1,
+          "isExpanded": false
+        },
+        {
+          "id": "body > div-child-1",
+          "type": "repeated",
+          "selector": "body > div > div.leaderboard-module__container__0Okmp",
+          "depth": 2,
+          "tag": "div",
+          "classes": [
+            "leaderboard-module__container__0Okmp"
+          ],
+          "preview": "",
+          "childCount": 1,
+          "isExpanded": false,
+          "structure": {}
+        },
+        {
+          "id": "body > div-child-2",
+          "type": "repeated",
+          "selector": "body > div > div.refinitiv-promo-bar-module__container__lbSKl",
+          "depth": 2,
+          "tag": "div",
+          "classes": [
+            "refinitiv-promo-bar-module__container__lbSKl"
+          ],
+          "preview": "Exclusive news, data and analytics for financial market professionalsLearn more aboutRefinitiv",
+          "childCount": 1,
+          "isExpanded": false,
+          "structure": {
+            "title": {
+              "selector": "div.refinitiv-promo-bar-module__inner__5VwdI",
+              "sample": "Exclusive news, data and analytics for financial market professionalsLearn more aboutRefinitiv",
+              "tag": "div"
+            }
+          }
+        },
+        {
+          "id": "body > div-child-3",
+          "type": "section",
+          "selector": "body > div > header",
+          "depth": 2,
+          "tag": "header",
           "classes": [],
-          "preview": "var dd={'rt':'i','cid':'AHrlqAAAAAMAlSK75ibfh_0A-0aT2w==','hsh':'2013457ADA70C67D6A4123E0A76873','b':1979720,'s':43909,'e':'2bffe099ee84f6d5bf3e39ab9b8397b6b378fc232c10182b91d62d7fbbcc5192fa9f8545d37e",
-          "childCount": 0,
+          "preview": "WorldBrowse WorldAfricaAmericasAsia PacificChinaEuropeIndiaIran WarIsrael and Hamas at WarJapanMiddle EastUkraine and Russia at WarUnited KingdomUnited StatesReuters NEXT New YorkBusinessBrowse Busine",
+          "childCount": 1,
+          "isExpanded": false
+        },
+        {
+          "id": "body > div-child-4",
+          "type": "repeated",
+          "selector": "body > div > div.market-bar-module__border-container__-ff-3.spacing-container-module__container__pUI7w",
+          "depth": 2,
+          "tag": "div",
+          "classes": [
+            "market-bar-module__border-container__-ff-3",
+            "spacing-container-module__container__pUI7w"
+          ],
+          "preview": "trading higherPositiveSPX7,398.93+0.84%Positivetrading higherPositiveIXIC26,247.08+1.71%Positivetrading higherPositiveDJI49,609.16+0.02%Positivetrading lowerNegativeSTOXX612.14-0.69%Negativetrading lo",
+          "childCount": 1,
+          "isExpanded": false
+        },
+        {
+          "id": "body > div-child-5",
+          "type": "section",
+          "selector": "body > div > main.slices-layout-module__main__kM1Ex",
+          "depth": 2,
+          "tag": "main",
+          "classes": [
+            "slices-layout-module__main__kM1Ex"
+          ],
+          "preview": "14 mins agoUS, Iran no closer to ending war as Qatari tanker sails toward Strait of HormuzA state of relative calm prevailed around the Strait of Hormuz after days of sporadic flare-ups, as the United",
+          "childCount": 52,
+          "isExpanded": false
+        },
+        {
+          "id": "body > div-child-6",
+          "type": "section",
+          "selector": "body > div > footer",
+          "depth": 2,
+          "tag": "footer",
+          "classes": [],
+          "preview": "Site IndexLatestHomeAuthorsTopic SitemapArchiveArticle SitemapMediaVideosPicturesGraphicsPodcastsLatestHomeAuthorsTopic SitemapArchiveArticle SitemapBrowseWorldBusinessMarketsSustainabilityLegalBreaki",
+          "childCount": 4,
           "isExpanded": false
         }
       ]
@@ -60,26 +242,203 @@
     {
       "id": "body-child-2",
       "type": "leaf",
+      "selector": "body > script",
+      "depth": 1,
+      "tag": "script",
+      "classes": [],
+      "preview": "window.Fusion=window.Fusion||{};Fusion.arcSite=\"reuters\";Fusion.contextPath=\"/pf\";Fusion.mxId=\"00000000\";Fusion.deployment=\"362\";Fusion.globalContent={\"statusCode\":200,\"message\":\"Success\",\"result\":{\"p",
+      "childCount": 0,
+      "isExpanded": false,
+      "children": [
+        {
+          "id": "body > script-content-0",
+          "type": "repeated",
+          "selector": "section.story-cluster-module__container__RMK2u.divider-container-module__container__MpXC-",
+          "depth": 2,
+          "tag": "section",
+          "classes": [
+            "story-cluster-module__container__RMK2u",
+            "divider-container-module__container__MpXC-",
+            "default",
+            "divider-container-module__narrow-desktop-only__m5qBM"
+          ],
+          "preview": "14 mins agoUS, Iran no closer to ending war as Qatari tanker sails toward Strait of HormuzA state of relative calm prevailed around the Strait of Hormuz after days of sporadic flare-ups, as the United States waited for Iran's ‌response to its latest proposals.A billboard with a graphic design about ",
+          "childCount": 1,
+          "isExpanded": false,
+          "structure": {
+            "title": {
+              "selector": "ul.story-cluster-module__tpl-story-cluster__A9NtL.story-cluster-module__for-3-with-module__Mg34Z",
+              "sample": "14 mins agoUS, Iran no closer to ending war as Qatari tanker sails toward Strait of HormuzA state of",
+              "tag": "ul"
+            }
+          }
+        },
+        {
+          "id": "body > script-content-1",
+          "type": "section",
+          "selector": "div.divider-container-module__container__MpXC-.default",
+          "depth": 2,
+          "tag": "div",
+          "classes": [
+            "divider-container-module__container__MpXC-",
+            "default",
+            "divider-container-module__below-wide-desktop__PpFGj",
+            "four-section-module__container__w0Vu-",
+            "default"
+          ],
+          "preview": "More Top Stories6 hours agoPutin says he thinks Russia-Ukraine war is coming to an end16 mins agoTwelve Pakistani police officers killed in car bombing and shootout2 hours agoAustralia's Trump-aligned",
+          "childCount": 2,
+          "isExpanded": false
+        },
+        {
+          "id": "body > script-content-2",
+          "type": "repeated",
+          "selector": "section.story-cluster-module__container__RMK2u.divider-container-module__container__MpXC-",
+          "depth": 2,
+          "tag": "section",
+          "classes": [
+            "story-cluster-module__container__RMK2u",
+            "divider-container-module__container__MpXC-",
+            "default",
+            "divider-container-module__narrow-desktop-only__m5qBM"
+          ],
+          "preview": "14 mins agoUS, Iran no closer to ending war as Qatari tanker sails toward Strait of HormuzA state of relative calm prevailed around the Strait of Hormuz after days of sporadic flare-ups, as the United States waited for Iran's ‌response to its latest proposals.A billboard with a graphic design about ",
+          "childCount": 2,
+          "isExpanded": false,
+          "structure": {
+            "title": {
+              "selector": "ul.story-cluster-module__tpl-story-cluster__A9NtL.story-cluster-module__for-3-with-module__Mg34Z",
+              "sample": "14 mins agoUS, Iran no closer to ending war as Qatari tanker sails toward Strait of HormuzA state of",
+              "tag": "ul"
+            }
+          }
+        },
+        {
+          "id": "body > script-content-3",
+          "type": "repeated",
+          "selector": "section.story-cluster-module__container__RMK2u.divider-container-module__container__MpXC-",
+          "depth": 2,
+          "tag": "section",
+          "classes": [
+            "story-cluster-module__container__RMK2u",
+            "divider-container-module__container__MpXC-",
+            "default",
+            "divider-container-module__narrow-desktop-only__m5qBM"
+          ],
+          "preview": "EnvironmentBank managers against deforestationGrain traders' green pledges face skepticismSoy traders abandon protection pact16 hours agoHow China's evolving consumer habits may protect the Amazon rai",
+          "childCount": 2,
+          "isExpanded": false
+        },
+        {
+          "id": "body > script-content-4",
+          "type": "repeated",
+          "selector": "section.story-cluster-module__container__RMK2u.divider-container-module__container__MpXC-",
+          "depth": 2,
+          "tag": "section",
+          "classes": [
+            "story-cluster-module__container__RMK2u",
+            "divider-container-module__container__MpXC-",
+            "default",
+            "divider-container-module__narrow-desktop-only__m5qBM"
+          ],
+          "preview": "EnergyNuclear power, AI demandChina-linked solar firmsTerafab11 hours agoWhy millions of Americans pay for unfinished electricity projectsPolicy makers, in an urgent effort to overhaul the nation’s ag",
+          "childCount": 2,
+          "isExpanded": false
+        },
+        {
+          "id": "body > script-content-5",
+          "type": "repeated",
+          "selector": "section.story-cluster-module__container__RMK2u.divider-container-module__container__MpXC-",
+          "depth": 2,
+          "tag": "section",
+          "classes": [
+            "story-cluster-module__container__RMK2u",
+            "divider-container-module__container__MpXC-",
+            "default",
+            "divider-container-module__narrow-desktop-only__m5qBM"
+          ],
+          "preview": "United StatesCut out the votersVoting rights, wrecking ballRepublicans' midterm strategy4 hours agoAnger, confusion as Louisiana Republicans move to erase majority-Black House districtLouisiana ​was t",
+          "childCount": 2,
+          "isExpanded": false
+        }
+      ]
+    },
+    {
+      "id": "body-child-3",
+      "type": "leaf",
+      "selector": "body > script",
+      "depth": 1,
+      "tag": "script",
+      "classes": [],
+      "preview": "window.pageMetadata = {\"_id\":\"/home\",\"name\":\"Home\",\"navigation\":{\"include_in_arc\":true,\"include_in_sitemap\":true},\"site\":{\"page_title\":\"Home\",\"site_title\":\"Reuters | Breaking International News & View",
+      "childCount": 0,
+      "isExpanded": false
+    },
+    {
+      "id": "body-child-4",
+      "type": "leaf",
+      "selector": "body > script",
+      "depth": 1,
+      "tag": "script",
+      "classes": [],
+      "preview": "",
+      "childCount": 0,
+      "isExpanded": false
+    },
+    {
+      "id": "body-child-5",
+      "type": "leaf",
       "selector": "body > iframe",
       "depth": 1,
       "tag": "iframe",
       "classes": [],
       "preview": "",
       "childCount": 0,
-      "isExpanded": false,
-      "children": [
-        {
-          "id": "body > iframe-content-0",
-          "type": "leaf",
-          "selector": "script",
-          "depth": 2,
-          "tag": "script",
-          "classes": [],
-          "preview": "var dd={'rt':'i','cid':'AHrlqAAAAAMAlSK75ibfh_0A-0aT2w==','hsh':'2013457ADA70C67D6A4123E0A76873','b':1979720,'s':43909,'e':'2bffe099ee84f6d5bf3e39ab9b8397b6b378fc232c10182b91d62d7fbbcc5192fa9f8545d37e",
-          "childCount": 0,
-          "isExpanded": false
-        }
-      ]
+      "isExpanded": false
+    },
+    {
+      "id": "body-child-6",
+      "type": "leaf",
+      "selector": "body > script",
+      "depth": 1,
+      "tag": "script",
+      "classes": [],
+      "preview": "window.gtag=function(){dataLayer.push(arguments)};window.gtag(\"consent\",\"default\",{ad_storage:\"denied\",analytics_storage:\"denied\",ad_user_data:\"denied\",ad_personalization:\"denied\"});",
+      "childCount": 0,
+      "isExpanded": false
+    },
+    {
+      "id": "body-child-7",
+      "type": "leaf",
+      "selector": "body > script",
+      "depth": 1,
+      "tag": "script",
+      "classes": [],
+      "preview": "new Promise(function(b){try{var d=500;window.setTimeout(function(){var c=!!window.analytics;c&&window.analytics.ready(function(){window.analytics.addSourceMiddleware(function(a){\"ui.interaction\"===a.p",
+      "childCount": 0,
+      "isExpanded": false
+    },
+    {
+      "id": "body-child-8",
+      "type": "leaf",
+      "selector": "body > style",
+      "depth": 1,
+      "tag": "style",
+      "classes": [],
+      "preview": "\n  .cnx-player__title__1AwYZ {\n    padding: 1rem;\n  }\n",
+      "childCount": 0,
+      "isExpanded": false
+    },
+    {
+      "id": "body-child-9",
+      "type": "leaf",
+      "selector": "body > script",
+      "depth": 1,
+      "tag": "script",
+      "classes": [],
+      "preview": "(function(){function l(){for(var a=document.querySelectorAll(\"script[src]\"),c=0;c<a.length;c++){var b=a[c],f=b.getAttribute(\"src\")||\"\";if(f.indexOf(m)!==-1)return b}return null}function n(a){for(var c",
+      "childCount": 0,
+      "isExpanded": false
     }
   ]
 }

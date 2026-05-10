@@ -70,7 +70,7 @@ export class ExecutorNode {
         stepsExecuted++;
       }
 
-      const pageTree = await this.treeAnalyzer.buildPageTree(2);
+      const pageTree = await this.treeAnalyzer.buildPageTree(2, undefined, true);
       currentUrl = (await this.browserNode.getPageState()).url;
 
       console.log("\n[Phase 1 Complete] Page tree built");
@@ -103,14 +103,22 @@ export class ExecutorNode {
         }
       }
 
-      // Phase 4: Retry if extraction failed
+      // Phase 4: Retry if extraction failed (without navigation)
       if (extractedData.length === 0 && plan.some((s) => s.step === "extract")) {
-        console.log("\n[Phase 4] Retrying with refined plan...");
+        console.log("\n[Phase 4] Retrying with refined selectors (no reload)...");
         llmCallsMade++;
 
-        const retryPlan = await this.planExecutionWithTree(pageTree, prompt);
+        // Rebuild tree (may have changed since content loaded)
+        const updatedTree = await this.treeAnalyzer.buildPageTree(2, undefined, false);
+        const retryPlan = await this.planExecutionWithTree(updatedTree, prompt);
 
         for (const step of retryPlan) {
+          // Skip navigate steps on retry - we're already on the page
+          if (step.step === "navigate") {
+            console.log(`  ⊘ Skipping navigate (already on page)`);
+            continue;
+          }
+
           const result = await this.executeStep(step);
           if (result.success && result.data) {
             extractedData = result.data;

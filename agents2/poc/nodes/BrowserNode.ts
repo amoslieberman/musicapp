@@ -220,7 +220,7 @@ export class BrowserNode {
     }
   }
 
-  async navigate(url: string): Promise<void> {
+  async navigate(url: string, waitForCaptcha: boolean = true): Promise<void> {
     this.ensurePageOpen();
     console.log(`[BrowserNode] Navigating to ${url}`);
 
@@ -243,6 +243,11 @@ export class BrowserNode {
       // Wait a bit for JavaScript to execute
       await this.page!.waitForLoadState("domcontentloaded");
       console.log("[BrowserNode] Navigation complete - DOM content loaded");
+
+      // Wait for CAPTCHA to disappear if present
+      if (waitForCaptcha) {
+        await this.waitForCaptchaDisappear();
+      }
     } catch (error) {
       console.log(`[BrowserNode] Navigation error: ${error}`);
       throw error;
@@ -974,5 +979,60 @@ export class BrowserNode {
     this.ensurePageOpen();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return (this.page!.evaluate as any)(fn, arg);
+  }
+
+  async detectCaptcha(): Promise<boolean> {
+    this.ensurePageOpen();
+    const hasCaptcha = await this.evaluateInPage(() => {
+      const captchaIndicators = [
+        document.querySelector('[data-cfasync]'),
+        document.querySelector('iframe[src*="captcha"]'),
+        document.querySelector('iframe[src*="challenge"]'),
+        document.querySelector('[class*="captcha"]'),
+        document.querySelector('[id*="captcha"]'),
+        document.querySelector('script[src*="captcha-delivery"]'),
+        document.querySelector('script[src*="challenge"]'),
+      ];
+
+      return captchaIndicators.some((el) => el !== null);
+    });
+
+    return hasCaptcha;
+  }
+
+  async waitForCaptchaDisappear(
+    maxWaitMs: number = 30000,
+    pollIntervalMs: number = 500
+  ): Promise<boolean> {
+    console.log("[BrowserNode] Detecting CAPTCHA...");
+    const hasCaptcha = await this.detectCaptcha();
+
+    if (!hasCaptcha) {
+      console.log("[BrowserNode] No CAPTCHA detected");
+      return true;
+    }
+
+    console.log(
+      "[BrowserNode] CAPTCHA detected! Waiting for it to disappear..."
+    );
+    const startTime = Date.now();
+
+    while (Date.now() - startTime < maxWaitMs) {
+      await new Promise((resolve) => setTimeout(resolve, pollIntervalMs));
+
+      const stillPresent = await this.detectCaptcha();
+      if (!stillPresent) {
+        const waitedMs = Date.now() - startTime;
+        console.log(
+          `[BrowserNode] CAPTCHA disappeared after ${waitedMs}ms. Content loaded!`
+        );
+        return true;
+      }
+    }
+
+    console.log(
+      `[BrowserNode] CAPTCHA still present after ${maxWaitMs}ms. Giving up.`
+    );
+    return false;
   }
 }

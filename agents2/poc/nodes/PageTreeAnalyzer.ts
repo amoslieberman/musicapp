@@ -62,7 +62,8 @@ export class PageTreeAnalyzer {
 
   async buildPageTree(
     maxDepth: number = 2,
-    stopCondition?: (node: PageNode) => boolean
+    stopCondition?: (node: PageNode) => boolean,
+    waitForCaptcha: boolean = true
   ): Promise<PageNode> {
     const state = await this.browserNode.getPageState();
 
@@ -278,73 +279,71 @@ export class PageTreeAnalyzer {
         if (elements.length === 0) return null;
 
         const first = elements[0] as HTMLElement;
-        const structure: any = {};
-
-        const generateSelector = (el: any): string => {
-          if (el.id) return `#${el.id}`;
-          const classes = Array.from(el.classList)
-            .slice(0, 2)
-            .join(".");
-          if (classes) return `${el.tagName.toLowerCase()}.${classes}`;
-          return el.tagName.toLowerCase();
-        };
-
-        const guessFieldName = (el: any, text: string): string => {
-          const classes = el.getAttribute("class") || "";
-          const id = el.getAttribute("id") || "";
-          if (
-            classes.includes("title") ||
-            classes.includes("headline") ||
-            id.includes("title")
-          ) {
-            return "title";
-          }
-          if (
-            classes.includes("desc") ||
-            classes.includes("summary") ||
-            classes.includes("excerpt")
-          ) {
-            return "description";
-          }
-          if (
-            classes.includes("date") ||
-            classes.includes("time") ||
-            classes.includes("published")
-          ) {
-            return "date";
-          }
-          if (classes.includes("author") || id.includes("author")) {
-            return "author";
-          }
-          if (el.tagName === "A") {
-            return "url";
-          }
-          if (text.length > 100) return "description";
-          if (text.length > 30) return "title";
-          return `field_${el.tagName.toLowerCase()}`;
+        const result: any = {
+          itemCount: elements.length,
+          structure: {},
+          firstItemPreview: first.textContent?.substring(0, 300) || "",
         };
 
         // Analyze all child elements of the first repeated item
         const children = first.children;
-        for (let i = 0; i < children.length; i++) {
+        for (let i = 0; i < Math.min(10, children.length); i++) {
           const child = children[i] as HTMLElement;
           const text = child.textContent?.trim().substring(0, 100) || "";
 
           if (text.length > 0) {
-            const childSelector = generateSelector(child);
-            structure[guessFieldName(child, text)] = {
+            // Generate selector
+            const childId = child.id;
+            const childClass = (child as any).className || "";
+            const childTag = child.tagName.toLowerCase();
+
+            let childSelector = childTag;
+            if (childId) {
+              childSelector = `#${childId}`;
+            } else if (childClass) {
+              const classes = childClass
+                .split(" ")
+                .filter((c: string) => c)
+                .slice(0, 2)
+                .join(".");
+              if (classes) {
+                childSelector = `${childTag}.${classes}`;
+              }
+            }
+
+            // Guess field name
+            let fieldName = `field_${childTag}_${i}`;
+            if (childClass.includes("title") || childClass.includes("headline")) {
+              fieldName = "title";
+            } else if (
+              childClass.includes("desc") ||
+              childClass.includes("summary")
+            ) {
+              fieldName = "description";
+            } else if (
+              childClass.includes("date") ||
+              childClass.includes("time")
+            ) {
+              fieldName = "date";
+            } else if (childClass.includes("author")) {
+              fieldName = "author";
+            } else if (childTag === "a") {
+              fieldName = "url";
+            } else if (text.length > 100) {
+              fieldName = "description";
+            } else if (text.length > 30) {
+              fieldName = "title";
+            }
+
+            result.structure[fieldName] = {
               selector: childSelector,
               sample: text,
-              tag: child.tagName.toLowerCase(),
+              tag: childTag,
             };
           }
         }
 
-        return {
-          itemCount: elements.length,
-          structure: structure,
-          firstItemPreview: first.textContent?.substring(0, 300) || "",
-        };
+        return result;
       },
       node.selector
     );
