@@ -63,6 +63,34 @@ export interface PageObservation {
   hasForms: boolean;
 }
 
+export type PageNodeType = 'section' | 'repeated' | 'data' | 'leaf';
+
+export interface PageNodeStructure {
+  [fieldName: string]: {
+    selector: string;
+    sample: string;
+    tag: string;
+  };
+}
+
+export interface PageNode {
+  id: string;
+  type: PageNodeType;
+  selector: string;
+  depth: number;
+  tag: string;
+  classes: string[];
+  preview: string;
+  childCount: number;
+  isExpanded: boolean;
+
+  children?: PageNode[];
+  fields?: Record<string, string>;
+  structure?: PageNodeStructure;
+
+  parentSelector?: string;
+}
+
 export class BrowserNode {
   private static instance: BrowserNode | null = null;
   private browser: Browser | null = null;
@@ -854,89 +882,97 @@ export class BrowserNode {
     console.log("[BrowserNode] Auto-observing page structure...");
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const observation = (await (this.page!.evaluate as any)(() => {
-      // Find main content area
-      const mainContent: any =
-        document.querySelector("main") ||
-        document.querySelector("[role='main']") ||
-        document.querySelector("article") ||
-        document.body;
+    const observation = (await (this.page!.evaluate as any)(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      function() {
+        const mainContent: any =
+          document.querySelector("main") ||
+          document.querySelector("[role='main']") ||
+          document.querySelector("article") ||
+          document.body;
 
-      // Helper: get element preview
-      const getPreview = (el: any, maxLen?: number): string => {
-        const text = el.textContent ? el.textContent.trim() : "";
-        return text.substring(0, maxLen || 80).replace(/\n/g, " ");
-      };
+        const topSections: any[] = [];
+        const sectionParent = mainContent === document.body ? document.body : mainContent;
+        const children = Array.from(sectionParent.children);
 
-      // 1. Top sections: direct children of main/body
-      const topSections: any[] = [];
-      const sectionParent = mainContent === document.body ? document.body : mainContent;
-      const children = Array.from(sectionParent.children);
-      children.slice(0, 10).forEach((child: any) => {
-        topSections.push({
-          selector: child.id ? "#" + child.id : child.tagName.toLowerCase(),
-          tag: child.tagName.toLowerCase(),
-          preview: getPreview(child),
-          childCount: child.children.length,
-        });
-      });
+        for (let i = 0; i < Math.min(10, children.length); i++) {
+          const child: any = children[i];
+          const text = child.textContent ? child.textContent.trim().substring(0, 80) : "";
+          topSections.push({
+            selector: child.id ? "#" + child.id : child.tagName.toLowerCase(),
+            tag: child.tagName.toLowerCase(),
+            preview: text.replace(/\n/g, " "),
+            childCount: child.children.length,
+          });
+        }
 
-      // 2. Repeated containers: tags that appear 3+ times
-      const tagCounts: Record<string, any[]> = {};
-      const allElements = document.querySelectorAll("*");
-      allElements.forEach((el: any) => {
-        const tag = el.tagName.toLowerCase();
-        if (!tagCounts[tag]) tagCounts[tag] = [];
-        tagCounts[tag].push(el);
-      });
+        const tagCounts: any = {};
+        const allElements = document.querySelectorAll("*");
+        for (let i = 0; i < allElements.length; i++) {
+          const el: any = allElements[i];
+          const tag = el.tagName.toLowerCase();
+          if (!tagCounts[tag]) tagCounts[tag] = [];
+          tagCounts[tag].push(el);
+        }
 
-      const repeatedContainers: any[] = [];
-      Object.entries(tagCounts).forEach(([tag, elements]: [string, any[]]) => {
-        if (elements.length >= 3 && elements.length <= 50) {
-          if (["article", "section", "li", "tr"].includes(tag)) {
-            const first = elements[0];
-            if (first.offsetHeight > 50 && first.offsetWidth > 100) {
-              repeatedContainers.push({
-                selector: tag,
-                count: Math.min(elements.length, 20),
-                preview: getPreview(first),
-              });
+        const repeatedContainers: any[] = [];
+        for (const tag in tagCounts) {
+          const elements: any[] = tagCounts[tag];
+          if (elements.length >= 3 && elements.length <= 50) {
+            if (["article", "section", "li", "tr"].indexOf(tag) !== -1) {
+              const first: any = elements[0];
+              if (first.offsetHeight > 50 && first.offsetWidth > 100) {
+                const preview = first.textContent ? first.textContent.trim().substring(0, 80) : "";
+                repeatedContainers.push({
+                  selector: tag,
+                  count: Math.min(elements.length, 20),
+                  preview: preview.replace(/\n/g, " "),
+                });
+              }
             }
           }
         }
-      });
 
-      // 3. Top links in main content
-      const topLinks: any[] = [];
-      const links = mainContent.querySelectorAll("a");
-      Array.from(links)
-        .slice(0, 8)
-        .forEach((link: any) => {
+        const topLinks: any[] = [];
+        const links = mainContent.querySelectorAll("a");
+        for (let i = 0; i < Math.min(8, links.length); i++) {
+          const link: any = links[i];
           const href = link.getAttribute("href") || link.href;
           if (href) {
+            const text = link.textContent ? link.textContent.trim().substring(0, 60) : "";
             topLinks.push({
-              text: (link.textContent || "").trim().substring(0, 60),
+              text: text,
               href: href,
             });
           }
-        });
+        }
 
-      // 4. Check for forms
-      const hasForms = document.querySelector("form") !== null;
+        const hasForms = document.querySelector("form") !== null;
 
-      return {
-        url: window.location.href,
-        title: document.title,
-        topSections: topSections,
-        repeatedContainers: repeatedContainers,
-        topLinks: topLinks,
-        hasForms: hasForms,
-      };
-    })) as PageObservation;
+        return {
+          url: window.location.href,
+          title: document.title,
+          topSections: topSections,
+          repeatedContainers: repeatedContainers,
+          topLinks: topLinks,
+          hasForms: hasForms,
+        };
+      }
+    )) as PageObservation;
 
     console.log(
       `[BrowserNode] Observed page: ${observation.repeatedContainers.length} repeated container types, ${observation.topLinks.length} links`
     );
     return observation;
+  }
+
+  async evaluateInPage<T>(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    fn: (arg: any) => T,
+    arg?: any
+  ): Promise<T> {
+    this.ensurePageOpen();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return (this.page!.evaluate as any)(fn, arg);
   }
 }

@@ -1,7 +1,9 @@
 import {
   BrowserNode,
   PageObservation,
+  PageNode,
 } from "./BrowserNode";
+import { PageTreeAnalyzer } from "./PageTreeAnalyzer";
 
 // Plan step (Phase 2: Planning)
 export type PlanStep =
@@ -25,10 +27,12 @@ export class ExecutorNode {
   private browserNode: BrowserNode;
   private openaiApiKey: string;
   private model: string = "gpt-4o-mini";
+  private treeAnalyzer: PageTreeAnalyzer;
 
   constructor(browserNode: BrowserNode, openaiApiKey: string) {
     this.browserNode = browserNode;
     this.openaiApiKey = openaiApiKey;
+    this.treeAnalyzer = new PageTreeAnalyzer(browserNode);
   }
 
   async execute(prompt: string): Promise<TaskResult> {
@@ -60,25 +64,23 @@ export class ExecutorNode {
         }
       }
 
-      // Phase 1: Auto-observe page
+      // Phase 1: Build page tree
       if (targetUrl) {
         await this.browserNode.navigate(targetUrl);
         stepsExecuted++;
       }
 
-      const pageObs = await this.browserNode.autoObservePage();
-      currentUrl = pageObs.url;
+      const pageTree = await this.treeAnalyzer.buildPageTree(2);
+      currentUrl = (await this.browserNode.getPageState()).url;
 
-      console.log("\n[Phase 1 Complete] Page observed");
-      console.log(
-        `  Found ${pageObs.repeatedContainers.length} container types, ${pageObs.topLinks.length} links`
-      );
+      console.log("\n[Phase 1 Complete] Page tree built");
+      this.treeAnalyzer.printTree(pageTree);
 
-      // Phase 2: Plan execution
+      // Phase 2: Plan execution using tree
       console.log("\n[Phase 2] Generating plan with LLM...");
       llmCallsMade++;
 
-      const plan = await this.planExecution(pageObs, prompt);
+      const plan = await this.planExecutionWithTree(pageTree, prompt);
       console.log(`Plan generated: ${plan.length} steps`);
       plan.forEach((step, i) => {
         console.log(
@@ -106,8 +108,7 @@ export class ExecutorNode {
         console.log("\n[Phase 4] Retrying with refined plan...");
         llmCallsMade++;
 
-        const pageObs2 = await this.browserNode.autoObservePage();
-        const retryPlan = await this.planExecution(pageObs2, prompt);
+        const retryPlan = await this.planExecutionWithTree(pageTree, prompt);
 
         for (const step of retryPlan) {
           const result = await this.executeStep(step);
@@ -217,6 +218,154 @@ Generate the complete execution plan as a JSON array.`;
       console.error("[ExecutorNode] Planning error:", error);
       throw error;
     }
+  }
+
+  private async planExecutionWithTree(
+    tree: PageNode,
+    goal: string
+  ): Promise<PlanStep[]> {
+    // Find repeated containers (likely data containers like articles, products)
+    const repeatedNodes = this._findRepeatedNodes(tree);
+
+    const treeDescription = this._describeTree(tree, repeatedNodes);
+
+    const systemPrompt = `You are a browser automation planner. Given a page tree structure and a goal,
+generate a JSON array of steps to accomplish the goal.
+
+The page tree shows the hierarchy of elements on the page. "repeated" nodes contain multiple similar items
+(like articles, products, search results). When extracting data from repeated nodes:
+- selector: the CSS selector for the repeated container (provided in the tree)
+- schema: map field names to their sub-selectors within each item
+  The structure object shows you what fields are available and which CSS selectors find them.
+
+Available step types:
+- navigate: {step: "navigate", url: "...", reason: "..."}
+- extract: {step: "extract", selector: "...", schema: {...}, reason: "..."}
+- click: {step: "click", target: "...", reason: "..."}
+- scroll: {step: "scroll", direction: "up"|"down", amount: 500, reason: "..."}
+
+For extract steps targeting repeated containers:
+- Use the selector from the tree (e.g., "article.article-container")
+- Use the structure field names and selectors provided in the tree
+- Create schema that maps desired fields to their selectors
+
+Return ONLY a valid JSON array of steps. No explanation.`;
+
+    const userPrompt = `Page Tree Structure:
+${treeDescription}
+
+Goal: ${goal}
+
+Generate the complete execution plan as a JSON array.`;
+
+    console.log("[LLM] Planning with page tree (gpt-4o-mini)...");
+    console.log(`[LLM] Tree description size: ${treeDescription.length} chars`);
+
+    try {
+      const response = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${this.openaiApiKey}`,
+        },
+        body: JSON.stringify({
+          model: this.model,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userPrompt },
+          ],
+          temperature: 0.7,
+          max_tokens: 1000,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`OpenAI error: ${response.statusText}`);
+      }
+
+      const data = (await response.json()) as {
+        choices: Array<{ message: { content: string } }>;
+      };
+      const content = data.choices[0].message.content;
+
+      console.log("[LLM] Response:", content);
+
+      const jsonMatch = content.match(/\[[\s\S]*\]/);
+      if (!jsonMatch) {
+        throw new Error("Could not parse JSON array from LLM response");
+      }
+
+      const plan = JSON.parse(jsonMatch[0]) as PlanStep[];
+      return plan;
+    } catch (error) {
+      console.error("[ExecutorNode] Tree planning error:", error);
+      throw error;
+    }
+  }
+
+  private _findRepeatedNodes(node: PageNode, repeated: PageNode[] = []): PageNode[] {
+    if (node.type === "repeated") {
+      repeated.push(node);
+    }
+    if (node.children) {
+      for (const child of node.children) {
+        this._findRepeatedNodes(child, repeated);
+      }
+    }
+    return repeated;
+  }
+
+  private _describeTree(tree: PageNode, repeatedNodes: PageNode[]): string {
+    let description = `Page Tree:\n`;
+    description += `- URL: ${tree.selector}\n`;
+    description += `- Root: ${tree.tag} (${tree.childCount} children)\n\n`;
+
+    if (repeatedNodes.length > 0) {
+      description += `Repeated Containers (likely data sources):\n`;
+      for (const node of repeatedNodes) {
+        description += `\n  Selector: "${node.selector}"\n`;
+        description += `  Preview: ${node.preview.substring(0, 100)}\n`;
+
+        if (node.structure) {
+          description += `  Available Fields:\n`;
+          for (const [fieldName, fieldInfo] of Object.entries(node.structure)) {
+            description += `    - ${fieldName}: ${fieldInfo.selector}\n`;
+            description += `      Sample: "${fieldInfo.sample}"\n`;
+          }
+        }
+      }
+    }
+
+    description += `\n\nPage Structure (top 3 levels):\n`;
+    description += this._formatTreeForLLM(tree, 0, 3);
+
+    return description;
+  }
+
+  private _formatTreeForLLM(
+    node: PageNode,
+    indent: number,
+    maxDepth: number
+  ): string {
+    if (indent > maxDepth) return "";
+
+    const prefix = "  ".repeat(indent);
+    const marker =
+      node.type === "repeated"
+        ? "🔁"
+        : node.type === "section"
+          ? "📦"
+          : "📄";
+
+    let result = `${prefix}${marker} ${node.selector} [${node.type}]\n`;
+
+    if (node.children && indent < maxDepth) {
+      for (const child of node.children.slice(0, 2)) {
+        result += this._formatTreeForLLM(child, indent + 1, maxDepth);
+      }
+    }
+
+    return result;
   }
 
   private async executeStep(
