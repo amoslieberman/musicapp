@@ -43,6 +43,11 @@ export class PageTreeAnalyzer {
   }
 
   private saveToCache(url: string, tree: PageNode): void {
+    // Don't cache blank pages
+    if (url === "about:blank") {
+      return;
+    }
+
     const cacheKey = this.getCacheKey(url);
     const treeFile = path.join(cacheKey, "tree.json");
 
@@ -139,6 +144,69 @@ export class PageTreeAnalyzer {
       },
       node.selector
     );
+
+    // If body has no children, look for main content area
+    if (!Array.isArray(childRawData) || childRawData.length === 0 || (childRawData.length === 1 && (childRawData[0] as any).tagName === 'script')) {
+      // Try to find main content area
+      const mainContent = await this.browserNode.evaluateInPage(
+        () => {
+          const main = document.querySelector("main") ||
+                       document.querySelector("[role='main']") ||
+                       document.querySelector("article") ||
+                       document.querySelector(".content") ||
+                       document.querySelector("#content") ||
+                       document.body;
+
+          const children: any[] = [];
+          const childElements = Array.from(main.children).slice(0, 15);
+
+          for (const child of childElements) {
+            const el = child as HTMLElement;
+            if (el.textContent && el.textContent.trim().length > 0) {
+              children.push({
+                tagName: el.tagName.toLowerCase(),
+                classNames: el.className,
+                elementId: el.id,
+                textPreview: el.textContent.substring(0, 200),
+                childCount: el.children.length,
+              });
+            }
+          }
+
+          return children;
+        }
+      );
+
+      if (Array.isArray(mainContent) && mainContent.length > 0) {
+        const childData = (mainContent as any[]).map((rawChild, idx) => ({
+          id: `${node.selector}-content-${idx}`,
+          type: "section" as PageNodeType,
+          selector: rawChild.elementId ?
+            `#${rawChild.elementId}` :
+            `${rawChild.tagName}${rawChild.classNames ? '.' + rawChild.classNames.split(' ').slice(0, 2).join('.') : ''}`,
+          depth: node.depth + 1,
+          tag: rawChild.tagName,
+          classes: rawChild.classNames.split(' ').filter((c: string) => c),
+          preview: rawChild.textPreview,
+          childCount: rawChild.childCount,
+          isExpanded: false,
+        }));
+
+        node.children = childData;
+        this._classifyNodes(node.children);
+
+        for (let i = 0; i < Math.min(3, node.children.length); i++) {
+          const child = node.children[i];
+          if (child.type === "repeated") {
+            await this._analyzeRepeatedContainer(child);
+          } else {
+            await this._buildRecursive(child, maxDepth, stopCondition);
+          }
+        }
+        return;
+      }
+      return;
+    }
 
     // Convert raw DOM data to PageNode with selectors
     const childData = (childRawData as any[]).map((rawChild, idx) => ({

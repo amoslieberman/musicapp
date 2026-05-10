@@ -1,0 +1,85 @@
+{
+  "id": "root",
+  "type": "section",
+  "selector": "body",
+  "tag": "body",
+  "classes": [],
+  "depth": 0,
+  "preview": "var dd={'rt':'i','cid':'AHrlqAAAAAMAlSK75ibfh_0A-0aT2w==','hsh':'2013457ADA70C67D6A4123E0A76873','b':1979720,'s':43909,'e':'2bffe099ee84f6d5bf3e39ab9b8397b6b378fc232c10182b91d62d7fbbcc5192fa9f8545d37e",
+  "childCount": 3,
+  "isExpanded": false,
+  "children": [
+    {
+      "id": "body-child-0",
+      "type": "leaf",
+      "selector": "body > script",
+      "depth": 1,
+      "tag": "script",
+      "classes": [],
+      "preview": "var dd={'rt':'i','cid':'AHrlqAAAAAMAlSK75ibfh_0A-0aT2w==','hsh':'2013457ADA70C67D6A4123E0A76873','b':1979720,'s':43909,'e':'2bffe099ee84f6d5bf3e39ab9b8397b6b378fc232c10182b91d62d7fbbcc5192fa9f8545d37e",
+      "childCount": 0,
+      "isExpanded": false,
+      "children": [
+        {
+          "id": "body > script-content-0",
+          "type": "leaf",
+          "selector": "script",
+          "depth": 2,
+          "tag": "script",
+          "classes": [],
+          "preview": "var dd={'rt':'i','cid':'AHrlqAAAAAMAlSK75ibfh_0A-0aT2w==','hsh':'2013457ADA70C67D6A4123E0A76873','b':1979720,'s':43909,'e':'2bffe099ee84f6d5bf3e39ab9b8397b6b378fc232c10182b91d62d7fbbcc5192fa9f8545d37e",
+          "childCount": 0,
+          "isExpanded": false
+        }
+      ]
+    },
+    {
+      "id": "body-child-1",
+      "type": "leaf",
+      "selector": "body > script",
+      "depth": 1,
+      "tag": "script",
+      "classes": [],
+      "preview": "",
+      "childCount": 0,
+      "isExpanded": false,
+      "children": [
+        {
+          "id": "body > script-content-0",
+          "type": "leaf",
+          "selector": "script",
+          "depth": 2,
+          "tag": "script",
+          "classes": [],
+          "preview": "var dd={'rt':'i','cid':'AHrlqAAAAAMAlSK75ibfh_0A-0aT2w==','hsh':'2013457ADA70C67D6A4123E0A76873','b':1979720,'s':43909,'e':'2bffe099ee84f6d5bf3e39ab9b8397b6b378fc232c10182b91d62d7fbbcc5192fa9f8545d37e",
+          "childCount": 0,
+          "isExpanded": false
+        }
+      ]
+    },
+    {
+      "id": "body-child-2",
+      "type": "leaf",
+      "selector": "body > iframe",
+      "depth": 1,
+      "tag": "iframe",
+      "classes": [],
+      "preview": "",
+      "childCount": 0,
+      "isExpanded": false,
+      "children": [
+        {
+          "id": "body > iframe-content-0",
+          "type": "leaf",
+          "selector": "script",
+          "depth": 2,
+          "tag": "script",
+          "classes": [],
+          "preview": "var dd={'rt':'i','cid':'AHrlqAAAAAMAlSK75ibfh_0A-0aT2w==','hsh':'2013457ADA70C67D6A4123E0A76873','b':1979720,'s':43909,'e':'2bffe099ee84f6d5bf3e39ab9b8397b6b378fc232c10182b91d62d7fbbcc5192fa9f8545d37e",
+          "childCount": 0,
+          "isExpanded": false
+        }
+      ]
+    }
+  ]
+}
