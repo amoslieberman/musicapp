@@ -5,8 +5,8 @@
   "tag": "body",
   "classes": [],
   "depth": 0,
-  "preview": "Skip to main contentExclusive news, data and analytics for financial market professionalsLearn more aboutRefinitivWorldBrowse WorldAfricaAmericasAsia PacificChinaEuropeIndiaIran WarIsrael and Hamas at",
-  "childCount": 10,
+  "preview": "Skip to main contentReport AdExclusive news, data and analytics for financial market professionalsLearn more aboutRefinitivWorldBrowse WorldAfricaAmericasAsia PacificChinaEuropeIndiaIran WarIsrael and",
+  "childCount": 96,
   "isExpanded": false,
   "children": [
     {
@@ -18,8 +18,8 @@
       "classes": [
         "fusion-app"
       ],
-      "preview": "Skip to main contentExclusive news, data and analytics for financial market professionalsLearn more aboutRefinitivWorldBrowse WorldAfricaAmericasAsia PacificChinaEuropeIndiaIran WarIsrael and Hamas at",
-      "childCount": 8,
+      "preview": "Skip to main contentReport AdExclusive news, data and analytics for financial market professionalsLearn more aboutRefinitivWorldBrowse WorldAfricaAmericasAsia PacificChinaEuropeIndiaIran WarIsrael and",
+      "childCount": 9,
       "isExpanded": false,
       "children": [
         {
@@ -49,10 +49,16 @@
           "classes": [
             "leaderboard-module__container__0Okmp"
           ],
-          "preview": "",
+          "preview": "Report Ad",
           "childCount": 1,
           "isExpanded": false,
-          "structure": {}
+          "structure": {
+            "field_div_0": {
+              "selector": "div.leaderboard-module__slot__aJ19a.leaderboard-module__desktop-sticky__xbEu6",
+              "sample": "Report Ad",
+              "tag": "div"
+            }
+          }
         },
         {
           "id": "body > div.fusion-app-child-2",
@@ -88,6 +94,19 @@
         {
           "id": "body > div.fusion-app-child-4",
           "type": "repeated",
+          "selector": "body > div.fusion-app > div.QSIFeedbackButton",
+          "depth": 2,
+          "tag": "div",
+          "classes": [
+            "QSIFeedbackButton"
+          ],
+          "preview": "Feedback",
+          "childCount": 1,
+          "isExpanded": false
+        },
+        {
+          "id": "body > div.fusion-app-child-5",
+          "type": "repeated",
           "selector": "body > div.fusion-app > div.market-bar-module__border-container__-ff-3.spacing-container-module__container__pUI7w",
           "depth": 2,
           "tag": "div",
@@ -100,7 +119,7 @@
           "isExpanded": false
         },
         {
-          "id": "body > div.fusion-app-child-5",
+          "id": "body > div.fusion-app-child-6",
           "type": "repeated",
           "selector": "body > div.fusion-app > div.banner-module__container__oROGs",
           "depth": 2,
@@ -113,7 +132,7 @@
           "isExpanded": false
         },
         {
-          "id": "body > div.fusion-app-child-6",
+          "id": "body > div.fusion-app-child-7",
           "type": "section",
           "selector": "body > div.fusion-app > main.slices-layout-module__main__kM1Ex",
           "depth": 2,
@@ -121,12 +140,12 @@
           "classes": [
             "slices-layout-module__main__kM1Ex"
           ],
-          "preview": "9 mins agoLIVETrump, Xi begin Beijing talksPresident Trump received a grand welcome at Beijing's Great Hall of the People ahead of talks with Xi Jinping set to cover their fragile trade truce, the Ira",
-          "childCount": 53,
+          "preview": "3 mins agoLIVETrump, Xi begin Beijing talksU.S. President  Donald Trump received a grand welcome at Beijing's Great Hall of the People ahead of talks with Xi Jinping set to cover their fragile trade t",
+          "childCount": 55,
           "isExpanded": false
         },
         {
-          "id": "body > div.fusion-app-child-7",
+          "id": "body > div.fusion-app-child-8",
           "type": "section",
           "selector": "body > div.fusion-app > footer",
           "depth": 2,
@@ -176,10 +195,16 @@
           "classes": [
             "leaderboard-module__container__0Okmp"
           ],
-          "preview": "",
+          "preview": "Report Ad",
           "childCount": 1,
           "isExpanded": false,
-          "structure": {}
+          "structure": {
+            "field_div_0": {
+              "selector": "div.leaderboard-module__slot__aJ19a.leaderboard-module__desktop-sticky__xbEu6",
+              "sample": "Report Ad",
+              "tag": "div"
+            }
+          }
         },
         {
           "id": "body > div-child-2",
@@ -215,6 +240,19 @@
         {
           "id": "body > div-child-4",
           "type": "repeated",
+          "selector": "body > div > div.QSIFeedbackButton",
+          "depth": 2,
+          "tag": "div",
+          "classes": [
+            "QSIFeedbackButton"
+          ],
+          "preview": "Feedback",
+          "childCount": 1,
+          "isExpanded": false
+        },
+        {
+          "id": "body > div-child-5",
+          "type": "repeated",
           "selector": "body > div > div.market-bar-module__border-container__-ff-3.spacing-container-module__container__pUI7w",
           "depth": 2,
           "tag": "div",
@@ -227,7 +265,7 @@
           "isExpanded": false
         },
         {
-          "id": "body > div-child-5",
+          "id": "body > div-child-6",
           "type": "repeated",
           "selector": "body > div > div.banner-module__container__oROGs",
           "depth": 2,
@@ -240,7 +278,7 @@
           "isExpanded": false
         },
         {
-          "id": "body > div-child-6",
+          "id": "body > div-child-7",
           "type": "section",
           "selector": "body > div > main.slices-layout-module__main__kM1Ex",
           "depth": 2,
@@ -248,12 +286,12 @@
           "classes": [
             "slices-layout-module__main__kM1Ex"
           ],
-          "preview": "9 mins agoLIVETrump, Xi begin Beijing talksPresident Trump received a grand welcome at Beijing's Great Hall of the People ahead of talks with Xi Jinping set to cover their fragile trade truce, the Ira",
-          "childCount": 53,
+          "preview": "3 mins agoLIVETrump, Xi begin Beijing talksU.S. President  Donald Trump received a grand welcome at Beijing's Great Hall of the People ahead of talks with Xi Jinping set to cover their fragile trade t",
+          "childCount": 55,
           "isExpanded": false
         },
         {
-          "id": "body > div-child-7",
+          "id": "body > div-child-8",
           "type": "section",
           "selector": "body > div > footer",
           "depth": 2,
@@ -288,13 +326,13 @@
             "default",
             "divider-container-module__narrow-desktop-only__m5qBM"
           ],
-          "preview": "9 mins agoLIVETrump, Xi begin Beijing talksPresident Trump received a grand welcome at Beijing's Great Hall of the People ahead of talks with Xi Jinping set to cover their fragile trade truce, the Iran war and U.S. arms sales to Taiwan.Trump at the welcome ceremony with Xi Jinping. REUTERS/Evan Vucc",
+          "preview": "3 mins agoLIVETrump, Xi begin Beijing talksU.S. President  Donald Trump received a grand welcome at Beijing's Great Hall of the People ahead of talks with Xi Jinping set to cover their fragile trade truce, the Iran war and U.S. arms sales to Taiwan.Trump with Xi in Beijing. REUTERS/Evan Vucci25 mins",
           "childCount": 1,
           "isExpanded": false,
           "structure": {
             "title": {
               "selector": "ul.story-cluster-module__tpl-story-cluster__A9NtL.story-cluster-module__for-4-with-module__0VUht",
-              "sample": "9 mins agoLIVETrump, Xi begin Beijing talksPresident Trump received a grand welcome at Beijing's Gre",
+              "sample": "3 mins agoLIVETrump, Xi begin Beijing talksU.S. President  Donald Trump received a grand welcome at ",
               "tag": "ul"
             }
           }
@@ -311,20 +349,20 @@
             "default",
             "divider-container-module__narrow-desktop-only__m5qBM"
           ],
-          "preview": "9 mins agoLIVETrump, Xi begin Beijing talksPresident Trump received a grand welcome at Beijing's Great Hall of the People ahead of talks with Xi Jinping set to cover their fragile trade truce, the Iran war and U.S. arms sales to Taiwan.Trump at the welcome ceremony with Xi Jinping. REUTERS/Evan Vucc",
+          "preview": "3 mins agoLIVETrump, Xi begin Beijing talksU.S. President  Donald Trump received a grand welcome at Beijing's Great Hall of the People ahead of talks with Xi Jinping set to cover their fragile trade truce, the Iran war and U.S. arms sales to Taiwan.Trump with Xi in Beijing. REUTERS/Evan Vucci25 mins",
           "childCount": 2,
           "isExpanded": false,
           "structure": {
             "title": {
               "selector": "ul.story-cluster-module__tpl-story-cluster__A9NtL.story-cluster-module__for-4-with-module__0VUht",
-              "sample": "9 mins agoLIVETrump, Xi begin Beijing talksPresident Trump received a grand welcome at Beijing's Gre",
+              "sample": "3 mins agoLIVETrump, Xi begin Beijing talksU.S. President  Donald Trump received a grand welcome at ",
               "tag": "ul"
             }
           }
         },
         {
           "id": "body > script-content-2",
-          "type": "section",
+          "type": "repeated",
           "selector": "div.divider-container-module__container__MpXC-.default",
           "depth": 2,
           "tag": "div",
@@ -335,9 +373,10 @@
             "four-section-module__container__w0Vu-",
             "default"
           ],
-          "preview": "More Top Stories17 hours agoVatican warns rebel Catholic group it risks excommunication<img src=\"https://www.reuters.com/resizer/v2/OVLGX32MEZOKFCTKCI7YZC7WU4.jpg?auth=5354b3b4c5d08ca3b6def38f4ff963ff",
+          "preview": "",
           "childCount": 2,
-          "isExpanded": false
+          "isExpanded": false,
+          "structure": {}
         },
         {
           "id": "body > script-content-3",
@@ -351,13 +390,29 @@
             "default",
             "divider-container-module__narrow-desktop-only__m5qBM"
           ],
-          "preview": "Ukraine and Russia at War19 mins agoKyiv under attack from Russian drones, missiles, at least 4 injuredOfficials said the attacks damaged several buildings, including one which partially collapsed wit",
+          "preview": "Ukraine and Russia at War33 mins agoKyiv under attack from Russian drones, missiles, at least 4 injuredOfficials said the attacks damaged several buildings, including one which partially collapsed wit",
           "childCount": 2,
           "isExpanded": false
         },
         {
           "id": "body > script-content-4",
-          "type": "section",
+          "type": "repeated",
+          "selector": "div.divider-container-module__container__MpXC-.default",
+          "depth": 2,
+          "tag": "div",
+          "classes": [
+            "divider-container-module__container__MpXC-",
+            "default",
+            "divider-container-module__below-max-only__eJ3Z4",
+            "divider-container-module__max-width__KpWSo"
+          ],
+          "preview": "Report Ad",
+          "childCount": 1,
+          "isExpanded": false
+        },
+        {
+          "id": "body > script-content-5",
+          "type": "repeated",
           "selector": "div.divider-container-module__container__MpXC-.default",
           "depth": 2,
           "tag": "div",
@@ -368,7 +423,7 @@
             "four-section-module__container__w0Vu-",
             "default"
           ],
-          "preview": "Markets 1 hour agoAsia stocks gain on AI enthusiasm, focus on Trump-Xi summit10 hours agoUS producer prices surprise with largest increase in four years1 hour agoOil edges up as investors focus on Tru",
+          "preview": "Markets 12 mins agoAI rally powers on, Trump-Xi summit takes centre stage1 hour agoAsia stocks gain on AI enthusiasm, focus on Trump-Xi summit11 hours agoUS producer prices surprise with largest incre",
           "childCount": 2,
           "isExpanded": false
         }
