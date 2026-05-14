@@ -220,9 +220,16 @@ export class BrowserNode {
     }
   }
 
+  private captchaWasWaitedFor: boolean = false;
+
+  wasCaptchaWaitedFor(): boolean {
+    return this.captchaWasWaitedFor;
+  }
+
   async navigate(url: string, waitForCaptcha: boolean = true): Promise<void> {
     this.ensurePageOpen();
     console.log(`[BrowserNode] Navigating to ${url}`);
+    this.captchaWasWaitedFor = false;
 
     let fullUrl = url;
     if (url.startsWith('/') || url.startsWith('.')) {
@@ -246,7 +253,11 @@ export class BrowserNode {
 
       // Wait for CAPTCHA to disappear if present
       if (waitForCaptcha) {
-        await this.waitForCaptchaDisappear();
+        const hadCaptcha = await this.detectCaptcha();
+        if (hadCaptcha) {
+          this.captchaWasWaitedFor = true;
+          await this.waitForCaptchaDisappear();
+        }
       }
     } catch (error) {
       console.log(`[BrowserNode] Navigation error: ${error}`);
@@ -640,52 +651,6 @@ export class BrowserNode {
     return nodes;
   }
 
-  async extractWithSchema(
-    selector: string,
-    schema: ExtractionSchema
-  ): Promise<Array<Record<string, string>>> {
-    this.ensurePageOpen();
-    console.log(
-      `[BrowserNode] Extracting data from "${selector}" with schema`
-    );
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const results = (await (this.page!.evaluate as any)(
-      ({ sel, sch }: any) => {
-        const containers = document.querySelectorAll(sel);
-        const extracted: Array<Record<string, string>> = [];
-
-        containers.forEach((container) => {
-          const record: Record<string, string> = {};
-
-          Object.entries(sch).forEach(([fieldName, fieldSelector]: any) => {
-            const fieldElement = container.querySelector(fieldSelector);
-            if (fieldElement) {
-              // For link fields, extract href; otherwise extract text
-              if (fieldSelector.includes("[href]") || fieldElement.tagName === "A") {
-                const href = (fieldElement as any).href || fieldElement.getAttribute("href");
-                if (href) {
-                  record[fieldName] = href;
-                }
-              } else {
-                record[fieldName] = fieldElement.textContent?.trim() || "";
-              }
-            }
-          });
-
-          if (Object.keys(record).length > 0) {
-            extracted.push(record);
-          }
-        });
-
-        return extracted;
-      },
-      { sel: selector, sch: schema }
-    )) as Array<Record<string, string>>;
-
-    console.log(`[BrowserNode] Extracted ${results.length} records`);
-    return results;
-  }
 
   async getPageStructure(selector: string = "body"): Promise<PageStructureNode[]> {
     this.ensurePageOpen();
@@ -1005,11 +970,14 @@ export class BrowserNode {
     pollIntervalMs: number = 500
   ): Promise<boolean> {
     console.log("[BrowserNode] Detecting CAPTCHA...");
-    const hasCaptcha = await this.detectCaptcha();
-
-    if (!hasCaptcha) {
-      console.log("[BrowserNode] No CAPTCHA detected");
-      return true;
+    try {
+      const hasCaptcha = await this.detectCaptcha();
+      if (!hasCaptcha) {
+        console.log("[BrowserNode] No CAPTCHA detected");
+        return true;
+      }
+    } catch (error) {
+      console.log("[BrowserNode] Could not detect CAPTCHA (context issue), will wait anyway...");
     }
 
     console.log(
@@ -1020,13 +988,26 @@ export class BrowserNode {
     while (Date.now() - startTime < maxWaitMs) {
       await new Promise((resolve) => setTimeout(resolve, pollIntervalMs));
 
-      const stillPresent = await this.detectCaptcha();
-      if (!stillPresent) {
-        const waitedMs = Date.now() - startTime;
-        console.log(
-          `[BrowserNode] CAPTCHA disappeared after ${waitedMs}ms. Content loaded!`
-        );
-        return true;
+      try {
+        const stillPresent = await this.detectCaptcha();
+        if (!stillPresent) {
+          const waitedMs = Date.now() - startTime;
+          console.log(
+            `[BrowserNode] CAPTCHA disappeared after ${waitedMs}ms. Waiting for content...`
+          );
+          // Wait for actual content to render - check body has children
+          const contentLoaded = await this.waitForContentToLoad(maxWaitMs - (Date.now() - startTime));
+          if (contentLoaded) {
+            console.log("[BrowserNode] Content loaded successfully");
+            return true;
+          } else {
+            console.log("[BrowserNode] Content did not load after CAPTCHA disappeared");
+            return false;
+          }
+        }
+      } catch (error) {
+        // Ignore context errors during CAPTCHA detection
+        // The page might be reloading
       }
     }
 
@@ -1034,5 +1015,109 @@ export class BrowserNode {
       `[BrowserNode] CAPTCHA still present after ${maxWaitMs}ms. Giving up.`
     );
     return false;
+  }
+
+  private async waitForContentToLoad(timeoutMs: number = 10000): Promise<boolean> {
+    const startTime = Date.now();
+    const checkIntervalMs = 250;
+    console.log(`[BrowserNode] Waiting for content to load (timeout: ${timeoutMs}ms)...`);
+
+    while (Date.now() - startTime < timeoutMs) {
+      try {
+        const result = await this.evaluateInPage(() => {
+          const bodyChildren = document.body.children.length;
+          const nonScriptChildren = Array.from(document.body.children).filter(
+            (el) => el.tagName !== 'SCRIPT' && el.tagName !== 'STYLE'
+          ).length;
+          return { bodyChildren, nonScriptChildren };
+        });
+
+        const elapsed = Date.now() - startTime;
+        console.log(`[BrowserNode] Content check at ${elapsed}ms: body=${result.bodyChildren} children, non-script=${result.nonScriptChildren}`);
+
+        if (result.nonScriptChildren > 0) {
+          console.log(`[BrowserNode] Content loaded with ${result.nonScriptChildren} non-script elements`);
+          return true;
+        }
+      } catch (error) {
+        console.log(`[BrowserNode] Error checking content: ${error}`);
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, checkIntervalMs));
+    }
+
+    console.log(`[BrowserNode] Content load timeout after ${timeoutMs}ms`);
+    return false;
+  }
+
+  async extractWithSchema(
+    selector: string,
+    schema: ExtractionSchema
+  ): Promise<Record<string, string>[]> {
+    this.ensurePageOpen();
+    console.log(`[BrowserNode] Extracting data from "${selector}" with schema`);
+
+    // Try primary selector
+    let results = await this._extractInternal(selector, schema);
+    if (results.length > 0) {
+      console.log(`[BrowserNode] Extracted ${results.length} records`);
+      return results;
+    }
+
+    // Fallback: try generic selectors if primary failed
+    const fallbackSelectors = [
+      "article",
+      "[role='article']",
+      ".article",
+      ".story",
+      ".post",
+      "[data-testid*='article']",
+      "[data-testid*='story']",
+    ];
+
+    for (const fallback of fallbackSelectors) {
+      console.log(`[BrowserNode] Primary selector failed, trying fallback: ${fallback}`);
+      results = await this._extractInternal(fallback, schema);
+      if (results.length > 0) {
+        console.log(`[BrowserNode] Extracted ${results.length} records with fallback`);
+        return results;
+      }
+    }
+
+    console.log("[BrowserNode] Extracted 0 records");
+    return [];
+  }
+
+  private async _extractInternal(
+    selector: string,
+    schema: ExtractionSchema
+  ): Promise<Record<string, string>[]> {
+    try {
+      return await this.page!.locator(selector).all().then(async (locators) => {
+        const results: Record<string, string>[] = [];
+        for (const locator of locators) {
+          const record: Record<string, string> = {};
+          for (const [fieldName, fieldSelector] of Object.entries(schema)) {
+            try {
+              const fieldLocator = locator.locator(fieldSelector);
+              if (await fieldLocator.count() > 0) {
+                const value = await fieldLocator.textContent();
+                if (value) {
+                  record[fieldName] = value.trim();
+                }
+              }
+            } catch {
+              // Field not found, skip
+            }
+          }
+          if (Object.keys(record).length > 0) {
+            results.push(record);
+          }
+        }
+        return results;
+      });
+    } catch (error) {
+      return [];
+    }
   }
 }

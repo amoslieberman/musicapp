@@ -1,0 +1,30 @@
+{
+  "topic": "system_design",
+  "subject": "databases",
+  "sessions": [
+    {
+      "id": "1778623913098-rzxdt8xqr",
+      "question": "Design a scalable database system for an online movie streaming service that supports features such as user profiles, personalized recommendations, real-time analytics for viewer statistics, and geo-replication across multiple data centers. How would you ensure data consistency and availability, especially when dealing with varied user locations? Discuss your chosen database architecture, considering trade-offs between consistency, availability, and latency, and explain how your design would handle spike loads during popular show releases.",
+      "answer": "I dont know?",
+      "feedback": {
+        "strengths": [],
+        "gaps": [
+          "Lack of response to the question",
+          "Absence of database architecture discussion"
+        ],
+        "score": 1,
+        "suggestion": "Take time to understand the requirements of the question and formulate a basic plan or framework even if you're unsure. Research database design concepts related to scalability, consistency, and availability, and practice explaining them."
+      },
+      "timestamp": "2026-05-12T22:11:53.098Z"
+    }
+  ],
+  "stats": {
+    "avgScore": 1,
+    "sessionCount": 1,
+    "commonGaps": [
+      "Lack of response to the question",
+      "Absence of database architecture discussion"
+    ],
+    "lastAttempt": "2026-05-12T22:11:53.098Z"
+  }
+}

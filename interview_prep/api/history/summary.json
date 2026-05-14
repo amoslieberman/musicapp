@@ -1,0 +1,27 @@
+{
+  "totalSessions": 8,
+  "overallScore": 4.125,
+  "lastUpdated": "2026-05-13T04:34:26.718Z",
+  "topicStats": {
+    "applied_ai/llm_fundamentals": {
+      "avgScore": 4,
+      "sessionCount": 5,
+      "lastAttempt": "2026-05-13T04:34:26.714Z"
+    },
+    "data_structures/arrays_strings": {
+      "avgScore": 5,
+      "sessionCount": 1,
+      "lastAttempt": "2026-05-12T22:38:03.979Z"
+    },
+    "practical_projects/python_dsa": {
+      "avgScore": 7,
+      "sessionCount": 1,
+      "lastAttempt": "2026-05-12T22:31:26.975Z"
+    },
+    "system_design/databases": {
+      "avgScore": 1,
+      "sessionCount": 1,
+      "lastAttempt": "2026-05-12T22:11:53.098Z"
+    }
+  }
+}

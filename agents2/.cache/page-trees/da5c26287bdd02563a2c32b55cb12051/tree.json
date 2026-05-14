@@ -6,7 +6,7 @@
   "classes": [],
   "depth": 0,
   "preview": "Skip to main contentExclusive news, data and analytics for financial market professionalsLearn more aboutRefinitivWorldBrowse WorldAfricaAmericasAsia PacificChinaEuropeIndiaIran WarIsrael and Hamas at",
-  "childCount": 6,
+  "childCount": 10,
   "isExpanded": false,
   "children": [
     {
@@ -19,7 +19,7 @@
         "fusion-app"
       ],
       "preview": "Skip to main contentExclusive news, data and analytics for financial market professionalsLearn more aboutRefinitivWorldBrowse WorldAfricaAmericasAsia PacificChinaEuropeIndiaIran WarIsrael and Hamas at",
-      "childCount": 7,
+      "childCount": 8,
       "isExpanded": false,
       "children": [
         {
@@ -95,12 +95,25 @@
             "market-bar-module__border-container__-ff-3",
             "spacing-container-module__container__pUI7w"
           ],
-          "preview": "trading higherPositiveSPX7,398.93+0.84%Positivetrading higherPositiveIXIC26,247.08+1.71%Positivetrading higherPositiveDJI49,609.16+0.02%Positivetrading lowerNegativeSTOXX612.14-0.69%Negativetrading lo",
+          "preview": "trading higherPositiveSPX7,444.25+0.58%Positivetrading higherPositiveIXIC26,402.34+1.20%Positivetrading lowerNegativeDJI49,693.20-0.14%Negativetrading higherPositiveSTOXX611.42+0.79%Positivetrading hi",
           "childCount": 1,
           "isExpanded": false
         },
         {
           "id": "body > div.fusion-app-child-5",
+          "type": "repeated",
+          "selector": "body > div.fusion-app > div.banner-module__container__oROGs",
+          "depth": 2,
+          "tag": "div",
+          "classes": [
+            "banner-module__container__oROGs"
+          ],
+          "preview": "Podcast · ViewsroomIndia is patient zero for AI job loss onslaught",
+          "childCount": 1,
+          "isExpanded": false
+        },
+        {
+          "id": "body > div.fusion-app-child-6",
           "type": "section",
           "selector": "body > div.fusion-app > main.slices-layout-module__main__kM1Ex",
           "depth": 2,
@@ -108,12 +121,12 @@
           "classes": [
             "slices-layout-module__main__kM1Ex"
           ],
-          "preview": "14 mins agoUS, Iran no closer to ending war as Qatari tanker sails toward Strait of HormuzA state of relative calm prevailed around the Strait of Hormuz after days of sporadic flare-ups, as the United",
-          "childCount": 52,
+          "preview": "9 mins agoLIVETrump, Xi begin Beijing talksPresident Trump received a grand welcome at Beijing's Great Hall of the People ahead of talks with Xi Jinping set to cover their fragile trade truce, the Ira",
+          "childCount": 53,
           "isExpanded": false
         },
         {
-          "id": "body > div.fusion-app-child-6",
+          "id": "body > div.fusion-app-child-7",
           "type": "section",
           "selector": "body > div.fusion-app > footer",
           "depth": 2,
@@ -209,12 +222,25 @@
             "market-bar-module__border-container__-ff-3",
             "spacing-container-module__container__pUI7w"
           ],
-          "preview": "trading higherPositiveSPX7,398.93+0.84%Positivetrading higherPositiveIXIC26,247.08+1.71%Positivetrading higherPositiveDJI49,609.16+0.02%Positivetrading lowerNegativeSTOXX612.14-0.69%Negativetrading lo",
+          "preview": "trading higherPositiveSPX7,444.25+0.58%Positivetrading higherPositiveIXIC26,402.34+1.20%Positivetrading lowerNegativeDJI49,693.20-0.14%Negativetrading higherPositiveSTOXX611.42+0.79%Positivetrading hi",
           "childCount": 1,
           "isExpanded": false
         },
         {
           "id": "body > div-child-5",
+          "type": "repeated",
+          "selector": "body > div > div.banner-module__container__oROGs",
+          "depth": 2,
+          "tag": "div",
+          "classes": [
+            "banner-module__container__oROGs"
+          ],
+          "preview": "Podcast · ViewsroomIndia is patient zero for AI job loss onslaught",
+          "childCount": 1,
+          "isExpanded": false
+        },
+        {
+          "id": "body > div-child-6",
           "type": "section",
           "selector": "body > div > main.slices-layout-module__main__kM1Ex",
           "depth": 2,
@@ -222,12 +248,12 @@
           "classes": [
             "slices-layout-module__main__kM1Ex"
           ],
-          "preview": "14 mins agoUS, Iran no closer to ending war as Qatari tanker sails toward Strait of HormuzA state of relative calm prevailed around the Strait of Hormuz after days of sporadic flare-ups, as the United",
-          "childCount": 52,
+          "preview": "9 mins agoLIVETrump, Xi begin Beijing talksPresident Trump received a grand welcome at Beijing's Great Hall of the People ahead of talks with Xi Jinping set to cover their fragile trade truce, the Ira",
+          "childCount": 53,
           "isExpanded": false
         },
         {
-          "id": "body > div-child-6",
+          "id": "body > div-child-7",
           "type": "section",
           "selector": "body > div > footer",
           "depth": 2,
@@ -262,19 +288,42 @@
             "default",
             "divider-container-module__narrow-desktop-only__m5qBM"
           ],
-          "preview": "14 mins agoUS, Iran no closer to ending war as Qatari tanker sails toward Strait of HormuzA state of relative calm prevailed around the Strait of Hormuz after days of sporadic flare-ups, as the United States waited for Iran's ‌response to its latest proposals.A billboard with a graphic design about ",
+          "preview": "9 mins agoLIVETrump, Xi begin Beijing talksPresident Trump received a grand welcome at Beijing's Great Hall of the People ahead of talks with Xi Jinping set to cover their fragile trade truce, the Iran war and U.S. arms sales to Taiwan.Trump at the welcome ceremony with Xi Jinping. REUTERS/Evan Vucc",
           "childCount": 1,
           "isExpanded": false,
           "structure": {
             "title": {
-              "selector": "ul.story-cluster-module__tpl-story-cluster__A9NtL.story-cluster-module__for-3-with-module__Mg34Z",
-              "sample": "14 mins agoUS, Iran no closer to ending war as Qatari tanker sails toward Strait of HormuzA state of",
+              "selector": "ul.story-cluster-module__tpl-story-cluster__A9NtL.story-cluster-module__for-4-with-module__0VUht",
+              "sample": "9 mins agoLIVETrump, Xi begin Beijing talksPresident Trump received a grand welcome at Beijing's Gre",
               "tag": "ul"
             }
           }
         },
         {
           "id": "body > script-content-1",
+          "type": "repeated",
+          "selector": "section.story-cluster-module__container__RMK2u.divider-container-module__container__MpXC-",
+          "depth": 2,
+          "tag": "section",
+          "classes": [
+            "story-cluster-module__container__RMK2u",
+            "divider-container-module__container__MpXC-",
+            "default",
+            "divider-container-module__narrow-desktop-only__m5qBM"
+          ],
+          "preview": "9 mins agoLIVETrump, Xi begin Beijing talksPresident Trump received a grand welcome at Beijing's Great Hall of the People ahead of talks with Xi Jinping set to cover their fragile trade truce, the Iran war and U.S. arms sales to Taiwan.Trump at the welcome ceremony with Xi Jinping. REUTERS/Evan Vucc",
+          "childCount": 2,
+          "isExpanded": false,
+          "structure": {
+            "title": {
+              "selector": "ul.story-cluster-module__tpl-story-cluster__A9NtL.story-cluster-module__for-4-with-module__0VUht",
+              "sample": "9 mins agoLIVETrump, Xi begin Beijing talksPresident Trump received a grand welcome at Beijing's Gre",
+              "tag": "ul"
+            }
+          }
+        },
+        {
+          "id": "body > script-content-2",
           "type": "section",
           "selector": "div.divider-container-module__container__MpXC-.default",
           "depth": 2,
@@ -286,32 +335,9 @@
             "four-section-module__container__w0Vu-",
             "default"
           ],
-          "preview": "More Top Stories6 hours agoPutin says he thinks Russia-Ukraine war is coming to an end16 mins agoTwelve Pakistani police officers killed in car bombing and shootout2 hours agoAustralia's Trump-aligned",
+          "preview": "More Top Stories17 hours agoVatican warns rebel Catholic group it risks excommunication<img src=\"https://www.reuters.com/resizer/v2/OVLGX32MEZOKFCTKCI7YZC7WU4.jpg?auth=5354b3b4c5d08ca3b6def38f4ff963ff",
           "childCount": 2,
           "isExpanded": false
-        },
-        {
-          "id": "body > script-content-2",
-          "type": "repeated",
-          "selector": "section.story-cluster-module__container__RMK2u.divider-container-module__container__MpXC-",
-          "depth": 2,
-          "tag": "section",
-          "classes": [
-            "story-cluster-module__container__RMK2u",
-            "divider-container-module__container__MpXC-",
-            "default",
-            "divider-container-module__narrow-desktop-only__m5qBM"
-          ],
-          "preview": "14 mins agoUS, Iran no closer to ending war as Qatari tanker sails toward Strait of HormuzA state of relative calm prevailed around the Strait of Hormuz after days of sporadic flare-ups, as the United States waited for Iran's ‌response to its latest proposals.A billboard with a graphic design about ",
-          "childCount": 2,
-          "isExpanded": false,
-          "structure": {
-            "title": {
-              "selector": "ul.story-cluster-module__tpl-story-cluster__A9NtL.story-cluster-module__for-3-with-module__Mg34Z",
-              "sample": "14 mins agoUS, Iran no closer to ending war as Qatari tanker sails toward Strait of HormuzA state of",
-              "tag": "ul"
-            }
-          }
         },
         {
           "id": "body > script-content-3",
@@ -325,39 +351,24 @@
             "default",
             "divider-container-module__narrow-desktop-only__m5qBM"
           ],
-          "preview": "EnvironmentBank managers against deforestationGrain traders' green pledges face skepticismSoy traders abandon protection pact16 hours agoHow China's evolving consumer habits may protect the Amazon rai",
+          "preview": "Ukraine and Russia at War19 mins agoKyiv under attack from Russian drones, missiles, at least 4 injuredOfficials said the attacks damaged several buildings, including one which partially collapsed wit",
           "childCount": 2,
           "isExpanded": false
         },
         {
           "id": "body > script-content-4",
-          "type": "repeated",
-          "selector": "section.story-cluster-module__container__RMK2u.divider-container-module__container__MpXC-",
+          "type": "section",
+          "selector": "div.divider-container-module__container__MpXC-.default",
           "depth": 2,
-          "tag": "section",
+          "tag": "div",
           "classes": [
-            "story-cluster-module__container__RMK2u",
             "divider-container-module__container__MpXC-",
             "default",
-            "divider-container-module__narrow-desktop-only__m5qBM"
+            "divider-container-module__below-wide-desktop__PpFGj",
+            "four-section-module__container__w0Vu-",
+            "default"
           ],
-          "preview": "EnergyNuclear power, AI demandChina-linked solar firmsTerafab11 hours agoWhy millions of Americans pay for unfinished electricity projectsPolicy makers, in an urgent effort to overhaul the nation’s ag",
-          "childCount": 2,
-          "isExpanded": false
-        },
-        {
-          "id": "body > script-content-5",
-          "type": "repeated",
-          "selector": "section.story-cluster-module__container__RMK2u.divider-container-module__container__MpXC-",
-          "depth": 2,
-          "tag": "section",
-          "classes": [
-            "story-cluster-module__container__RMK2u",
-            "divider-container-module__container__MpXC-",
-            "default",
-            "divider-container-module__narrow-desktop-only__m5qBM"
-          ],
-          "preview": "United StatesCut out the votersVoting rights, wrecking ballRepublicans' midterm strategy4 hours agoAnger, confusion as Louisiana Republicans move to erase majority-Black House districtLouisiana ​was t",
+          "preview": "Markets 1 hour agoAsia stocks gain on AI enthusiasm, focus on Trump-Xi summit10 hours agoUS producer prices surprise with largest increase in four years1 hour agoOil edges up as investors focus on Tru",
           "childCount": 2,
           "isExpanded": false
         }
@@ -377,9 +388,9 @@
     {
       "id": "body-child-4",
       "type": "leaf",
-      "selector": "body > script",
+      "selector": "body > iframe",
       "depth": 1,
-      "tag": "script",
+      "tag": "iframe",
       "classes": [],
       "preview": "",
       "childCount": 0,
@@ -388,9 +399,9 @@
     {
       "id": "body-child-5",
       "type": "leaf",
-      "selector": "body > iframe",
+      "selector": "body > script",
       "depth": 1,
-      "tag": "iframe",
+      "tag": "script",
       "classes": [],
       "preview": "",
       "childCount": 0,

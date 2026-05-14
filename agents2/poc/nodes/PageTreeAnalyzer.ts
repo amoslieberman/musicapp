@@ -63,16 +63,19 @@ export class PageTreeAnalyzer {
   async buildPageTree(
     maxDepth: number = 2,
     stopCondition?: (node: PageNode) => boolean,
-    waitForCaptcha: boolean = true
+    waitForCaptcha: boolean = true,
+    forceRebuild: boolean = false
   ): Promise<PageNode> {
     const state = await this.browserNode.getPageState();
 
-    // Try to load from cache first
-    const cached = this.loadCacheIfAvailable(state.url);
-    if (cached) {
-      this.tree = cached;
-      this.cacheHash = state.url;
-      return cached;
+    // Try to load from cache first (unless forced rebuild)
+    if (!forceRebuild) {
+      const cached = this.loadCacheIfAvailable(state.url);
+      if (cached) {
+        this.tree = cached;
+        this.cacheHash = state.url;
+        return cached;
+      }
     }
 
     console.log(

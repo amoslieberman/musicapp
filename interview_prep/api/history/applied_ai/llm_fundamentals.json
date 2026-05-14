@@ -1,0 +1,102 @@
+{
+  "topic": "applied_ai",
+  "subject": "llm_fundamentals",
+  "sessions": [
+    {
+      "id": "1778624271446-xnyubmre6",
+      "question": "How would you optimize the performance of a large language model (LLM) tasked with generating contextually relevant responses in a customer service chatbot, considering both latency and resource constraints? Discuss specific techniques you would employ to balance between model size, response time, and deployment scalability, keeping in mind the trade-offs between pre-trained architectures, fine-tuning strategies, and potential use of model distillation or pruning.",
+      "answer": "I dont know",
+      "feedback": {
+        "strengths": [],
+        "gaps": [
+          "They did not address the question asked.",
+          "They did not provide any relevant techniques or strategies."
+        ],
+        "score": 1,
+        "suggestion": "The candidate should familiarize themselves with techniques for optimizing large language models, such as model distillation, pruning, or fine-tuning, to prepare for similar questions in the future."
+      },
+      "timestamp": "2026-05-12T22:17:51.446Z"
+    },
+    {
+      "id": "1778645728567-2kub6x3tr",
+      "question": "Imagine you're tasked with improving the performance of an LLM used for customer service chatbots, yet it's consistently misunderstanding user inquiries related to technical support. Describe a practical strategy utilizing prompt engineering to enhance the model's understanding and accuracy for these specific queries. How would you test the effectiveness of this strategy, and what metrics would you use to evaluate its success?",
+      "answer": "I would need to understand the nature of the failures even if through a sample only. But the question suggests is a prompting question. The solutions I can think of to improve performance is to 1) provide good example responses in the prompt 2) enhance the prompt is a way that the system responds well to 3) enhance the prompt with data related to the prompt. Depending on the model, and if the model accepts strucured data, it could help to restructure the data into a standard schema tto help first get the model to first provide the core data and then run through a second time to model the data into a user friendly output. Essentially we pass the data into the model through a series of data manipulations to extract the right core data, and then pass through to provide a response that is user friendly.",
+      "feedback": {
+        "strengths": [
+          "Identifies the importance of understanding failure patterns.",
+          "Considers providing example responses in the prompt for better guidance.",
+          "Mentions the possibility of using structured data and schema for clarity."
+        ],
+        "gaps": [
+          "Lacks precise steps for implementing the strategy effectively.",
+          "Does not clearly describe how to test or measure the effectiveness of the modifications."
+        ],
+        "score": 7,
+        "suggestion": "Provide a clearer, step-by-step approach to the prompt engineering strategy and include specific metrics or methods for testing effectiveness, such as user satisfaction surveys or accuracy rates."
+      },
+      "timestamp": "2026-05-13T04:15:28.567Z"
+    },
+    {
+      "id": "1778645833525-o1qtwpq9f",
+      "question": "Imagine you are tasked with fine-tuning a pre-trained large language model (LLM) for a specific task in an industry with proprietary jargon and highly specialized information, such as pharmaceutical regulatory compliance. Describe the steps you would take to effectively adapt the model to this domain-specific use case. Include specific strategies for dealing with vocabulary limitations, ensuring the model's outputs maintain high accuracy and relevance, and measuring the success of your fine-tuning process.",
+      "answer": "I dont know",
+      "feedback": {
+        "strengths": [],
+        "gaps": [
+          "lack of understanding of the fine-tuning process",
+          "inability to suggest specific strategies for dealing with domain-specific challenges"
+        ],
+        "score": 1,
+        "suggestion": "Study the process of fine-tuning large language models and familiarize yourself with strategies for handling domain adaptation challenges, such as expanding the vocabulary and customizing training datasets."
+      },
+      "timestamp": "2026-05-13T04:17:13.525Z"
+    },
+    {
+      "id": "1778646623380-fup906q4p",
+      "question": "You are tasked with designing a simple prompt-based chatbot using a language model for providing mental health support. Given this use case, describe how you would handle the challenges of ensuring user safety and ethical considerations in interactions. Detail specific methods or techniques you would employ to mitigate risks, provide accurate responses and implement content moderation. Furthermore, outline the steps you would take to fine-tune the model to maintain sensitivity and appropriateness in the responses.",
+      "answer": "safety and ethical responses would require some sort of moderation, alerting and filtering. All of these could be handled through agents or the llm itself where each input and output undergoes evaluation for safety and ethics. conversations with high risk can trigger alerts which involve higher levels of moderation and if appropriate can even require human intervention. I think a combination of fine tuning but also hard coded examples can prevent risks. Fine tuning can be done on risky or risk prone conversations to teach the system to respond appropriately. ",
+      "feedback": {
+        "strengths": [
+          "Identifies the need for a moderation system to ensure safety.",
+          "Considers human intervention for high-risk interactions.",
+          "Mentions fine-tuning as a method to improve response quality."
+        ],
+        "gaps": [
+          "Lacks specific techniques for content moderation and filtering.",
+          "Does not address data privacy or user consent, crucial for mental health support."
+        ],
+        "score": 7,
+        "suggestion": "Include specific techniques for content moderation, such as keyword filtering and sentiment analysis, and address data privacy considerations for a more comprehensive approach."
+      },
+      "timestamp": "2026-05-13T04:30:23.380Z"
+    },
+    {
+      "id": "1778646866714-kl8u5ajyq",
+      "question": "Design a strategy for deploying a large language model (LLM) in a resource-constrained environment, such as a mobile device or an edge computing platform. Highlight specific techniques to optimize model size and inference speed while maintaining performance, and outline detailed steps for effectively implementing this strategy. Additionally, discuss any trade-offs that might arise from your approach and how you would address them.",
+      "answer": "this is not an area i am comfortable with but I think fine tuning a model to the specific use case would help improve accuracy. I think that limiting he context window and modifying the input to limit the size of the prompt could help. \n",
+      "feedback": {
+        "strengths": [
+          "Identifying fine-tuning to improve model accuracy",
+          "Suggesting modification of input to fit constraints"
+        ],
+        "gaps": [
+          "Lack of specific optimization techniques for model size",
+          "Did not address trade-offs or provide a detailed implementation strategy"
+        ],
+        "score": 4,
+        "suggestion": "Research and incorporate specific model optimization techniques such as quantization, pruning, and distillation to effectively address resource constraints in your strategy."
+      },
+      "timestamp": "2026-05-13T04:34:26.714Z"
+    }
+  ],
+  "stats": {
+    "avgScore": 4,
+    "sessionCount": 5,
+    "commonGaps": [
+      "They did not address the question asked.",
+      "They did not provide any relevant techniques or strategies.",
+      "Lacks precise steps for implementing the strategy effectively."
+    ],
+    "lastAttempt": "2026-05-13T04:34:26.714Z"
+  }
+}

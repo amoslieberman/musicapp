@@ -70,7 +70,9 @@ export class ExecutorNode {
         stepsExecuted++;
       }
 
-      const pageTree = await this.treeAnalyzer.buildPageTree(2, undefined, true);
+      // Force rebuild tree if CAPTCHA was waited for (page changed)
+      const forceRebuild = this.browserNode.wasCaptchaWaitedFor();
+      const pageTree = await this.treeAnalyzer.buildPageTree(2, undefined, true, forceRebuild);
       currentUrl = (await this.browserNode.getPageState()).url;
 
       console.log("\n[Phase 1 Complete] Page tree built");
