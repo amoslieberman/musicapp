@@ -89,14 +89,98 @@ extern "C" {
     }
   }
 
+  // Parse a simple JSON score format and load it
+  // Expected JSON format:
+  // {
+  //   "version": "1.0",
+  //   "sampleRateHz": 48000,
+  //   "notes": [
+  //     {"instrument": "drum", "timeMs": 0, "durationMs": 100, "frequencyHz": 80, "velocity": 0.8},
+  //     ...
+  //   ]
+  // }
   void sequencer_loadScore(const char* scoreJson) {
-    if (!g_sequencer) return;
+    if (!g_sequencer || !scoreJson) return;
 
     SequencerScore score;
     score.version = "1.0";
     score.sampleRateHz = 48000;
 
-    return;
+    std::string json(scoreJson);
+    size_t notesStart = json.find("\"notes\"");
+    if (notesStart == std::string::npos) {
+      return;
+    }
+
+    size_t arrayStart = json.find('[', notesStart);
+    size_t arrayEnd = json.find(']', arrayStart);
+    if (arrayStart == std::string::npos || arrayEnd == std::string::npos) {
+      return;
+    }
+
+    std::string notesArray = json.substr(arrayStart + 1, arrayEnd - arrayStart - 1);
+    size_t pos = 0;
+
+    while (pos < notesArray.length()) {
+      size_t objStart = notesArray.find('{', pos);
+      if (objStart == std::string::npos) break;
+
+      size_t objEnd = notesArray.find('}', objStart);
+      if (objEnd == std::string::npos) break;
+
+      std::string objStr = notesArray.substr(objStart + 1, objEnd - objStart - 1);
+
+      SequencerNote note;
+      note.instrument = "default";
+      note.timeMs = 0;
+      note.durationMs = 100;
+      note.frequencyHz = 440.0;
+      note.velocity = 0.8;
+      note.fadeOutMs = 50;
+
+      // Parse individual fields
+      auto extractString = [&objStr](const std::string& key) -> std::string {
+        size_t keyPos = objStr.find("\"" + key + "\"");
+        if (keyPos == std::string::npos) return "";
+        size_t colonPos = objStr.find(':', keyPos);
+        size_t quoteStart = objStr.find('"', colonPos);
+        if (quoteStart == std::string::npos) return "";
+        size_t quoteEnd = objStr.find('"', quoteStart + 1);
+        if (quoteEnd == std::string::npos) return "";
+        return objStr.substr(quoteStart + 1, quoteEnd - quoteStart - 1);
+      };
+
+      auto extractNumber = [&objStr](const std::string& key) -> double {
+        size_t keyPos = objStr.find("\"" + key + "\"");
+        if (keyPos == std::string::npos) return 0.0;
+        size_t colonPos = objStr.find(':', keyPos);
+        size_t numStart = colonPos + 1;
+        while (numStart < objStr.length() && (objStr[numStart] == ' ' || objStr[numStart] == '\n')) {
+          numStart++;
+        }
+        size_t numEnd = numStart;
+        while (numEnd < objStr.length() && (isdigit(objStr[numEnd]) || objStr[numEnd] == '.')) {
+          numEnd++;
+        }
+        if (numStart >= objStr.length()) return 0.0;
+        return std::stod(objStr.substr(numStart, numEnd - numStart));
+      };
+
+      note.instrument = extractString("instrument");
+      if (note.instrument.empty()) note.instrument = "default";
+
+      note.timeMs = static_cast<int>(extractNumber("timeMs"));
+      note.durationMs = static_cast<int>(extractNumber("durationMs"));
+      note.frequencyHz = extractNumber("frequencyHz");
+      note.velocity = extractNumber("velocity");
+      note.fadeOutMs = static_cast<int>(extractNumber("fadeOutMs"));
+      if (note.fadeOutMs == 0) note.fadeOutMs = 50;
+
+      score.notes.push_back(note);
+      pos = objEnd + 1;
+    }
+
+    g_sequencer->loadScore(score);
   }
 
   void sequencer_play() {
