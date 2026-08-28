@@ -17,11 +17,17 @@
 - Phase 1 (Docs): ✅ Complete
 - Phase 2 (Core Impl): ✅ Complete (headers + implementations)
 - Phase 5 (Demo): ✅ Complete
+- **Core Features**: ✅ Complete
+  - ✅ Play/pause/resume/stop with position preservation
+  - ✅ BPM changes with beat-time position conversion
+  - ✅ Live trigger API implemented
+  - ✅ Callbacks for note events
+  - ✅ Major scale demo working
 
 **What's Remaining**:
-- Phase 4 (Tests): Stub tests need implementation
+- Phase 4 (Tests): Stub tests need real implementation
 - Phase 6 (Cleanup): Documentation polish
-- Extended features: Pause/resume, tempo changes, live triggers
+- Platform integration: Android Oboe, iOS AVFoundation, WASM
 
 ---
 
