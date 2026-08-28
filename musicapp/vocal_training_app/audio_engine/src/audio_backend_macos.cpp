@@ -74,9 +74,10 @@ void MacOSAudioBackend::initialize(int sampleRateHz) {
     return;
   }
 
-  // Request smallest buffer size for ultra-low latency
-  // Note: CoreAudio typically uses 256-512 frames; we request 64 but may not get it
-  UInt32 bufferFrameSize = 64;
+  // Request smallest buffer size for ultra-low latency (32 frames = 0.67ms at 48kHz)
+  // Note: CoreAudio typically uses 256-512 frames; we request 32 but may not get it
+  // Risk: Callback must complete in <0.67ms or audio underruns. Mitigated by pre-synthesized samples.
+  UInt32 bufferFrameSize = 32;
   AudioObjectPropertyAddress propertyAddress = {
     kAudioDevicePropertyBufferFrameSize,
     kAudioObjectPropertyScopeOutput,
