@@ -10,6 +10,7 @@ set(AUDIO_SEQUENCER_SOURCES
   src/scheduler.cpp
   src/mixer.cpp
   src/audio_backend.cpp
+  src/sample_synthesizer.cpp
 )
 
 # Platform-specific backends
