@@ -142,3 +142,15 @@ target_link_libraries(piano_trigger
 target_include_directories(piano_trigger PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
+
+add_executable(piano_samples_trigger
+  src/piano_samples_trigger.cpp
+)
+
+target_link_libraries(piano_samples_trigger
+  audio_sequencer
+)
+
+target_include_directories(piano_samples_trigger PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
