@@ -57,26 +57,25 @@ std::vector< float > DrumSynthesizer::synthesizeHiHat(int durationMs, double vel
   int numSamples = (durationMs * sampleRateHz_) / 1000;
   std::vector< float > buffer(numSamples);
 
-  auto envelope = generateEnvelope(numSamples, 1, durationMs * 0.4);
-
-  double filtered = 0.0;
-  double highpassFiltered = 0.0;
+  int attackSamples = (1 * sampleRateHz_) / 1000;
+  int decaySamples = (15 * sampleRateHz_) / 1000;
 
   for (int i = 0; i < numSamples; i++) {
-    double rand1 = (std::sin(i * 12.9898 + 78.233) * 43758.5453);
-    rand1 = rand1 - std::floor(rand1);
-    rand1 = (rand1 * 2.0) - 1.0;
+    double env = 0.0;
+    if (i < attackSamples) {
+      env = static_cast<double>(i) / attackSamples;
+    } else if (i < attackSamples + decaySamples) {
+      double decay_progress = static_cast<double>(i - attackSamples) / decaySamples;
+      env = 1.0 - (decay_progress * decay_progress * decay_progress);
+    } else {
+      env = 0.0;
+    }
 
-    double rand2 = (std::sin(i * 73.294 + 12.849) * 43758.5453);
-    rand2 = rand2 - std::floor(rand2);
-    rand2 = (rand2 * 2.0) - 1.0;
+    double rand = (std::sin(i * 12.9898 + 78.233) * 43758.5453);
+    rand = rand - std::floor(rand);
+    rand = (rand * 2.0) - 1.0;
 
-    double sample = (rand1 * 0.6) + (rand2 * 0.4);
-
-    highpassFiltered = highpassFiltered * 0.7 + (sample - filtered) * 0.3;
-    filtered = filtered * 0.9 + sample * 0.1;
-
-    buffer[i] = static_cast<float>(highpassFiltered * envelope[i] * velocity * 0.4);
+    buffer[i] = static_cast<float>(rand * env * velocity * 0.45);
   }
 
   return buffer;
@@ -86,9 +85,7 @@ std::vector< float > DrumSynthesizer::synthesizeSnare(int durationMs, double vel
   int numSamples = (durationMs * sampleRateHz_) / 1000;
   std::vector< float > buffer(numSamples);
 
-  auto envelope = generateEnvelope(numSamples, 0.5, durationMs * 0.4);
-
-  double filtered = 0.0;
+  auto envelope = generateEnvelope(numSamples, 0.1, durationMs * 0.35);
 
   for (int i = 0; i < numSamples; i++) {
     double rand1 = (std::sin(i * 12.9898 + 78.233) * 43758.5453);
@@ -99,11 +96,9 @@ std::vector< float > DrumSynthesizer::synthesizeSnare(int durationMs, double vel
     rand2 = rand2 - std::floor(rand2);
     rand2 = (rand2 * 2.0) - 1.0;
 
-    double sample = (rand1 * 0.7) + (rand2 * 0.3);
+    double sample = (rand1 * 0.6) + (rand2 * 0.4);
 
-    filtered = filtered * 0.8 + sample * 0.2;
-
-    buffer[i] = static_cast<float>(filtered * envelope[i] * velocity * 0.5);
+    buffer[i] = static_cast<float>(sample * envelope[i] * velocity * 0.6);
   }
 
   return buffer;
