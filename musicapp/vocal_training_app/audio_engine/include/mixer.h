@@ -20,7 +20,6 @@ private:
     std::string instrument;
     double frequencyHz;
     int remainingSamples;
-    double phaseAccumulator;
     double velocity;
     std::string cacheKey;
     const std::vector< float >* cachedSample = nullptr;

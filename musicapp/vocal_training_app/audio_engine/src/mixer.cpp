@@ -26,7 +26,6 @@ void Mixer::playNote(const std::string& instrument, double frequencyHz, int dura
     instrument,
     frequencyHz,
     durationSamples,
-    0.0,
     velocity,
     cacheKey,
     cachedSample,
