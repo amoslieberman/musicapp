@@ -62,11 +62,12 @@ void Mixer::fillBuffer(float* outputBuffer, int numSamples) {
 
 void Mixer::generateSineWave(double frequencyHz, float* buffer, int numSamples, double velocity) {
   double phaseIncrement = 2.0 * PI * frequencyHz / sampleRateHz_;
+  static double phaseAccumulator = 0.0;
 
   for (int i = 0; i < numSamples; i++) {
-    double sample = std::sin(phaseAccumulator_ * phaseIncrement);
+    double sample = std::sin(phaseAccumulator);
     buffer[i] = static_cast<float>(sample * velocity * 0.3);
-    phaseAccumulator_++;
+    phaseAccumulator += phaseIncrement;
   }
 }
 
