@@ -48,6 +48,37 @@ void PianoInstrument::preloadNotes(const std::vector< std::string >& noteNames) 
   }
 }
 
+void PianoInstrument::preloadNotesUltraAggressive(const std::vector< std::string >& noteNames) {
+  for (const auto& noteName : noteNames) {
+    auto samples = playNote(noteName);
+
+    // Ultra-aggressive: find first sample with meaningful energy (0.15f threshold)
+    const float SILENCE_THRESHOLD = 0.15f;  // Very aggressive - skips most soft attack
+    size_t trimStart = 0;
+    for (size_t i = 0; i < samples.size(); i++) {
+      if (std::abs(samples[i]) > SILENCE_THRESHOLD) {
+        trimStart = i;
+        break;
+      }
+    }
+
+    // Always trim if ANY silence found (even 1 sample = ~20µs)
+    if (trimStart > 0) {
+      std::vector< float > trimmed(samples.begin() + trimStart, samples.end());
+
+      // Boost first 20ms to enhance transient perception
+      int boostSamples = (20 * sampleRateHz_) / 1000;
+      for (int i = 0; i < std::min(boostSamples, (int)trimmed.size()); i++) {
+        float progress = static_cast<float>(i) / boostSamples;
+        float envelope = progress * progress;  // quadratic rise
+        trimmed[i] *= (1.0f + envelope * 0.5f);  // +50% boost for first 20ms
+      }
+
+      loadedNotes_[noteName] = trimmed;
+    }
+  }
+}
+
 std::string PianoInstrument::frequencyToNoteName(double frequencyHz) const {
   const char* noteNames[] = {
     "C2", "Cs2", "D2", "Ds2", "E2", "F2", "Fs2", "G2", "Gs2", "A2", "As2", "B2",

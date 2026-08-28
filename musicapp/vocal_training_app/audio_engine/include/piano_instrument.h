@@ -17,6 +17,9 @@ public:
 
   void preloadNotes(const std::vector< std::string >& noteNames);
 
+  // Ultra-aggressive trimming mode: removes almost all soft attack for maximum responsiveness
+  void preloadNotesUltraAggressive(const std::vector< std::string >& noteNames);
+
 private:
   std::unique_ptr< SampleLoader > loader_;
   std::string sampleDirPath_;
