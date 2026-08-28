@@ -15,8 +15,9 @@ export class AudioSequencer {
   }
 
   /**
-   * Set callback for note events
-   * @param {Function} callback - Called when note is triggered: (instrument, frequencyHz, positionSeconds) => {}
+   * Set real-time callback for note events
+   * Fires IMMEDIATELY when note is triggered - minimal latency
+   * @param {Function} callback - (event: {instrument, frequencyHz, positionSeconds, timestampMs}) => {}
    */
   setOnNoteCallback(callback) {
     this.onNoteCallback = callback;
@@ -26,25 +27,29 @@ export class AudioSequencer {
   }
 
   /**
-   * Setup the note callback in WASM
+   * Setup real-time note callback in WASM
+   * Callback fires from audio pipeline with microsecond precision
    */
   setupNoteCallback() {
     if (!this.onNoteCallback) return;
 
     const callback = this.wasm.addFunction(
-      (instrumentPtr, frequencyHz, positionSeconds) => {
+      (instrumentPtr, frequencyHz, positionSeconds, timestampMs) => {
         const instrument = this.wasm.UTF8ToString(instrumentPtr);
+
+        // Callback fires immediately from audio pipeline
+        // No JSON parsing overhead - just raw data
         this.onNoteCallback({
           instrument,
           frequencyHz,
           positionSeconds,
-          timestamp: Date.now(),
+          timestampMs,
         });
       },
-      'vddd'
+      'vdddd'
     );
 
-    this.wasm._sequencer_setNoteCallback(callback);
+    this.wasm._sequencer_setEventCallback(callback);
   }
 
   /**

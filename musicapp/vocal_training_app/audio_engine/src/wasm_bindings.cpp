@@ -2,12 +2,22 @@
 #include <cstring>
 #include <cstdlib>
 #include <functional>
+#include <chrono>
+#include <sstream>
 
 static Sequencer* g_sequencer = nullptr;
 
-// Callback for note events
-using NoteCallback = std::function<void(const char* instrument, double frequencyHz, double positionSeconds)>;
-static NoteCallback g_noteCallback = nullptr;
+// Real-time event callback - fires immediately when note is triggered
+// Pass structured data, not JSON, to minimize latency
+typedef struct {
+  const char* instrument;
+  double frequencyHz;
+  double positionSeconds;
+  long long timestampMs;  // milliseconds since epoch
+} NoteEventData;
+
+using EventCallback = std::function<void(const NoteEventData&)>;
+static EventCallback g_eventCallback = nullptr;
 
 extern "C" {
   void sequencer_create() {
@@ -26,29 +36,50 @@ extern "C" {
     if (g_sequencer) {
       g_sequencer->initialize();
 
-      if (g_noteCallback) {
+      // Register real-time callback - fires immediately when note triggers
+      if (g_eventCallback) {
         g_sequencer->setNoteCallback([](const std::string& instrument, double frequencyHz, double positionSeconds) {
-          if (g_noteCallback) {
-            g_noteCallback(instrument.c_str(), frequencyHz, positionSeconds);
+          if (g_eventCallback) {
+            auto now = std::chrono::system_clock::now();
+            auto timestamp = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
+
+            NoteEventData event{
+              instrument.c_str(),
+              frequencyHz,
+              positionSeconds,
+              timestamp
+            };
+            g_eventCallback(event);
           }
         });
       }
     }
   }
 
-  void sequencer_setNoteCallback(void (*callback)(const char* instrument, double frequencyHz, double positionSeconds)) {
+  // Register callback for real-time note events
+  // Callback receives struct data (not JSON) for minimum latency
+  void sequencer_setEventCallback(void (*callback)(NoteEventData event)) {
     if (callback) {
-      g_noteCallback = callback;
+      g_eventCallback = callback;
 
       if (g_sequencer) {
         g_sequencer->setNoteCallback([](const std::string& instrument, double frequencyHz, double positionSeconds) {
-          if (g_noteCallback) {
-            g_noteCallback(instrument.c_str(), frequencyHz, positionSeconds);
+          if (g_eventCallback) {
+            auto now = std::chrono::system_clock::now();
+            auto timestamp = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
+
+            NoteEventData event{
+              instrument.c_str(),
+              frequencyHz,
+              positionSeconds,
+              timestamp
+            };
+            g_eventCallback(event);
           }
         });
       }
     } else {
-      g_noteCallback = nullptr;
+      g_eventCallback = nullptr;
     }
   }
 
@@ -131,5 +162,23 @@ extern "C" {
 
   void free_buffer(float* buffer) {
     free(buffer);
+  }
+
+  // Optional: Convert note event to JSON string for consumers that need it
+  // This is NOT in the real-time path - call only when needed
+  const char* noteEventToJson(NoteEventData event) {
+    static thread_local std::string json_buffer;
+
+    std::ostringstream oss;
+    oss << "{"
+        << "\"event\":\"note_played\","
+        << "\"instrument\":\"" << event.instrument << "\","
+        << "\"frequencyHz\":" << event.frequencyHz << ","
+        << "\"positionSeconds\":" << event.positionSeconds << ","
+        << "\"timestampMs\":" << event.timestampMs
+        << "}";
+
+    json_buffer = oss.str();
+    return json_buffer.c_str();
   }
 }
