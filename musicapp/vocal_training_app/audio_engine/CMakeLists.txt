@@ -106,3 +106,15 @@ target_link_libraries(drum_demo
 target_include_directories(drum_demo PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
+
+add_executable(hihat_trigger
+  src/hihat_trigger.cpp
+)
+
+target_link_libraries(hihat_trigger
+  audio_sequencer
+)
+
+target_include_directories(hihat_trigger PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
