@@ -1,5 +1,6 @@
 #include "sequencer.h"
 #include "audio_backend_macos.h"
+#include "sample_synthesizer.h"
 #include <iostream>
 #include <thread>
 #include <memory>
@@ -61,7 +62,29 @@ int main() {
     {'k', {523.25, "C5"}},
   };
 
-  std::cout << "✅ Ready for live polyphonic input\n\n" << std::flush;
+  // Pre-synthesize all piano notes
+  std::cout << "🎵 Pre-synthesizing piano notes...\n";
+  SampleSynthesizer synth(48000);
+
+  for (auto& pair : keyMap) {
+    auto noteBuffer = synth.synthesizeNote(pair.second.freq, 500, 0.8);
+
+    // Apply fade out
+    int fadeOutSamples = (100 * 48000) / 1000;
+    if (fadeOutSamples > noteBuffer.size()) fadeOutSamples = noteBuffer.size() / 4;
+
+    for (int i = 0; i < fadeOutSamples; i++) {
+      int sampleIdx = noteBuffer.size() - fadeOutSamples + i;
+      double envelope = static_cast<double>(i) / fadeOutSamples;
+      envelope = 1.0 - (envelope * envelope);
+      noteBuffer[sampleIdx] *= envelope;
+    }
+
+    std::string cacheKey = std::to_string(static_cast<int>(pair.second.freq * 100)) + "_500_80";
+    sequencer.cacheSample(cacheKey, noteBuffer);
+  }
+
+  std::cout << "✅ All piano notes cached\n\n" << std::flush;
 
   Mixer& mixer = sequencer.getMixer();
   audioBackend->setFillBufferCallback([&mixer](float* buffer, int numSamples) {
