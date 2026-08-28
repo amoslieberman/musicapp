@@ -13,6 +13,7 @@ set(AUDIO_SEQUENCER_SOURCES
   src/sample_synthesizer.cpp
   src/sample_loader.cpp
   src/piano_instrument.cpp
+  src/drum_synthesizer.cpp
 )
 
 # Platform-specific backends
@@ -91,5 +92,17 @@ target_link_libraries(piano_demo
 )
 
 target_include_directories(piano_demo PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+add_executable(drum_demo
+  src/drum_demo.cpp
+)
+
+target_link_libraries(drum_demo
+  audio_sequencer
+)
+
+target_include_directories(drum_demo PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
