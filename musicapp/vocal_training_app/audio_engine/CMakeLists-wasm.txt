@@ -1,0 +1,49 @@
+cmake_minimum_required(VERSION 3.16)
+project(audio_sequencer_wasm)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# Core sequencer library sources
+set(AUDIO_SEQUENCER_SOURCES
+  src/sequencer.cpp
+  src/scheduler.cpp
+  src/mixer.cpp
+  src/audio_backend.cpp
+  src/sample_synthesizer.cpp
+  src/sample_loader.cpp
+  src/piano_instrument.cpp
+  src/wasm_bindings.cpp
+)
+
+add_library(audio_sequencer STATIC ${AUDIO_SEQUENCER_SOURCES})
+
+target_include_directories(audio_sequencer PUBLIC
+  ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+# WASM module - bindings exported to JavaScript
+add_executable(audio_sequencer_wasm.js
+  src/wasm_bindings.cpp
+  ${AUDIO_SEQUENCER_SOURCES}
+)
+
+target_include_directories(audio_sequencer_wasm.js PUBLIC
+  ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+# Emscripten-specific flags
+set_target_properties(audio_sequencer_wasm.js PROPERTIES
+  SUFFIX ".js"
+  PREFIX ""
+)
+
+target_link_options(audio_sequencer_wasm.js PRIVATE
+  -sWASM=1
+  -sALLOW_MEMORY_GROWTH=1
+  -sINITIAL_MEMORY=67108864
+  -sEXPORTED_FUNCTIONS=_malloc,_free
+  -sEXPORTED_RUNTIME_METHODS=ccall,cwrap,getValue,setValue
+  -sMODULARIZE=1
+  -sEXPORT_NAME=AudioSequencer
+)
