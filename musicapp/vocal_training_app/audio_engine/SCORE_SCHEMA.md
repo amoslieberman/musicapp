@@ -1,119 +1,14 @@
-# Score Schema
+# Sequencer Score Schema
 
-Two-layer score architecture:
+The audio sequencer accepts a single score format: **Sequencer Score**.
 
-1. **Consumer Score** (High-level): Human-friendly, expressive
-   - Time in beats, pitch in note names
-   - Consumers create these
-   - Converted to sequencer score at load time
+This is a low-level, pre-calculated format ready for playback. No further conversion needed.
 
-2. **Sequencer Score** (Low-level): Precise, pre-calculated
-   - Time in milliseconds, pitch in Hz
-   - Sequencer plays these directly
-   - No further conversion needed
+**Note**: Consumers of the sequencer (apps, higher-level libraries) are responsible for converting their own score formats to this sequencer score format. That conversion logic lives in a separate library, not in the sequencer.
 
 ---
 
-## Layer 1: Consumer Score (High-Level)
-
-**Purpose**: Users/apps create these. Expressive and human-readable.
-
-```json
-{
-  "version": "1.0",
-  "metadata": {
-    "title": "My Song",
-    "description": "A test score",
-    "composer": "User"
-  },
-  "tempo": {
-    "bpm": 120
-  },
-  "timeSignature": "4/4",
-  "notes": [
-    {
-      "instrument": "sine",
-      "pitch": "C4",
-      "startBeat": 0.0,
-      "durationBeats": 1.0,
-      "velocity": 0.8
-    },
-    {
-      "instrument": "sine",
-      "pitch": "D4",
-      "startBeat": 1.0,
-      "durationBeats": 1.0,
-      "velocity": 0.8
-    },
-    {
-      "instrument": "sine",
-      "pitch": "E4",
-      "startBeat": 2.0,
-      "durationBeats": 0.5,
-      "velocity": 0.9,
-      "swing": true,
-      "swingAmount": 0.5
-    },
-    {
-      "instrument": "sine",
-      "pitch": "C4+50",
-      "startBeat": 3.0,
-      "durationBeats": 1.0,
-      "velocity": 0.7
-    }
-  ]
-}
-```
-
-### Consumer Score Fields
-
-**Metadata**:
-- `version`: Schema version (string, e.g., "1.0")
-- `metadata`: Object with title, description, composer (optional)
-- `tempo.bpm`: Beats per minute (integer)
-- `timeSignature`: Time signature for context (string, e.g., "4/4")
-
-**Per-Note**:
-- `instrument`: Instrument identifier (string, e.g., "sine", "piano")
-- `pitch`: Pitch in one of these formats:
-  - Note name: "C4", "D4", "Bb5" (scientific pitch notation)
-  - With microtones: "C4+50" (C4 plus 50 cents), "D4-25" (D4 minus 25 cents)
-  - Direct frequency: Can be specified in Hz (TBD format)
-- `startBeat`: Start time in beats (float, e.g., 0.0, 1.5, 2.25)
-- `durationBeats`: Duration in beats (float)
-- `velocity`: Volume/amplitude (0.0-1.0)
-- `swing` (optional): Boolean, whether to apply swing
-- `swingAmount` (optional): 0.0-1.0, swing intensity (0.0 = no swing, 1.0 = full triplet swing)
-- Custom fields allowed (forward compatibility)
-
-### Conversion to Sequencer Score
-
-At load time, the consumer score is converted:
-
-```
-for each note in consumer_score:
-  timeMs = (startBeat / bpm * 60) * 1000
-  durationMs = (durationBeats / bpm * 60) * 1000
-  frequencyHz = pitch_to_frequency(pitch)
-  
-  if swing:
-    timeMs += apply_swing(timeMs, swingAmount)
-  
-  sequencer_note = {
-    instrument: instrument,
-    timeMs: timeMs,
-    durationMs: durationMs,
-    frequencyHz: frequencyHz,
-    velocity: velocity
-  }
-  sequencer_score.add(sequencer_note)
-
-sequencer_score.sort_by_time()
-```
-
----
-
-## Layer 2: Sequencer Score (Low-Level)
+## Sequencer Score
 
 **Purpose**: Pre-calculated, ready to play. Sequencer plays these directly.
 
@@ -169,58 +64,38 @@ sequencer_score.sort_by_time()
 
 ### Key Properties
 
-- **Sorted by time**: Notes are pre-sorted by `timeMs`
-- **Pre-calculated**: All swing, tuplets, microtones already applied
-- **Ready to play**: Sequencer reads and plays, no further conversion
+- **Sorted by time**: Notes are pre-sorted by `timeMs` (ascending)
+- **Pre-calculated**: All swing, tuplets, microtones, BPM math already applied
+- **Ready to play**: Sequencer reads and plays, no further conversion needed
 - **Granular**: Millisecond precision on timing, Hz precision on pitch
+- **Self-contained**: Everything needed to play is in this score
 
 ---
 
-## Conversion Reference
+## Consumer Score Conversion (External)
 
-### Pitch to Frequency
+Consumers of the sequencer are responsible for converting their own score formats to this sequencer score.
 
-Standard formula (A4 = 440 Hz):
-
-```
-frequencyHz = 440 * 2^((semitonesFromA4) / 12)
-```
-
-**Examples**:
-- C4 = 261.63 Hz
-- D4 = 293.66 Hz
-- E4 = 329.63 Hz
-- A4 = 440.0 Hz
-- C4 + 50 cents = 261.63 * 2^(0.5/1200) = 261.63 * 2^(1/2400) ≈ 262.99 Hz
-
-### Beat to Milliseconds
+**Example conversion** (from beat-based to millisecond-based):
 
 ```
-timeMs = (startBeat / bpm * 60) * 1000
-       = startBeat * 60000 / bpm
+Input: Consumer score with beats
+bpm = 120
+note: startBeat=1.0, durationBeats=0.5, pitch="C4"
+
+Conversion logic (in separate library):
+timeMs = startBeat * (60000 / bpm) = 1.0 * (60000 / 120) = 500 ms
+durationMs = durationBeats * (60000 / bpm) = 0.5 * (60000 / 120) = 250 ms
+frequencyHz = pitch_to_hz("C4") = 261.63 Hz
+
+Output: Sequencer score note
+{
+  "instrument": "sine",
+  "timeMs": 500,
+  "durationMs": 250,
+  "frequencyHz": 261.63,
+  "velocity": 0.8
+}
 ```
 
-**Examples** (at 120 BPM):
-- Beat 0.0 = 0 ms
-- Beat 1.0 = 500 ms
-- Beat 2.0 = 1000 ms
-- Beat 2.5 = 1250 ms
-
-### Swing
-
-Swing shifts notes slightly off the beat in a triplet feel.
-
-```
-swingOffsetMs = durationMs * swingAmount * swing_factor
-timeMs += swingOffsetMs
-```
-
-Where `swing_factor` depends on beat subdivision (TBD, typically 0.33 for triplet swing).
-
----
-
-## Extensibility
-
-- **Consumer score**: Add any fields needed (tuplets, articulation, etc.)
-- **Sequencer score**: Keep minimal (time, duration, frequency, velocity only)
-- **Conversion**: Consumers handle their own fields → sequencer score conversion
+This conversion belongs in a separate conversion library, not in the sequencer.
