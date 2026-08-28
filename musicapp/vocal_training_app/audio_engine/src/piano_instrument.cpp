@@ -28,7 +28,23 @@ std::vector< float > PianoInstrument::playNoteByFrequency(double frequencyHz, in
 
 void PianoInstrument::preloadNotes(const std::vector< std::string >& noteNames) {
   for (const auto& noteName : noteNames) {
-    playNote(noteName);
+    auto samples = playNote(noteName);
+
+    // Trim leading silence for faster perceived attack
+    const float SILENCE_THRESHOLD = 0.01f;
+    size_t trimStart = 0;
+    for (size_t i = 0; i < samples.size(); i++) {
+      if (std::abs(samples[i]) > SILENCE_THRESHOLD) {
+        trimStart = i;
+        break;
+      }
+    }
+
+    // Keep trimmed version in cache if significant silence was found
+    if (trimStart > 100) {  // Only trim if more than ~2ms of silence
+      std::vector< float > trimmed(samples.begin() + trimStart, samples.end());
+      loadedNotes_[noteName] = trimmed;
+    }
   }
 }
 
