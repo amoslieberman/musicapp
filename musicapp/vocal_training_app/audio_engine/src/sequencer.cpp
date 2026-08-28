@@ -26,6 +26,8 @@ void Sequencer::loadScore(const SequencerScore& score) {
     this->handleNoteTriggered(note, positionMs);
   });
 
+  preSynthesizeScore(currentScore_);
+
   state_ = SequencerState::LOADED;
   currentPositionMs_ = 0.0;
 }
@@ -148,4 +150,21 @@ void Sequencer::handleNoteTriggered(const SequencerNote& note, double positionMs
 
 void Sequencer::release() {
   stop();
+}
+
+void Sequencer::preSynthesizeScore(const SequencerScore& score) {
+  for (const auto& note : score.notes) {
+    std::string cacheKey = std::to_string(static_cast<int>(note.frequencyHz * 100)) + "_" +
+                          std::to_string(note.durationMs) + "_" +
+                          std::to_string(static_cast<int>(note.velocity * 100));
+
+    if (!mixer_.getCachedSample(cacheKey)) {
+      std::vector<float> audioBuffer = synthesizer_.synthesizeNote(
+        note.frequencyHz,
+        note.durationMs,
+        note.velocity
+      );
+      mixer_.cacheSample(cacheKey, audioBuffer);
+    }
+  }
 }

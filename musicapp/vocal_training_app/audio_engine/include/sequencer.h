@@ -3,6 +3,7 @@
 #include "types.h"
 #include "scheduler.h"
 #include "mixer.h"
+#include "sample_synthesizer.h"
 #include <memory>
 
 class AudioBackend;
@@ -40,9 +41,11 @@ private:
   SequencerScore currentScore_;
   Scheduler scheduler_;
   Mixer mixer_;
+  SampleSynthesizer synthesizer_;
   OnNoteTriggeredFn noteCallback_;
   int currentBpm_ = 120;
 
   void setScoreWithBpm(const SequencerScore& baseScore, int bpm);
   void handleNoteTriggered(const SequencerNote& note, double positionMs);
+  void preSynthesizeScore(const SequencerScore& score);
 };
