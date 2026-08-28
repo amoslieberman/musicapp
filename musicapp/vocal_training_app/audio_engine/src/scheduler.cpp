@@ -10,6 +10,19 @@ void Scheduler::setScore(const SequencerScore& score) {
   isStarted_ = false;
 }
 
+void Scheduler::setPosition(double positionMs) {
+  currentPositionMs_ = positionMs;
+  nextNoteIndex_ = 0;
+
+  for (int i = 0; i < score_.notes.size(); i++) {
+    if (score_.notes[i].timeMs <= positionMs) {
+      nextNoteIndex_ = i + 1;
+    } else {
+      break;
+    }
+  }
+}
+
 void Scheduler::start() {
   isStarted_ = true;
   isPaused_ = false;

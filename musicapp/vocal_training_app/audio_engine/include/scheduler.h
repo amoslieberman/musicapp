@@ -8,6 +8,7 @@ public:
   using OnNoteTriggeredFn = std::function<void(const SequencerNote& note, double positionMs)>;
 
   void setScore(const SequencerScore& score);
+  void setPosition(double positionMs);
   void start();
   void pause();
   void resume();

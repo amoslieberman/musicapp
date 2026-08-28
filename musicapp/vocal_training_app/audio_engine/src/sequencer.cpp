@@ -73,14 +73,25 @@ void Sequencer::stop() {
 void Sequencer::setTempo(int bpm) {
   if (bpm <= 0 || bpm > 500) return;
 
-  if (state_ == SequencerState::PLAYING) {
+  bool wasPlaying = (state_ == SequencerState::PLAYING);
+  if (wasPlaying) {
     pause();
   }
 
-  currentBpm_ = bpm;
-  setScoreWithBpm(currentScore_, bpm);
+  double oldBeatDurationMs = 60000.0 / currentBpm_;
+  double newBeatDurationMs = 60000.0 / bpm;
 
-  if (state_ == SequencerState::PAUSED) {
+  double currentPositionBeats = currentPositionMs_ / oldBeatDurationMs;
+  double newPositionMs = currentPositionBeats * newBeatDurationMs;
+
+  currentBpm_ = bpm;
+  currentPositionMs_ = newPositionMs;
+
+  setScoreWithBpm(currentScore_, bpm);
+  scheduler_.setScore(currentScore_);
+  scheduler_.setPosition(newPositionMs);
+
+  if (wasPlaying) {
     resume();
   }
 }
