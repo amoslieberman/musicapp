@@ -6,22 +6,24 @@
 #include <memory>
 #include <termios.h>
 #include <unistd.h>
+#include <fcntl.h>
 #include <cstring>
 
-void disableCanonical() {
-  termios ttystate;
-  tcgetattr(STDIN_FILENO, &ttystate);
-  ttystate.c_lflag &= ~ICANON;
-  ttystate.c_cc[VMIN] = 0;
-  tcsetattr(STDIN_FILENO, TCSANOW, &ttystate);
+termios original_settings;
+
+void setupTerminal() {
+  tcgetattr(STDIN_FILENO, &original_settings);
+  termios new_settings = original_settings;
+  new_settings.c_lflag &= ~(ICANON | ECHO);
+  new_settings.c_cc[VMIN] = 0;
+  new_settings.c_cc[VTIME] = 0;
+  tcsetattr(STDIN_FILENO, TCSANOW, &new_settings);
+  fcntl(STDIN_FILENO, F_SETFL, O_NONBLOCK);
 }
 
-void enableCanonical() {
-  termios ttystate;
-  tcgetattr(STDIN_FILENO, &ttystate);
-  ttystate.c_lflag |= ICANON;
-  ttystate.c_cc[VMIN] = 1;
-  tcsetattr(STDIN_FILENO, TCSANOW, &ttystate);
+void restoreTerminal() {
+  tcsetattr(STDIN_FILENO, TCSANOW, &original_settings);
+  fcntl(STDIN_FILENO, F_SETFL, 0);
 }
 
 int main() {
@@ -54,36 +56,39 @@ int main() {
 
   audioBackend->start();
 
-  disableCanonical();
-  std::cout << "Press 'c' to play hi-hat (q to quit)...\n";
+  setupTerminal();
+  std::cout << "Press 'c' to play hi-hat (q to quit)...\n" << std::flush;
 
   int time = 0;
   bool running = true;
 
   while (running) {
-    int ch = getchar();
+    char ch;
+    ssize_t n = read(STDIN_FILENO, &ch, 1);
 
-    if (ch == 'c' || ch == 'C') {
-      // Trigger hi-hat at current playback time
-      SequencerScore trigger;
-      trigger.version = "1.0";
-      trigger.sampleRateHz = 48000;
-      trigger.notes.push_back({"drums", time, 100, 300.0, 0.7, 30});
+    if (n > 0) {
+      if (ch == 'c' || ch == 'C') {
+        // Trigger hi-hat at current playback time
+        SequencerScore trigger;
+        trigger.version = "1.0";
+        trigger.sampleRateHz = 48000;
+        trigger.notes.push_back({"drums", time, 100, 300.0, 0.7, 30});
 
-      sequencer.loadScore(trigger);
-      sequencer.play();
+        sequencer.loadScore(trigger);
+        sequencer.play();
 
-      std::cout << "▶️  Hi-hat!\n" << std::flush;
-    } else if (ch == 'q' || ch == 'Q') {
-      running = false;
-      std::cout << "\n👋 Goodbye!\n";
+        std::cout << "\n▶️  Hi-hat!\n" << std::flush;
+      } else if (ch == 'q' || ch == 'Q') {
+        running = false;
+        std::cout << "\n👋 Goodbye!\n";
+      }
     }
 
     time += 50;
     std::this_thread::sleep_for(std::chrono::milliseconds(50));
   }
 
-  enableCanonical();
+  restoreTerminal();
   audioBackend->stop();
 
   return 0;
