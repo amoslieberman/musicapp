@@ -102,9 +102,12 @@ The sequencer has an instrument registry where consumers register implementation
 **Extensibility**: Consumers can register custom instruments at engine initialization.
 
 ### 7. Live Note Triggers
-- Accept live note trigger events (e.g., user-pressed key)
-- Play immediately (natural latency acceptable)
-- Mix with pre-loaded score playback
+- Accept live note trigger events on-demand (e.g., user-pressed key, MIDI input)
+- Play on the next available audio buffer (latency acceptable, ~10-50ms typical)
+- Can be triggered anytime, whether or not score is playing
+- Format: `(instrument, frequencyHz, durationMs, velocity)`
+- Mixed with pre-loaded score playback in real-time
+- Not pre-calculated or pre-loaded (real-time only)
 
 ### 8. State Queries
 - `getCurrentPosition()`: Elapsed time in seconds
@@ -171,10 +174,48 @@ The sequencer has an instrument registry where consumers register implementation
    - For now: Only pause/resume supported
    - Future: Arbitrary seek if needed
 
+## API Preview
+
+### Playback Control
+```c
+void sequencer_load_score(const SequencerScore* score);
+void sequencer_play();
+void sequencer_pause();
+void sequencer_resume();
+void sequencer_stop();
+void sequencer_set_tempo(int bpm);
+
+double sequencer_get_position();    // Elapsed seconds
+int sequencer_get_state();          // IDLE=0, LOADED=1, PLAYING=2, PAUSED=3
+```
+
+### Live Triggers
+```c
+void sequencer_trigger_note(
+  const char* instrument,
+  double frequency_hz,
+  int duration_ms,
+  double velocity
+);
+```
+
+### Callbacks
+```c
+typedef void (*OnNoteTriggeredFn)(
+  const char* instrument,
+  double frequency_hz,
+  double position_seconds
+);
+
+void sequencer_set_note_callback(OnNoteTriggeredFn callback);
+```
+
 ## Success Criteria
 - ✅ Smooth playback with zero jitter
 - ✅ Pause/resume preserves exact position
 - ✅ Tempo changes recalculate without audible artifacts
+- ✅ Live triggers play on next available buffer
+- ✅ Live triggers mix with score playback
 - ✅ Extensible instrument system
 - ✅ Comprehensive test coverage
 - ✅ Compiles on iOS, Android, WASM with identical behavior
