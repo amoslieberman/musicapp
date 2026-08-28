@@ -73,8 +73,9 @@ void Mixer::fillBuffer(float* outputBuffer, int numSamples) {
 
   activeNotes_ = stillActive;
 
+  // Soft clipping to prevent distortion on multiple notes (tanh is transparent up to ~0.8)
   for (int i = 0; i < numSamples; i++) {
-    outputBuffer[i] = std::clamp(outputBuffer[i], -1.0f, 1.0f);
+    outputBuffer[i] = std::tanh(outputBuffer[i]);
   }
 }
 
