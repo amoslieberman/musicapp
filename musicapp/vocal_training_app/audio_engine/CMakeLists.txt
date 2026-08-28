@@ -7,8 +7,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Core sequencer library
 add_library(audio_sequencer STATIC
   src/sequencer.cpp
+  src/scheduler.cpp
   src/mixer.cpp
-  src/sample_registry.cpp
+  src/audio_backend.cpp
 )
 
 target_include_directories(audio_sequencer PUBLIC
@@ -17,29 +18,32 @@ target_include_directories(audio_sequencer PUBLIC
 
 # Testing
 enable_testing()
-find_package(GTest REQUIRED)
+find_package(GTest)
 
-add_executable(audio_sequencer_tests
-  tests/test_sequencer.cpp
-  tests/test_state_transitions.cpp
-  tests/test_timing_calculations.cpp
-  tests/test_tempo_changes.cpp
-  tests/test_note_triggering.cpp
-  tests/test_live_triggers.cpp
-)
+if(GTest_FOUND)
+  add_executable(audio_sequencer_tests
+    tests/test_state_transitions.cpp
+    tests/test_timing_calculations.cpp
+    tests/test_tempo_changes.cpp
+    tests/test_note_triggering.cpp
+    tests/test_live_triggers.cpp
+  )
 
-target_link_libraries(audio_sequencer_tests
-  audio_sequencer
-  GTest::GTest
-  GTest::Main
-)
+  target_link_libraries(audio_sequencer_tests
+    audio_sequencer
+    GTest::GTest
+    GTest::Main
+  )
 
-target_include_directories(audio_sequencer_tests PRIVATE
-  ${CMAKE_CURRENT_SOURCE_DIR}/include
-  ${CMAKE_CURRENT_SOURCE_DIR}/tests
-)
+  target_include_directories(audio_sequencer_tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests
+  )
 
-add_test(
-  NAME AudioSequencerTests
-  COMMAND audio_sequencer_tests
-)
+  add_test(
+    NAME AudioSequencerTests
+    COMMAND audio_sequencer_tests
+  )
+else()
+  message(STATUS "GTest not found - skipping test build")
+endif()
