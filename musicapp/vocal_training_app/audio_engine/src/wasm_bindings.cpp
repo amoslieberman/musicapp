@@ -1,8 +1,13 @@
 #include "sequencer.h"
 #include <cstring>
 #include <cstdlib>
+#include <functional>
 
 static Sequencer* g_sequencer = nullptr;
+
+// Callback for note events
+using NoteCallback = std::function<void(const char* instrument, double frequencyHz, double positionSeconds)>;
+static NoteCallback g_noteCallback = nullptr;
 
 extern "C" {
   void sequencer_create() {
@@ -20,6 +25,30 @@ extern "C" {
   void sequencer_initialize() {
     if (g_sequencer) {
       g_sequencer->initialize();
+
+      if (g_noteCallback) {
+        g_sequencer->setNoteCallback([](const std::string& instrument, double frequencyHz, double positionSeconds) {
+          if (g_noteCallback) {
+            g_noteCallback(instrument.c_str(), frequencyHz, positionSeconds);
+          }
+        });
+      }
+    }
+  }
+
+  void sequencer_setNoteCallback(void (*callback)(const char* instrument, double frequencyHz, double positionSeconds)) {
+    if (callback) {
+      g_noteCallback = callback;
+
+      if (g_sequencer) {
+        g_sequencer->setNoteCallback([](const std::string& instrument, double frequencyHz, double positionSeconds) {
+          if (g_noteCallback) {
+            g_noteCallback(instrument.c_str(), frequencyHz, positionSeconds);
+          }
+        });
+      }
+    } else {
+      g_noteCallback = nullptr;
     }
   }
 

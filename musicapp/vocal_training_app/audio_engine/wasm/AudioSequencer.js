@@ -11,6 +11,40 @@ export class AudioSequencer {
     this.audioProcessor = null;
     this.buffer = null;
     this.bufferSize = 4096;
+    this.onNoteCallback = null;
+  }
+
+  /**
+   * Set callback for note events
+   * @param {Function} callback - Called when note is triggered: (instrument, frequencyHz, positionSeconds) => {}
+   */
+  setOnNoteCallback(callback) {
+    this.onNoteCallback = callback;
+    if (this.isInitialized) {
+      this.setupNoteCallback();
+    }
+  }
+
+  /**
+   * Setup the note callback in WASM
+   */
+  setupNoteCallback() {
+    if (!this.onNoteCallback) return;
+
+    const callback = this.wasm.addFunction(
+      (instrumentPtr, frequencyHz, positionSeconds) => {
+        const instrument = this.wasm.UTF8ToString(instrumentPtr);
+        this.onNoteCallback({
+          instrument,
+          frequencyHz,
+          positionSeconds,
+          timestamp: Date.now(),
+        });
+      },
+      'vddd'
+    );
+
+    this.wasm._sequencer_setNoteCallback(callback);
   }
 
   /**
@@ -19,6 +53,12 @@ export class AudioSequencer {
   async initialize() {
     // Create global sequencer instance in WASM
     this.wasm._sequencer_create();
+
+    // Set up note callback (before initialize)
+    if (this.onNoteCallback) {
+      this.setupNoteCallback();
+    }
+
     this.wasm._sequencer_initialize();
 
     // Create Web Audio context

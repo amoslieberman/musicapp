@@ -45,10 +45,10 @@ const MusicPlayer = () => {
 
 ```jsx
 // hooks/useAudioSequencer.js
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { createAudioSequencer } from '../wasm/AudioSequencer';
 
-export function useAudioSequencer() {
+export function useAudioSequencer(onNoteCallback) {
   const sequencerRef = useRef(null);
   const [isReady, setIsReady] = useState(false);
 
@@ -56,6 +56,12 @@ export function useAudioSequencer() {
     const init = async () => {
       try {
         const seq = await createAudioSequencer();
+
+        // Set up note callback if provided
+        if (onNoteCallback) {
+          seq.setOnNoteCallback(onNoteCallback);
+        }
+
         sequencerRef.current = seq;
         setIsReady(true);
       } catch (error) {
@@ -70,20 +76,40 @@ export function useAudioSequencer() {
         sequencerRef.current.dispose();
       }
     };
-  }, []);
+  }, [onNoteCallback]);
 
   return isReady ? sequencerRef.current : null;
 }
 ```
 
+### Note Callback Format
+
+When a note is triggered, the callback receives an event object:
+
+```javascript
+{
+  instrument: "piano",           // Which instrument is playing
+  frequencyHz: 261.63,           // Note frequency (C4)
+  positionSeconds: 0.5,          // Position in score (seconds)
+  timestamp: 1693180800000       // JavaScript timestamp (ms)
+}
+```
+
 ## Component Examples
 
-### Score Player Component
+### Score Player Component with Note Display
 
 ```jsx
 const ScorePlayer = ({ scoreJson }) => {
-  const sequencer = useAudioSequencer();
   const [position, setPosition] = useState(0);
+  const [currentNote, setCurrentNote] = useState(null);
+
+  const handleNoteCallback = useCallback((noteEvent) => {
+    setCurrentNote(noteEvent);
+    console.log(`Playing: ${noteEvent.instrument} - ${noteEvent.frequencyHz}Hz at ${noteEvent.positionSeconds}s`);
+  }, []);
+
+  const sequencer = useAudioSequencer(handleNoteCallback);
 
   useEffect(() => {
     if (!sequencer) return;
@@ -104,6 +130,20 @@ const ScorePlayer = ({ scoreJson }) => {
         <button onClick={() => sequencer?.pause()}>⏸️ Pause</button>
         <button onClick={() => sequencer?.stop()}>⏹️ Stop</button>
       </div>
+
+      <div className="now-playing">
+        <h3>Now Playing</h3>
+        {currentNote ? (
+          <div>
+            <p>Instrument: <strong>{currentNote.instrument}</strong></p>
+            <p>Frequency: <strong>{currentNote.frequencyHz.toFixed(2)} Hz</strong></p>
+            <p>Position: <strong>{currentNote.positionSeconds.toFixed(2)}s</strong></p>
+          </div>
+        ) : (
+          <p>No note playing</p>
+        )}
+      </div>
+
       <div className="timeline">
         Position: {position.toFixed(2)}s / {scoreJson.duration}s
       </div>
