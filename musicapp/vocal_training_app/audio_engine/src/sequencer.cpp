@@ -1,5 +1,6 @@
 #include "sequencer.h"
 #include "audio_backend.h"
+#include <iostream>
 
 Sequencer::Sequencer() {
 }
@@ -153,6 +154,9 @@ void Sequencer::release() {
 }
 
 void Sequencer::preSynthesizeScore(const SequencerScore& score) {
+  int synthesized = 0;
+  int reused = 0;
+
   for (const auto& note : score.notes) {
     std::string cacheKey = std::to_string(static_cast<int>(note.frequencyHz * 100)) + "_" +
                           std::to_string(note.durationMs) + "_" +
@@ -165,6 +169,11 @@ void Sequencer::preSynthesizeScore(const SequencerScore& score) {
         note.velocity
       );
       mixer_.cacheSample(cacheKey, audioBuffer);
+      synthesized++;
+    } else {
+      reused++;
     }
   }
+
+  std::cout << "   Pre-synthesis: " << synthesized << " new samples, " << reused << " reused from cache\n";
 }
