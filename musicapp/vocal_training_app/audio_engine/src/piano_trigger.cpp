@@ -94,6 +94,9 @@ int main() {
   setupTerminal();
   audioBackend->start();
 
+  std::map<char, int> chordNotes;  // Collect notes for current chord
+  int lastInputTime = 0;
+  const int chordTimeoutMs = 100;  // Wait 100ms for more keys before playing
   int currentTime = 0;
   bool running = true;
 
@@ -108,20 +111,36 @@ int main() {
         double freq = it->second.freq;
         const char* noteName = it->second.name;
 
-        // Play this note once
-        SequencerScore score;
-        score.version = "1.0";
-        score.sampleRateHz = 48000;
-        score.notes.push_back({"piano", currentTime, 500, freq, 0.8, 100});
+        // Add to chord if it's a new key
+        if (chordNotes.find(ch) == chordNotes.end()) {
+          chordNotes[ch] = currentTime;
+          std::cout << "🎵 " << noteName << " " << std::flush;
+        }
 
-        sequencer.loadScore(score);
-        sequencer.play();
-
-        std::cout << "🎵 " << noteName << " " << std::flush;
+        lastInputTime = currentTime;
       } else if (ch == 'q' || ch == 'Q') {
         running = false;
         std::cout << "\n👋 Goodbye!\n";
       }
+    }
+
+    // If no input for 100ms, play the chord and clear it
+    if (!chordNotes.empty() && (currentTime - lastInputTime) >= chordTimeoutMs) {
+      SequencerScore score;
+      score.version = "1.0";
+      score.sampleRateHz = 48000;
+
+      // Add all notes in the chord
+      for (auto& note : chordNotes) {
+        auto keyIt = keyMap.find(note.first);
+        if (keyIt != keyMap.end()) {
+          score.notes.push_back({"piano", note.second, 500, keyIt->second.freq, 0.8, 100});
+        }
+      }
+
+      sequencer.loadScore(score);
+      sequencer.play();
+      chordNotes.clear();
     }
 
     sequencer.tick(currentTime);
