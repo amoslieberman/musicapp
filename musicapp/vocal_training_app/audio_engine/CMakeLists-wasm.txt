@@ -4,33 +4,33 @@ project(audio_sequencer_wasm)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Core sequencer library sources
+# Core sequencer library sources (use parent-relative paths for build_wasm directory)
 set(AUDIO_SEQUENCER_SOURCES
-  src/sequencer.cpp
-  src/scheduler.cpp
-  src/mixer.cpp
-  src/audio_backend.cpp
-  src/sample_synthesizer.cpp
-  src/sample_loader.cpp
-  src/piano_instrument.cpp
-  src/drum_synthesizer.cpp
-  src/wasm_bindings.cpp
+  ../src/sequencer.cpp
+  ../src/scheduler.cpp
+  ../src/mixer.cpp
+  ../src/audio_backend.cpp
+  ../src/sample_synthesizer.cpp
+  ../src/sample_loader.cpp
+  ../src/piano_instrument.cpp
+  ../src/drum_synthesizer.cpp
+  ../src/wasm_bindings.cpp
 )
 
 add_library(audio_sequencer STATIC ${AUDIO_SEQUENCER_SOURCES})
 
 target_include_directories(audio_sequencer PUBLIC
-  ${CMAKE_CURRENT_SOURCE_DIR}/include
+  ${CMAKE_CURRENT_SOURCE_DIR}/../include
 )
 
 # WASM module - bindings exported to JavaScript
 add_executable(audio_sequencer_wasm.js
-  src/wasm_bindings.cpp
+  ../src/wasm_bindings.cpp
   ${AUDIO_SEQUENCER_SOURCES}
 )
 
 target_include_directories(audio_sequencer_wasm.js PUBLIC
-  ${CMAKE_CURRENT_SOURCE_DIR}/include
+  ${CMAKE_CURRENT_SOURCE_DIR}/../include
 )
 
 # Emscripten-specific flags
