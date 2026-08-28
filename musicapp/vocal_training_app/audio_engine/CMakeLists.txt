@@ -5,12 +5,21 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Core sequencer library
-add_library(audio_sequencer STATIC
+set(AUDIO_SEQUENCER_SOURCES
   src/sequencer.cpp
   src/scheduler.cpp
   src/mixer.cpp
   src/audio_backend.cpp
 )
+
+# Platform-specific backends
+if(APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
+  # macOS backend using Core Audio
+  list(APPEND AUDIO_SEQUENCER_SOURCES src/audio_backend_macos.cpp)
+  message(STATUS "Building macOS backend with Core Audio")
+endif()
+
+add_library(audio_sequencer STATIC ${AUDIO_SEQUENCER_SOURCES})
 
 target_include_directories(audio_sequencer PUBLIC
   ${CMAKE_CURRENT_SOURCE_DIR}/include

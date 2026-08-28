@@ -23,11 +23,17 @@
   - ✅ Live trigger API implemented
   - ✅ Callbacks for note events
   - ✅ Major scale demo working
+- **Platform Backends**: 🔧 In Progress
+  - ✅ macOS backend (Core Audio) - IMPLEMENTED
+  - ✅ WASM backend (Web Audio API) - IMPLEMENTED (needs Emscripten)
+  - ⏳ iOS backend (AVAudioEngine) - PLACEHOLDER
+  - ⏳ Android backend (Oboe) - PLACEHOLDER
 
 **What's Remaining**:
 - Phase 4 (Tests): Stub tests need real implementation
+- Platform backends: Complete iOS and Android implementations
+- WASM: Setup Emscripten build, create HTML/JS glue
 - Phase 6 (Cleanup): Documentation polish
-- Platform integration: Android Oboe, iOS AVFoundation, WASM
 
 ---
 

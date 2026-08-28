@@ -172,6 +172,35 @@ Example final commit message for session:
 session: phase 2.1 complete - sequencer state machine working, all state tests passing
 ```
 
+## Platform Backend Build Process
+
+**For each new platform backend implementation, follow this process:**
+
+1. **Create header file** (`include/audio_backend_PLATFORM.h`)
+   - Inherit from AudioBackend interface
+   - Declare platform-specific methods
+
+2. **Create implementation** (`src/audio_backend_PLATFORM.cpp`)
+   - Implement all virtual methods
+   - Use platform audio API (Core Audio, AVAudioEngine, Oboe, Web Audio)
+   - Ensure fillBuffer callback works correctly
+
+3. **Update CMakeLists.txt**
+   - Add conditional compilation for platform
+   - Link platform-specific libraries (e.g., CoreAudio framework)
+
+4. **Update TODO.md**
+   - Mark backend as implemented/placeholder
+
+5. **Commit**
+   - One commit per platform backend
+   - Message: `feat: PLATFORM backend using AUDIO_API`
+
+6. **Test**
+   - Rebuild locally: `rm -rf build && mkdir build && cd build && cmake .. && make`
+   - Verify no compilation errors
+   - Test with sequencer_demo if implementation is complete
+
 ## Remember
 
 This is a **production audio sequencer**. Audio quality is paramount:
