@@ -17,6 +17,7 @@ struct SequencerNote {
   int durationMs;
   double frequencyHz;
   double velocity;
+  int fadeOutMs = 50;
 };
 
 struct SequencerScore {

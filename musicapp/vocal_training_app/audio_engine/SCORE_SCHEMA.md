@@ -61,6 +61,7 @@ This is a low-level, pre-calculated format ready for playback. No further conver
 - `durationMs`: Duration in milliseconds (integer)
 - `frequencyHz`: Pitch in Hz (float, e.g., 261.63 for C4)
 - `velocity`: Volume (0.0-1.0)
+- `fadeOutMs`: Fade-out duration in milliseconds (integer, default 50ms) - optional
 
 ### Key Properties
 
