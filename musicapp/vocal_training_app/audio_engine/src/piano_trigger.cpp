@@ -67,10 +67,10 @@ int main() {
   SampleSynthesizer synth(48000);
 
   for (auto& pair : keyMap) {
-    auto noteBuffer = synth.synthesizeNote(pair.second.freq, 500, 0.8);
+    auto noteBuffer = synth.synthesizeNote(pair.second.freq, 2000, 0.8);
 
     // Apply fade out
-    int fadeOutSamples = (100 * 48000) / 1000;
+    int fadeOutSamples = (200 * 48000) / 1000;
     if (fadeOutSamples > noteBuffer.size()) fadeOutSamples = noteBuffer.size() / 4;
 
     for (int i = 0; i < fadeOutSamples; i++) {
@@ -80,7 +80,7 @@ int main() {
       noteBuffer[sampleIdx] *= envelope;
     }
 
-    std::string cacheKey = std::to_string(static_cast<int>(pair.second.freq * 100)) + "_500_80";
+    std::string cacheKey = std::to_string(static_cast<int>(pair.second.freq * 100)) + "_2000_80";
     sequencer.cacheSample(cacheKey, noteBuffer);
   }
 
@@ -96,6 +96,8 @@ int main() {
   sequencer.play();
 
   bool running = true;
+  char lastKey = 0;
+  int lastKeyRepeatMs = 0;
 
   while (running) {
     char ch;
@@ -108,16 +110,22 @@ int main() {
         double freq = it->second.freq;
         const char* noteName = it->second.name;
 
-        // Use live trigger for true polyphony
-        sequencer.triggerNote("piano", freq, 500, 0.8);
+        // Ignore rapid repeats of the same key (OS auto-repeat) within 100ms
+        if (ch != lastKey || lastKeyRepeatMs > 100) {
+          // Use live trigger with longer sustain (2 seconds)
+          sequencer.triggerNote("piano", freq, 2000, 0.8);
 
-        std::cout << "🎵 " << noteName << " " << std::flush;
+          std::cout << "🎵 " << noteName << " " << std::flush;
+          lastKey = ch;
+          lastKeyRepeatMs = 0;
+        }
       } else if (ch == 'q' || ch == 'Q') {
         running = false;
         std::cout << "\n👋 Goodbye!\n";
       }
     }
 
+    lastKeyRepeatMs += 10;
     std::this_thread::sleep_for(std::chrono::microseconds(100));
   }
 
