@@ -35,7 +35,15 @@ Major scale demo now produces LIVE AUDIO on macOS using Core Audio backend.
 All notes trigger at precise times (0s, 0.5s, 1s, 1.5s, 2s, 2.5s, 3s, 3.5s).
 Audio is smooth, clean sine waves at correct frequencies (C4-C5).
 
+**Critical for Next Session - Audio Quality Fix**:
+- 🔴 **PRE-SYNTHESIS REQUIRED**: Audio is crackling on macOS
+  - Root cause: Synthesizing sine waves in real-time audio callback (too much CPU)
+  - Fix: Pre-synthesize all note audio when score loads, store in cache, play back pre-made samples
+  - Effort: 30-45 mins, significant refactor of Mixer class
+  - Impact: Will eliminate crackling, smooth professional audio
+
 **What's Remaining**:
+- Pre-synthesis implementation (URGENT - audio quality blocker)
 - Phase 4 (Tests): Stub tests need real implementation
 - Platform backends: Complete iOS and Android implementations
 - WASM: Setup Emscripten build, create HTML/JS glue
