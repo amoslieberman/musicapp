@@ -72,6 +72,63 @@ This is a low-level, pre-calculated format ready for playback. No further conver
 
 ---
 
+## Instrument Preload Specification (Optional)
+
+For optimal audio quality with pre-synthesis, scores can specify which instruments and notes should be pre-synthesized:
+
+```json
+{
+  "version": "1.0",
+  "sampleRateHz": 48000,
+  "instruments": [
+    {
+      "name": "sine",
+      "type": "sine",
+      "preloadNotes": [
+        {
+          "frequencyHz": 261.63,
+          "durationMs": 500,
+          "velocity": 0.8
+        },
+        {
+          "frequencyHz": 293.66,
+          "durationMs": 500,
+          "velocity": 0.8
+        }
+      ]
+    }
+  ],
+  "notes": [...]
+}
+```
+
+### Preload Fields
+
+**Per-instrument**:
+- `name`: Instrument identifier (string, e.g., "sine")
+- `type`: Instrument type (string, affects synthesis algorithm)
+- `preloadNotes`: Array of note specifications to pre-synthesize
+
+**Per-preload note**:
+- `frequencyHz`: Pitch in Hz (float)
+- `durationMs`: Duration in milliseconds (integer)
+- `velocity`: Volume (0.0-1.0)
+
+### Preload Benefits
+
+- **Performance**: All audio is synthesized once at load time (OK to take 100ms)
+- **Quality**: Eliminates real-time synthesis CPU cost, eliminates crackling
+- **Live Triggers**: Live-triggered notes can use pre-synthesized samples if frequency/duration matches
+- **Extensibility**: When new instruments are added, this schema scales
+
+### Backwards Compatibility
+
+- `instruments` field is **optional**
+- If omitted, sequencer pre-synthesizes all unique notes from the `notes` array automatically
+- Existing scores without `instruments` field work unchanged
+
+---
+
 ## Consumer Score Conversion (External)
 
 Consumers of the sequencer are responsible for converting their own score formats to this sequencer score.
