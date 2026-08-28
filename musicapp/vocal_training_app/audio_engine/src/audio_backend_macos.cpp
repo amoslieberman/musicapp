@@ -74,6 +74,20 @@ void MacOSAudioBackend::initialize(int sampleRateHz) {
     return;
   }
 
+  // Request smallest buffer size for ultra-low latency (64 frames = ~1.3ms at 48kHz)
+  UInt32 bufferFrameSize = 64;
+  status = AudioUnitSetProperty(
+    audioUnit_,
+    kAudioUnitProperty_BufferFrameSize,
+    kAudioUnitScope_Output,
+    0,
+    &bufferFrameSize,
+    sizeof(bufferFrameSize)
+  );
+  if (status != noErr) {
+    std::cerr << "⚠️  Could not set low-latency buffer size: " << status << "\n";
+  }
+
   status = AudioUnitInitialize(audioUnit_);
   if (status != noErr) {
     std::cerr << "❌ Failed to initialize audio unit: " << status << "\n";
