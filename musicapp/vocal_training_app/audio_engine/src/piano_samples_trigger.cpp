@@ -158,10 +158,8 @@ int main() {
     }
 
     for (auto& pair : keyLastTriggeredMs) {
-      pair.second += 10;
+      pair.second += 1;
     }
-
-    std::this_thread::sleep_for(std::chrono::microseconds(100));
   }
 
   restoreTerminal();
