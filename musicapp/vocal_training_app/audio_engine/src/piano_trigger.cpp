@@ -94,7 +94,6 @@ int main() {
   setupTerminal();
   audioBackend->start();
 
-  std::map<char, int> activeNotes;  // Track which keys are held down
   int currentTime = 0;
   bool running = true;
 
@@ -109,26 +108,16 @@ int main() {
         double freq = it->second.freq;
         const char* noteName = it->second.name;
 
-        // Add this note to active notes
-        if (activeNotes.find(ch) == activeNotes.end()) {
-          activeNotes[ch] = currentTime;
-          std::cout << "🎵 " << noteName << " " << std::flush;
-        }
-
-        // Rebuild score with all active notes
+        // Play this note once
         SequencerScore score;
         score.version = "1.0";
         score.sampleRateHz = 48000;
-
-        for (auto& active : activeNotes) {
-          auto noteIt = keyMap.find(active.first);
-          if (noteIt != keyMap.end()) {
-            score.notes.push_back({"piano", active.second, 500, noteIt->second.freq, 0.8, 100});
-          }
-        }
+        score.notes.push_back({"piano", currentTime, 500, freq, 0.8, 100});
 
         sequencer.loadScore(score);
         sequencer.play();
+
+        std::cout << "🎵 " << noteName << " " << std::flush;
       } else if (ch == 'q' || ch == 'Q') {
         running = false;
         std::cout << "\n👋 Goodbye!\n";
