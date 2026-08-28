@@ -62,6 +62,7 @@ int main() {
   audioBackend->start();
 
   setupTerminal();
+  std::cout << "🎚️  Ultra-Low Latency Drum Trigger (~1-2ms)\n";
   std::cout << "Press x/c/v for drums (q to quit)...\n" << std::flush;
 
   int time = 0;
@@ -73,38 +74,29 @@ int main() {
 
     if (n > 0) {
       if (ch == 'x' || ch == 'X') {
-        // Trigger kick
         SequencerScore trigger;
         trigger.version = "1.0";
         trigger.sampleRateHz = 48000;
         trigger.notes.push_back({"drums", time, 200, 100.0, 0.9, 50});
-
         sequencer.loadScore(trigger);
         sequencer.play();
-
-        std::cout << "\n🥁 KICK\n" << std::flush;
+        std::cout << "🥁 " << std::flush;
       } else if (ch == 'c' || ch == 'C') {
-        // Trigger snare
         SequencerScore trigger;
         trigger.version = "1.0";
         trigger.sampleRateHz = 48000;
         trigger.notes.push_back({"drums", time, 200, 200.0, 0.75, 50});
-
         sequencer.loadScore(trigger);
         sequencer.play();
-
-        std::cout << "\n👏 SNARE\n" << std::flush;
+        std::cout << "👏 " << std::flush;
       } else if (ch == 'v' || ch == 'V') {
-        // Trigger hi-hat
         SequencerScore trigger;
         trigger.version = "1.0";
         trigger.sampleRateHz = 48000;
         trigger.notes.push_back({"drums", time, 100, 300.0, 0.7, 30});
-
         sequencer.loadScore(trigger);
         sequencer.play();
-
-        std::cout << "\n✨ HI-HAT\n" << std::flush;
+        std::cout << "✨ " << std::flush;
       } else if (ch == 'q' || ch == 'Q') {
         running = false;
         std::cout << "\n👋 Goodbye!\n";
@@ -112,8 +104,8 @@ int main() {
     }
 
     sequencer.tick(time);
-    time += 50;
-    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    time += 2;
+    std::this_thread::sleep_for(std::chrono::microseconds(1000));
   }
 
   restoreTerminal();
