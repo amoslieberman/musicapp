@@ -16,12 +16,21 @@ void Mixer::playNote(const std::string& instrument, double frequencyHz, int dura
 
   int durationSamples = (durationMs * sampleRateHz_) / 1000;
 
+  std::string cacheKey = std::to_string(static_cast<int>(frequencyHz * 100)) + "_" +
+                        std::to_string(durationMs) + "_" +
+                        std::to_string(static_cast<int>(velocity * 100));
+
+  const std::vector< float >* cachedSample = getCachedSample(cacheKey);
+
   activeNotes_.push_back({
     instrument,
     frequencyHz,
     durationSamples,
     0.0,
-    velocity
+    velocity,
+    cacheKey,
+    cachedSample,
+    0
   });
 }
 
@@ -30,23 +39,33 @@ void Mixer::fillBuffer(float* outputBuffer, int numSamples) {
     outputBuffer[i] = 0.0f;
   }
 
-  std::vector<ActiveNote> stillActive;
+  std::vector< ActiveNote > stillActive;
 
   for (auto& note : activeNotes_) {
-    int samplesToGenerate = std::min(numSamples, note.remainingSamples);
+    int samplesToPlay = std::min(numSamples, note.remainingSamples);
 
-    float tempBuffer[samplesToGenerate];
-    for (int i = 0; i < samplesToGenerate; i++) {
-      tempBuffer[i] = 0.0f;
+    if (note.cachedSample != nullptr && note.cachedSample->size() > 0) {
+      for (int i = 0; i < samplesToPlay; i++) {
+        int sampleIdx = note.sampleOffset + i;
+        if (sampleIdx < static_cast<int>(note.cachedSample->size())) {
+          outputBuffer[i] += (*note.cachedSample)[sampleIdx];
+        }
+      }
+      note.sampleOffset += samplesToPlay;
+    } else {
+      float tempBuffer[samplesToPlay];
+      for (int i = 0; i < samplesToPlay; i++) {
+        tempBuffer[i] = 0.0f;
+      }
+
+      generateSineWave(note.frequencyHz, tempBuffer, samplesToPlay, note.velocity);
+
+      for (int i = 0; i < samplesToPlay; i++) {
+        outputBuffer[i] += tempBuffer[i];
+      }
     }
 
-    generateSineWave(note.frequencyHz, tempBuffer, samplesToGenerate, note.velocity);
-
-    for (int i = 0; i < samplesToGenerate; i++) {
-      outputBuffer[i] += tempBuffer[i];
-    }
-
-    note.remainingSamples -= samplesToGenerate;
+    note.remainingSamples -= samplesToPlay;
 
     if (note.remainingSamples > 0) {
       stillActive.push_back(note);

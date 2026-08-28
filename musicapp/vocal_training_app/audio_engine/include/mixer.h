@@ -22,6 +22,9 @@ private:
     int remainingSamples;
     double phaseAccumulator;
     double velocity;
+    std::string cacheKey;
+    const std::vector< float >* cachedSample = nullptr;
+    int sampleOffset = 0;
   };
 
   int sampleRateHz_ = 48000;
