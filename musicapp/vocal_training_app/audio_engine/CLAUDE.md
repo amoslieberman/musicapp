@@ -201,6 +201,115 @@ session: phase 2.1 complete - sequencer state machine working, all state tests p
    - Verify no compilation errors
    - Test with sequencer_demo if implementation is complete
 
+## Major Architectural Change: Pre-Synthesis (Session 3+)
+
+**When this is needed**: Real-time sine synthesis in audio callback causes crackling/buffer underruns.
+
+**Core Insight**: Separate pre-computation (OK to be slow, 100ms) from real-time playback (must be <1ms).
+
+**Additional Insight**: Score schema must specify which instruments and notes to pre-synthesize. Live triggers use pre-made samples.
+
+### Pre-Synthesis Refactoring Discipline
+
+**Phase 0: Audit & Planning** (Do this FIRST)
+1. Document all files that currently synthesize audio
+2. Trace data flow: score load → scheduler → mixer → audio callback
+3. Identify all places that call `generateSineWave()`
+4. List all synthesis parameters stored/used
+5. Grep for all sin/cos calls - mark for removal
+6. Create removal checklist in audit document
+7. Commit audit as: `docs: audit synthesis architecture before pre-synthesis refactor`
+
+**Phase 1: Update Score Schema** (Define preload requirements)
+1. Add `instruments` array to score (each with name, type, preloadNotes)
+2. Define which notes/frequencies should be pre-synthesized for each instrument
+3. Update SCORE_SCHEMA.md with examples
+4. Update types.h SequencerScore struct if needed
+5. Commit as: `docs: score schema now specifies instruments and preload notes`
+
+**Phase 2: Create SampleSynthesizer** (Build new architecture alongside old)
+1. Create `include/sample_synthesizer.h` with SampleSynthesizer class
+2. Implement `synthesizeNote(frequencyHz, durationMs, velocity)` → audio buffer
+3. Implement `synthesizeInstrumentNotes(instrument, noteList)` → map of buffers
+4. Write unit tests for SampleSynthesizer
+5. Do NOT delete old synthesis yet
+6. Commit as: `feat: add SampleSynthesizer class - pre-generate note audio`
+
+**Phase 3: Add Sample Cache to Mixer** (Storage for synthesized audio)
+1. Add `std::map` to Mixer for sample storage (key: frequency+duration+velocity)
+2. Add `cacheSample(key, buffer)` method
+3. Add `getCachedSample(key)` method
+4. Write tests for cache operations
+5. Commit as: `feat: mixer sample cache for pre-synthesized audio`
+
+**Phase 4: Integrate Synthesis During Score Load** (Hook into loading path)
+1. Modify `Sequencer::loadScore()` to extract instruments and notes from score
+2. Call SampleSynthesizer for each unique note in score
+3. Store synthesized samples in mixer cache
+4. Test that cache is populated at load time
+5. Commit as: `feat: pre-synthesize all score notes during loadScore()`
+
+**Phase 5: Switch to Sample Playback** (Replace synthesis with cached samples)
+1. Create `Mixer::playPreSynthesizedSample()` method for cache lookup
+2. Modify note triggering to use cached samples
+3. Verify old synthesize path still works (no deletion yet)
+4. Test that notes use cached audio
+5. Commit as: `feat: mixer plays cached samples for note events`
+
+**Phase 6: Audit for Legacy Synthesis Code** (THIS IS CRITICAL - no remnants!)
+1. Grep for `generateSineWave` - should NOT be in real-time paths
+2. Grep for `sin(` and `cos(` - verify no synthesis in fillBuffer
+3. Grep for `phaseAccumulator` - should not exist in Mixer
+4. Check Mixer::fillBuffer() - should ONLY do playback, zero synthesis
+5. Create detailed audit report
+6. Document findings
+7. Commit as: `docs: audit confirms zero synthesis in audio callback`
+
+**Phase 7: Remove Old Synthesis** (Clean deletion, one piece at a time)
+1. Remove `generateSineWave()` from mixer.h and mixer.cpp
+2. Remove phase accumulator member variables
+3. Remove synthesis-related includes (if unused)
+4. Run full test suite - verify no regressions
+5. Commit as: `refactor: remove real-time sine synthesis from mixer`
+
+**Phase 8: Final Validation** (Comprehensive testing)
+1. Run all unit tests - must pass
+2. Rebuild demo: `rm -rf build && mkdir build && cd build && cmake .. && make`
+3. Run sequencer_demo on macOS
+4. Listen carefully - NO crackling, professional sound
+5. Verify all notes trigger correctly
+6. Verify concurrent playback works
+7. Verify pause/resume/stop still work
+8. Verify live triggers use cached samples
+9. Check git diff for surprises
+10. Commit as: `session: pre-synthesis refactor complete - zero crackling`
+
+### Critical Rules for This Refactor
+
+- **NEVER delete old code before new is proven working**
+- **Always have two working paths during transition (old + new)**
+- **Test ruthlessly after EVERY change** - crackling reappears = immediate rollback
+- **Grep rigorously** - search for old patterns before committing
+- **Zero synthetic math in audio callback** - that's the definition of success
+- **If something breaks, understand it first** - don't force through
+- **Document findings** - this is a reference for future architectural changes
+
+### Anti-Patterns to Avoid
+
+❌ Delete old synthesis immediately → breaks playback before new is ready  
+❌ Mix old and new together → confuses which path is active  
+❌ Skip testing after refactor → crackling silently returns  
+❌ Leave dead code → future developers don't know what's deprecated  
+❌ Change too many things at once → can't debug when it fails  
+❌ Forget to update score schema → live triggers won't have preloaded samples  
+
+✅ Build new code alongside old  
+✅ Switch over smoothly with clear commits  
+✅ Test ruthlessly after each switch  
+✅ Delete old only when new is proven  
+✅ One logical piece per commit  
+✅ Update score schema for instrument preloading  
+
 ## Remember
 
 This is a **production audio sequencer**. Audio quality is paramount:
@@ -211,3 +320,5 @@ This is a **production audio sequencer**. Audio quality is paramount:
 - Testable at every step
 
 Build incrementally, test obsessively, commit frequently.
+
+**For pre-synthesis refactor**: Take as many steps as needed. The cost of mistakes is high (broken audio), so methodical refactoring is the right approach. This is how we ship quality.
