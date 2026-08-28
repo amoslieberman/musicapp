@@ -27,7 +27,7 @@ void restoreTerminal() {
 }
 
 int main() {
-  std::cout << "🎹 Hi-Hat Trigger - Press 'c' to play hi-hat, 'q' to quit\n";
+  std::cout << "🥁 Drum Trigger - Keys: x=KICK, c=SNARE, v=HI-HAT, q=QUIT\n";
   std::cout << "================================================\n\n";
 
   Sequencer sequencer;
@@ -38,11 +38,16 @@ int main() {
 
   DrumSynthesizer drumSynthesizer(48000);
 
-  // Pre-synthesize hi-hat
+  // Pre-synthesize all drums
+  auto kick = drumSynthesizer.synthesize808Kick(200, 0.9);
+  auto snare = drumSynthesizer.synthesizeSnare(200, 0.75);
   auto hihat = drumSynthesizer.synthesizeHiHat(100, 0.7);
+
+  sequencer.cacheSample("10000_200_90", kick);
+  sequencer.cacheSample("20000_200_75", snare);
   sequencer.cacheSample("30000_100_70", hihat);
 
-  std::cout << "✅ Hi-hat loaded\n\n";
+  std::cout << "✅ All drums loaded\n\n";
 
   // Real-time callback
   sequencer.setNoteCallback([](const std::string& instrument, double frequencyHz, double positionSeconds) {
@@ -57,7 +62,7 @@ int main() {
   audioBackend->start();
 
   setupTerminal();
-  std::cout << "Press 'c' to play hi-hat (q to quit)...\n" << std::flush;
+  std::cout << "Press x/c/v for drums (q to quit)...\n" << std::flush;
 
   int time = 0;
   bool running = true;
@@ -67,8 +72,30 @@ int main() {
     ssize_t n = read(STDIN_FILENO, &ch, 1);
 
     if (n > 0) {
-      if (ch == 'c' || ch == 'C') {
-        // Trigger hi-hat at current playback time
+      if (ch == 'x' || ch == 'X') {
+        // Trigger kick
+        SequencerScore trigger;
+        trigger.version = "1.0";
+        trigger.sampleRateHz = 48000;
+        trigger.notes.push_back({"drums", time, 200, 100.0, 0.9, 50});
+
+        sequencer.loadScore(trigger);
+        sequencer.play();
+
+        std::cout << "\n🥁 KICK\n" << std::flush;
+      } else if (ch == 'c' || ch == 'C') {
+        // Trigger snare
+        SequencerScore trigger;
+        trigger.version = "1.0";
+        trigger.sampleRateHz = 48000;
+        trigger.notes.push_back({"drums", time, 200, 200.0, 0.75, 50});
+
+        sequencer.loadScore(trigger);
+        sequencer.play();
+
+        std::cout << "\n👏 SNARE\n" << std::flush;
+      } else if (ch == 'v' || ch == 'V') {
+        // Trigger hi-hat
         SequencerScore trigger;
         trigger.version = "1.0";
         trigger.sampleRateHz = 48000;
@@ -77,7 +104,7 @@ int main() {
         sequencer.loadScore(trigger);
         sequencer.play();
 
-        std::cout << "\n▶️  Hi-hat!\n" << std::flush;
+        std::cout << "\n✨ HI-HAT\n" << std::flush;
       } else if (ch == 'q' || ch == 'Q') {
         running = false;
         std::cout << "\n👋 Goodbye!\n";
