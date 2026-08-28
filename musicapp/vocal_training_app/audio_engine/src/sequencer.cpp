@@ -96,6 +96,17 @@ void Sequencer::setTempo(int bpm) {
   }
 }
 
+// BPM Change Semantics:
+// 1. Pause playback (OK to have latency here)
+// 2. Convert current position to beat-time (listener feels "in same place")
+// 3. Recalculate all note timings with new BPM
+// 4. Recalculate scheduler position for new BPM
+// 5. Resume playback from new position
+//
+// Important: Mixer is NOT cleared during BPM change.
+// Any currently-playing notes continue smoothly while scheduler recalculates future notes.
+// This ensures no clicks/pops and smooth transition to new tempo.
+
 void Sequencer::triggerNote(const std::string& instrument, double frequencyHz, int durationMs, double velocity) {
   mixer_.playNote(instrument, frequencyHz, durationMs, velocity);
 }

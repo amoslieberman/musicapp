@@ -1,0 +1,2 @@
+/Library/Developer/CommandLineTools/usr/bin/ar qc libaudio_sequencer.a CMakeFiles/audio_sequencer.dir/src/sequencer.cpp.o CMakeFiles/audio_sequencer.dir/src/scheduler.cpp.o CMakeFiles/audio_sequencer.dir/src/mixer.cpp.o CMakeFiles/audio_sequencer.dir/src/audio_backend.cpp.o
+/Library/Developer/CommandLineTools/usr/bin/ranlib libaudio_sequencer.a

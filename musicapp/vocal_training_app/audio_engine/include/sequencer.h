@@ -16,11 +16,11 @@ public:
   void loadScore(const SequencerScore& score);
   void release();
 
-  void play();
-  void pause();
-  void resume();
-  void stop();
-  void setTempo(int bpm);
+  void play();      // Start playback from beginning
+  void pause();     // Pause playback, preserve position
+  void resume();    // Resume from paused position
+  void stop();      // Stop playback, reset position to 0
+  void setTempo(int bpm);  // Change BPM (pauses, recalculates, resumes)
 
   void triggerNote(const std::string& instrument, double frequencyHz, int durationMs, double velocity);
 
