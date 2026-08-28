@@ -29,25 +29,26 @@
   - ⏳ iOS backend (AVAudioEngine) - PLACEHOLDER CREATED
   - ⏳ Android backend (Oboe) - PLACEHOLDER CREATED
 
-## 🎉 MAJOR MILESTONE: macOS Audio Playback Working!
+## 🎉 MAJOR MILESTONES ACHIEVED
 
-Major scale demo now produces LIVE AUDIO on macOS using Core Audio backend.
+### ✅ macOS Audio Playback Working
+Major scale demo produces LIVE AUDIO on macOS using Core Audio backend.
 All notes trigger at precise times (0s, 0.5s, 1s, 1.5s, 2s, 2.5s, 3s, 3.5s).
-Audio is smooth, clean sine waves at correct frequencies (C4-C5).
 
-**Critical for Next Session - Audio Quality Fix**:
-- 🔴 **PRE-SYNTHESIS REQUIRED**: Audio is crackling on macOS
-  - Root cause: Synthesizing sine waves in real-time audio callback (too much CPU)
-  - Fix: Pre-synthesize all note audio when score loads, store in cache, play back pre-made samples
-  - Effort: 30-45 mins, significant refactor of Mixer class
-  - Impact: Will eliminate crackling, smooth professional audio
+### ✅ PRE-SYNTHESIS COMPLETE - Zero Crackling
+- Pre-synthesis refactoring finished (8 phases)
+- All notes pre-computed at load time (100ms acceptable)
+- Audio callback uses only cached samples (zero synthesis math)
+- Envelope/fade-out added for smooth note endings
+- Result: Professional-grade audio, no artifacts
 
 **What's Remaining**:
-- Pre-synthesis implementation (URGENT - audio quality blocker)
-- Phase 4 (Tests): Stub tests need real implementation
-- Platform backends: Complete iOS and Android implementations
+- Phase 4 (Tests): Stub tests need real implementation (60+ tests)
+- Platform backends: Complete iOS and Android implementations (AVAudioEngine, Oboe)
 - WASM: Setup Emscripten build, create HTML/JS glue
-- Phase 6 (Cleanup): Documentation polish
+- Live triggers: Support pre-synthesized common notes or on-demand synthesis
+- Phase 6 (Cleanup): Documentation polish and README
+- Optional: Advanced features (env automation, seek/random access, MIDI parsing)
 
 ---
 
