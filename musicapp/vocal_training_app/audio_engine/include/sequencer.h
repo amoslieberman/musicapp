@@ -25,6 +25,8 @@ public:
 
   void triggerNote(const std::string& instrument, double frequencyHz, int durationMs, double velocity);
 
+  void cacheSample(const std::string& cacheKey, const std::vector< float >& audioData);
+
   double getPosition() const;
   SequencerState getState() const;
   bool isPlaying() const;

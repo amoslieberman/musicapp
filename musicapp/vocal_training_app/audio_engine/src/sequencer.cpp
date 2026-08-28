@@ -113,6 +113,10 @@ void Sequencer::triggerNote(const std::string& instrument, double frequencyHz, i
   mixer_.playNote(instrument, frequencyHz, durationMs, velocity);
 }
 
+void Sequencer::cacheSample(const std::string& cacheKey, const std::vector< float >& audioData) {
+  mixer_.cacheSample(cacheKey, audioData);
+}
+
 double Sequencer::getPosition() const {
   return scheduler_.getPosition() / 1000.0;
 }
@@ -159,6 +163,10 @@ void Sequencer::preSynthesizeScore(const SequencerScore& score) {
                           std::to_string(static_cast<int>(note.velocity * 100));
 
     if (!mixer_.getCachedSample(cacheKey)) {
+      if (note.instrument == "piano" || note.instrument != "sine") {
+        continue;
+      }
+
       std::vector<float> audioBuffer = synthesizer_.synthesizeNote(
         note.frequencyHz,
         note.durationMs,

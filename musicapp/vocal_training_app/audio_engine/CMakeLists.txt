@@ -11,6 +11,8 @@ set(AUDIO_SEQUENCER_SOURCES
   src/mixer.cpp
   src/audio_backend.cpp
   src/sample_synthesizer.cpp
+  src/sample_loader.cpp
+  src/piano_instrument.cpp
 )
 
 # Platform-specific backends
@@ -67,7 +69,7 @@ else()
   message(STATUS "GTest not found - skipping test build")
 endif()
 
-# Demo executable
+# Demo executables
 add_executable(sequencer_demo
   src/main.cpp
 )
@@ -77,5 +79,17 @@ target_link_libraries(sequencer_demo
 )
 
 target_include_directories(sequencer_demo PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+add_executable(piano_demo
+  src/piano_demo.cpp
+)
+
+target_link_libraries(piano_demo
+  audio_sequencer
+)
+
+target_include_directories(piano_demo PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
