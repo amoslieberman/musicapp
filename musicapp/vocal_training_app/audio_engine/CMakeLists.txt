@@ -84,7 +84,7 @@ target_include_directories(sequencer_demo PRIVATE
 )
 
 add_executable(piano_demo
-  src/piano_demo.cpp
+  src/demos/piano_demo.cpp
 )
 
 target_link_libraries(piano_demo
@@ -96,7 +96,7 @@ target_include_directories(piano_demo PRIVATE
 )
 
 add_executable(drum_demo
-  src/drum_demo.cpp
+  src/demos/drum_demo.cpp
 )
 
 target_link_libraries(drum_demo
@@ -108,7 +108,7 @@ target_include_directories(drum_demo PRIVATE
 )
 
 add_executable(hihat_trigger
-  src/hihat_trigger.cpp
+  src/demos/hihat_trigger.cpp
 )
 
 target_link_libraries(hihat_trigger
@@ -120,7 +120,7 @@ target_include_directories(hihat_trigger PRIVATE
 )
 
 add_executable(hihat_ultra
-  src/hihat_ultra.cpp
+  src/demos/hihat_ultra.cpp
 )
 
 target_link_libraries(hihat_ultra
@@ -132,7 +132,7 @@ target_include_directories(hihat_ultra PRIVATE
 )
 
 add_executable(piano_trigger
-  src/piano_trigger.cpp
+  src/demos/piano_trigger.cpp
 )
 
 target_link_libraries(piano_trigger
@@ -144,7 +144,7 @@ target_include_directories(piano_trigger PRIVATE
 )
 
 add_executable(piano_samples_trigger
-  src/piano_samples_trigger.cpp
+  src/demos/piano_samples_trigger.cpp
 )
 
 target_link_libraries(piano_samples_trigger
