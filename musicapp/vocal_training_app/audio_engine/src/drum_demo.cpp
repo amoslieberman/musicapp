@@ -22,15 +22,15 @@ int main() {
   drumPattern.version = "1.0";
   drumPattern.sampleRateHz = 48000;
 
-  // 4/4 time at 120 BPM
-  // Quarter note = 500ms
-  // Eighth note = 250ms
-  // Sixteenth note = 125ms
+  // 4/4 time at 160 BPM
+  // Quarter note = 375ms
+  // Eighth note = 187.5ms
+  // Sixteenth note = 93.75ms
 
-  int beatMs = 500;  // Quarter note at 120 BPM
+  int beatMs = 375;  // Quarter note at 160 BPM
   int time = 0;
 
-  std::cout << "🥁 808 Drum Pattern (4/4 time, 120 BPM)\n\n";
+  std::cout << "🥁 808 Drum Pattern (4/4 time, 160 BPM)\n\n";
   std::cout << "Pattern (30 seconds):\n";
   std::cout << "  Kick: Kick-Snare-Kick-Kick-Snare pattern\n";
   std::cout << "  Hi-Hat: Eighth notes throughout\n";
