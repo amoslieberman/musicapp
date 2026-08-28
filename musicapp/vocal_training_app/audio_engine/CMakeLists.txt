@@ -47,3 +47,16 @@ if(GTest_FOUND)
 else()
   message(STATUS "GTest not found - skipping test build")
 endif()
+
+# Demo executable
+add_executable(sequencer_demo
+  src/main.cpp
+)
+
+target_link_libraries(sequencer_demo
+  audio_sequencer
+)
+
+target_include_directories(sequencer_demo PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
