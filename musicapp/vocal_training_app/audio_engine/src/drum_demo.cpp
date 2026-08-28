@@ -44,22 +44,21 @@ int main() {
     if (bar % 2 == 0) {
       // Pattern A: Kick on 1, Snare on 2&3, Kick on 4
       drumPattern.notes.push_back({"drums", barStart + beatMs * 0, 200, 100.0, 0.9, 50});  // Kick 1
-      drumPattern.notes.push_back({"drums", barStart + beatMs * 1, 200, 200.0, 0.8, 50});  // Snare 2
-      drumPattern.notes.push_back({"drums", barStart + beatMs * 2, 200, 200.0, 0.8, 50});  // Snare 3
+      drumPattern.notes.push_back({"drums", barStart + beatMs * 1, 200, 200.0, 0.75, 50});  // Snare 2
+      drumPattern.notes.push_back({"drums", barStart + beatMs * 2, 200, 200.0, 0.75, 50});  // Snare 3
       drumPattern.notes.push_back({"drums", barStart + beatMs * 3, 200, 100.0, 0.9, 50});  // Kick 4
     } else {
       // Pattern B: Syncopated - Kick on 1&3, Snare on 2&4
-      drumPattern.notes.push_back({"drums", barStart + beatMs * 0, 200, 100.0, 0.95, 50});      // Kick 1
-      drumPattern.notes.push_back({"drums", barStart + beatMs * 1, 200, 200.0, 0.85, 50});      // Snare 2
-      drumPattern.notes.push_back({"drums", barStart + beatMs * 2 + beatMs / 2, 150, 100.0, 0.8, 50});  // Kick 3.5
-      drumPattern.notes.push_back({"drums", barStart + beatMs * 3, 200, 200.0, 0.85, 50});      // Snare 4
+      drumPattern.notes.push_back({"drums", barStart + beatMs * 0, 200, 100.0, 0.9, 50});      // Kick 1
+      drumPattern.notes.push_back({"drums", barStart + beatMs * 1, 200, 200.0, 0.75, 50});      // Snare 2
+      drumPattern.notes.push_back({"drums", barStart + beatMs * 2 + beatMs / 2, 150, 100.0, 0.9, 50});  // Kick 3.5
+      drumPattern.notes.push_back({"drums", barStart + beatMs * 3, 200, 200.0, 0.75, 50});      // Snare 4
     }
 
     // Hi-hat on eighth notes (every 250ms)
     for (int eighth = 0; eighth < 8; eighth++) {
       int hatTime = barStart + (eighth * beatMs / 2);
-      double velocity = (eighth % 2 == 0) ? 0.7 : 0.5;  // Vary velocity
-      drumPattern.notes.push_back({"drums", hatTime, 100, 300.0, velocity, 30});
+      drumPattern.notes.push_back({"drums", hatTime, 100, 300.0, 0.7, 30});
     }
   }
 
@@ -72,12 +71,12 @@ int main() {
   std::cout << "\n🥁 Synthesizing drum sounds...\n";
 
   auto kick = drumSynthesizer.synthesize808Kick(200, 0.9);
-  auto snare = drumSynthesizer.synthesizeSnare(200, 0.8);
+  auto snare = drumSynthesizer.synthesizeSnare(200, 0.75);
   auto hihat = drumSynthesizer.synthesizeHiHat(100, 0.7);
 
-  sequencer.cacheSample("100_200_90", kick);    // Kick
-  sequencer.cacheSample("200_200_80", snare);   // Snare
-  sequencer.cacheSample("300_100_70", hihat);   // Hi-hat
+  sequencer.cacheSample("10000_200_90", kick);    // Kick (100 Hz * 100)
+  sequencer.cacheSample("20000_200_75", snare);   // Snare (200 Hz * 100)
+  sequencer.cacheSample("30000_100_70", hihat);   // Hi-hat (300 Hz * 100)
 
   std::cout << "✅ Drum sounds cached\n";
 
