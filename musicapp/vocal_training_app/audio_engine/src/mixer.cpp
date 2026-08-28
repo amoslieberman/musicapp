@@ -1,7 +1,6 @@
 #include "mixer.h"
 #include <cmath>
 #include <algorithm>
-#include <iostream>
 
 constexpr double PI = 3.14159265359;
 
@@ -22,12 +21,6 @@ void Mixer::playNote(const std::string& instrument, double frequencyHz, int dura
                         std::to_string(static_cast<int>(velocity * 100));
 
   const std::vector< float >* cachedSample = getCachedSample(cacheKey);
-
-  if (cachedSample) {
-    std::cout << "   Using cached sample: " << cacheKey << " (" << cachedSample->size() << " samples)\n";
-  } else {
-    std::cout << "   Cache MISS - synthesizing on-the-fly: " << cacheKey << "\n";
-  }
 
   activeNotes_.push_back({
     instrument,
