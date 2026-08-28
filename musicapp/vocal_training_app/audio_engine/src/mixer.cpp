@@ -74,3 +74,15 @@ void Mixer::generateSineWave(double frequencyHz, float* buffer, int numSamples, 
 void Mixer::clear() {
   activeNotes_.clear();
 }
+
+void Mixer::cacheSample(const std::string& key, const std::vector< float >& audioData) {
+  sampleCache_[key] = audioData;
+}
+
+const std::vector< float >* Mixer::getCachedSample(const std::string& key) const {
+  auto it = sampleCache_.find(key);
+  if (it != sampleCache_.end()) {
+    return &it->second;
+  }
+  return nullptr;
+}

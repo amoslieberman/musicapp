@@ -3,6 +3,7 @@
 #include "types.h"
 #include <vector>
 #include <map>
+#include <string>
 
 class Mixer {
 public:
@@ -10,6 +11,9 @@ public:
   void playNote(const std::string& instrument, double frequencyHz, int durationMs, double velocity);
   void fillBuffer(float* outputBuffer, int numSamples);
   void clear();
+
+  void cacheSample(const std::string& key, const std::vector< float >& audioData);
+  const std::vector< float >* getCachedSample(const std::string& key) const;
 
 private:
   struct ActiveNote {
@@ -21,7 +25,8 @@ private:
   };
 
   int sampleRateHz_ = 48000;
-  std::vector<ActiveNote> activeNotes_;
+  std::vector< ActiveNote > activeNotes_;
+  std::map< std::string, std::vector< float > > sampleCache_;
   static constexpr int MAX_POLYPHONY = 32;
 
   void generateSineWave(double frequencyHz, float* buffer, int numSamples, double velocity);
