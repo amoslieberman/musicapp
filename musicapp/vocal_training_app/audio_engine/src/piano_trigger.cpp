@@ -32,10 +32,15 @@ struct NoteInfo {
 };
 
 int main() {
+  // Configurable note duration (in milliseconds)
+  // For live triggers, this is how long each key press sustains
+  const int NOTE_DURATION_MS = 10000;  // 10 seconds - change this value as needed
+
   std::cout << "🎹 Piano Trigger (True Polyphony via Live Triggers)\n";
   std::cout << "===================================================\n";
   std::cout << "White keys:  a s d f g h j k    (C D E F G A B C)\n";
   std::cout << "Sharp keys:  w e t y u i o      (C# D# F# G# A#)\n\n";
+  std::cout << "Note duration: " << NOTE_DURATION_MS << "ms\n";
   std::cout << "Press q to quit\n\n" << std::flush;
 
   Sequencer sequencer;
@@ -67,9 +72,9 @@ int main() {
   SampleSynthesizer synth(48000);
 
   for (auto& pair : keyMap) {
-    auto noteBuffer = synth.synthesizeNote(pair.second.freq, 2000, 0.8);
+    auto noteBuffer = synth.synthesizeNote(pair.second.freq, NOTE_DURATION_MS, 0.8);
 
-    // Apply fade out
+    // Apply fade out at the end
     int fadeOutSamples = (200 * 48000) / 1000;
     if (fadeOutSamples > noteBuffer.size()) fadeOutSamples = noteBuffer.size() / 4;
 
@@ -80,7 +85,8 @@ int main() {
       noteBuffer[sampleIdx] *= envelope;
     }
 
-    std::string cacheKey = std::to_string(static_cast<int>(pair.second.freq * 100)) + "_2000_80";
+    std::string cacheKey = std::to_string(static_cast<int>(pair.second.freq * 100)) + "_" +
+                          std::to_string(NOTE_DURATION_MS) + "_80";
     sequencer.cacheSample(cacheKey, noteBuffer);
   }
 
@@ -112,8 +118,8 @@ int main() {
 
         // Ignore rapid repeats of the same key (OS auto-repeat) within 100ms
         if (ch != lastKey || lastKeyRepeatMs > 100) {
-          // Use live trigger with longer sustain (2 seconds)
-          sequencer.triggerNote("piano", freq, 2000, 0.8);
+          // Use live trigger with configured duration
+          sequencer.triggerNote("piano", freq, NOTE_DURATION_MS, 0.8);
 
           std::cout << "🎵 " << noteName << " " << std::flush;
           lastKey = ch;
