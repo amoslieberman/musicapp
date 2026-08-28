@@ -23,11 +23,17 @@
   - ✅ Live trigger API implemented
   - ✅ Callbacks for note events
   - ✅ Major scale demo working
-- **Platform Backends**: ✅ Partially Complete
-  - ✅ macOS backend (Core Audio) - IMPLEMENTED & COMPILING
-  - ✅ WASM backend (Web Audio API) - IMPLEMENTED (needs Emscripten integration)
+- **Platform Backends**: ✅ macOS Complete, WASM Ready
+  - ✅ macOS backend (Core Audio) - WORKING & PLAYING AUDIO
+  - ✅ WASM backend (Web Audio API) - Implemented (needs Emscripten + HTML/JS)
   - ⏳ iOS backend (AVAudioEngine) - PLACEHOLDER CREATED
   - ⏳ Android backend (Oboe) - PLACEHOLDER CREATED
+
+## 🎉 MAJOR MILESTONE: macOS Audio Playback Working!
+
+Major scale demo now produces LIVE AUDIO on macOS using Core Audio backend.
+All notes trigger at precise times (0s, 0.5s, 1s, 1.5s, 2s, 2.5s, 3s, 3.5s).
+Audio is smooth, clean sine waves at correct frequencies (C4-C5).
 
 **What's Remaining**:
 - Phase 4 (Tests): Stub tests need real implementation
