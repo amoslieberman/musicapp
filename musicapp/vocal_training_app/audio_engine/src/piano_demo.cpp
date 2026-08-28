@@ -125,6 +125,19 @@ int main() {
   }
   std::cout << "✅ Jazz voicing samples cached (E G B D - 3rd, 5th, 7th, 9th)\n";
 
+  // Real-time callback - fires immediately when note plays
+  sequencer.setNoteCallback([](const std::string& instrument, double frequencyHz, double positionSeconds) {
+    static const char* noteNames[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+
+    // Convert frequency to note name
+    int octave = static_cast<int>(std::log2(frequencyHz / 16.3516)) - 1;
+    int noteIndex = static_cast<int>(std::round(12.0 * std::log2(frequencyHz / 16.3516))) % 12;
+    if (noteIndex < 0) noteIndex += 12;
+
+    std::cout << "\r   🎶 " << instrument << " - " << noteNames[noteIndex] << octave
+              << " (" << frequencyHz << " Hz) @ " << positionSeconds << "s        " << std::flush;
+  });
+
   Mixer& mixer = sequencer.getMixer();
   audioBackend->setFillBufferCallback([&mixer](float* buffer, int numSamples) {
     mixer.fillBuffer(buffer, numSamples);
