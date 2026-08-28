@@ -30,8 +30,8 @@ void PianoInstrument::preloadNotes(const std::vector< std::string >& noteNames) 
   for (const auto& noteName : noteNames) {
     auto samples = playNote(noteName);
 
-    // Trim leading silence for faster perceived attack
-    const float SILENCE_THRESHOLD = 0.01f;
+    // Aggressive silence trimming for snappier perceived attack
+    const float SILENCE_THRESHOLD = 0.05f;  // More aggressive: was 0.01f
     size_t trimStart = 0;
     for (size_t i = 0; i < samples.size(); i++) {
       if (std::abs(samples[i]) > SILENCE_THRESHOLD) {
@@ -40,8 +40,8 @@ void PianoInstrument::preloadNotes(const std::vector< std::string >& noteNames) 
       }
     }
 
-    // Keep trimmed version in cache if significant silence was found
-    if (trimStart > 100) {  // Only trim if more than ~2ms of silence
+    // Trim if more than ~1ms of silence found (was ~2ms threshold of 100 samples)
+    if (trimStart > 50) {
       std::vector< float > trimmed(samples.begin() + trimStart, samples.end());
       loadedNotes_[noteName] = trimmed;
     }
