@@ -76,19 +76,36 @@ std::vector< float > DrumSynthesizer::synthesizeSnare(int durationMs, double vel
 
   auto envelope = generateEnvelope(numSamples, 1, durationMs * 0.6);
 
-  double filtered = 0.0;
-  double cutoffFreq = 5000.0;
-  double cutoff = 2.0 * PI * cutoffFreq / sampleRateHz_;
-  cutoff = (cutoff > 1.0) ? 1.0 : cutoff;
+  double filtered1 = 0.0;
+  double filtered2 = 0.0;
+  double filtered3 = 0.0;
 
   for (int i = 0; i < numSamples; i++) {
-    double rand = (std::sin(i * 12.9898 + 78.233) * 43758.5453);
-    rand = rand - std::floor(rand);
-    rand = (rand * 2.0) - 1.0;
+    double progress = static_cast<double>(i) / numSamples;
 
-    filtered = filtered * (1.0 - cutoff) + rand * cutoff;
+    double cutoffFreq = 8000.0 - (progress * 6000.0);
+    double cutoff = 2.0 * PI * cutoffFreq / sampleRateHz_;
+    cutoff = (cutoff > 1.0) ? 1.0 : cutoff;
 
-    buffer[i] = static_cast<float>(filtered * envelope[i] * velocity * 0.5);
+    double rand1 = (std::sin(i * 12.9898 + 78.233) * 43758.5453);
+    rand1 = rand1 - std::floor(rand1);
+    rand1 = (rand1 * 2.0) - 1.0;
+
+    double rand2 = (std::sin(i * 45.164 + 93.989) * 43758.5453);
+    rand2 = rand2 - std::floor(rand2);
+    rand2 = (rand2 * 2.0) - 1.0;
+
+    double rand3 = (std::sin(i * 94.673 + 12.456) * 43758.5453);
+    rand3 = rand3 - std::floor(rand3);
+    rand3 = (rand3 * 2.0) - 1.0;
+
+    filtered1 = filtered1 * (1.0 - cutoff) + rand1 * cutoff;
+    filtered2 = filtered2 * (1.0 - cutoff * 1.5) + rand2 * cutoff * 1.5;
+    filtered3 = filtered3 * (1.0 - cutoff * 0.7) + rand3 * cutoff * 0.7;
+
+    double sample = (filtered1 * 0.6) + (filtered2 * 0.25) + (filtered3 * 0.15);
+
+    buffer[i] = static_cast<float>(sample * envelope[i] * velocity * 0.5);
   }
 
   return buffer;
