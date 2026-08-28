@@ -73,7 +73,17 @@ int main() {
 
   std::cout << "🎵 Pre-loading piano samples...\n";
 
-  // Pre-load piano samples by converting frequency to note name
+  // Pre-load all notes into memory first
+  std::vector<std::string> notesToLoad;
+  for (auto& pair : keyMap) {
+    notesToLoad.push_back(pair.second.noteName);
+  }
+  piano.preloadNotes(notesToLoad);
+
+  std::cout << "✅ Samples preloaded to memory\n\n";
+  std::cout << "🎵 Preparing cache...\n";
+
+  // Pre-load piano samples from memory
   for (auto& pair : keyMap) {
     std::string noteName = pair.second.noteName;
 
