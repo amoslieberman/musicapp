@@ -32,6 +32,8 @@ public:
 
   void tick(double elapsedMs);
 
+  Mixer& getMixer() { return mixer_; }
+
 private:
   SequencerState state_ = SequencerState::IDLE;
   double currentPositionMs_ = 0.0;

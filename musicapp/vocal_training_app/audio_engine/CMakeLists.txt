@@ -25,6 +25,15 @@ target_include_directories(audio_sequencer PUBLIC
   ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
+# Link Core Audio framework on macOS
+if(APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
+  target_link_libraries(audio_sequencer PUBLIC
+    "-framework CoreAudio"
+    "-framework CoreFoundation"
+    "-framework AudioToolbox"
+  )
+endif()
+
 # Testing
 enable_testing()
 find_package(GTest)
