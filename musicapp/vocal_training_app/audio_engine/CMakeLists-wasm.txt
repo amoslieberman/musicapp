@@ -13,6 +13,7 @@ set(AUDIO_SEQUENCER_SOURCES
   src/sample_synthesizer.cpp
   src/sample_loader.cpp
   src/piano_instrument.cpp
+  src/drum_synthesizer.cpp
   src/wasm_bindings.cpp
 )
 
