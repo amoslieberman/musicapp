@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audio Sequencer WASM Example</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    h1 { color: #333; }
+    h2 { color: #666; font-size: 1.2em; margin-top: 30px; }
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 10px 20px;
+      background: #0066cc;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 1em;
+    }
+    button:hover {
+      background: #0052a3;
+    }
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    .status {
+      margin: 20px 0;
+      padding: 15px;
+      background: #f0f7ff;
+      border-left: 4px solid #0066cc;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 0.9em;
+    }
+    .events {
+      max-height: 300px;
+      overflow-y: auto;
+      background: #f9f9f9;
+      padding: 10px;
+      border-radius: 4px;
+      border: 1px solid #ddd;
+      margin: 20px 0;
+      font-family: monospace;
+      font-size: 0.85em;
+    }
+    .event-item {
+      padding: 5px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .event-item:last-child {
+      border-bottom: none;
+    }
+    .input-group {
+      margin: 15px 0;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      color: #333;
+      font-weight: 500;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 0.9em;
+      box-sizing: border-box;
+    }
+    textarea {
+      height: 150px;
+      resize: vertical;
+    }
+    .info {
+      background: #fffbea;
+      border-left: 4px solid #ffc107;
+      padding: 15px;
+      border-radius: 4px;
+      margin: 20px 0;
+      font-size: 0.95em;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎵 Audio Sequencer WASM Example</h1>
+
+    <div class="info">
+      <strong>Note:</strong> This example requires <code>audio_sequencer_wasm.js</code> and <code>audio_sequencer_wasm.wasm</code>
+      to be in the same directory. Build with: <code>./build_wasm.sh</code>
+    </div>
+
+    <h2>Playback Controls</h2>
+    <div class="controls">
+      <button onclick="playScore()">▶️ Play</button>
+      <button onclick="pauseSequencer()">⏸ Pause</button>
+      <button onclick="resumeSequencer()">▶️ Resume</button>
+      <button onclick="stopSequencer()">⏹ Stop</button>
+    </div>
+
+    <h2>Live Triggering</h2>
+    <div class="controls">
+      <button onclick="triggerDrumKick()">🥁 Kick</button>
+      <button onclick="triggerDrumSnare()">👏 Snare</button>
+      <button onclick="triggerDrumHat()">✨ Hi-Hat</button>
+    </div>
+
+    <h2>Score Input</h2>
+    <div class="input-group">
+      <label>JSON Score Format</label>
+      <textarea id="scoreInput" placeholder='{"version": "1.0", "sampleRateHz": 48000, "notes": [...]}'>{
+  "version": "1.0",
+  "sampleRateHz": 48000,
+  "notes": [
+    {"instrument": "drum", "timeMs": 0, "durationMs": 100, "frequencyHz": 80, "velocity": 0.8},
+    {"instrument": "drum", "timeMs": 250, "durationMs": 100, "frequencyHz": 120, "velocity": 0.7},
+    {"instrument": "drum", "timeMs": 500, "durationMs": 100, "frequencyHz": 60, "velocity": 0.9}
+  ]
+}</textarea>
+    </div>
+
+    <div class="controls">
+      <button onclick="loadScore()">📂 Load Score</button>
+      <button onclick="clearScore()">🗑 Clear</button>
+    </div>
+
+    <h2>Status</h2>
+    <div class="status">
+      State: <span id="state">Not Initialized</span><br>
+      Position: <span id="position">0.0s</span><br>
+      Playing: <span id="playing">No</span>
+    </div>
+
+    <h2>Real-Time Events</h2>
+    <div class="events" id="eventLog">
+      <div class="event-item">Ready for events...</div>
+    </div>
+  </div>
+
+  <script>
+    let AudioModule = null;
+    let audioContext = null;
+    let audioBuffer = null;
+    let isPlaying = false;
+    let animationFrameId = null;
+
+    // State names for display
+    const stateNames = {
+      0: 'IDLE',
+      1: 'LOADED',
+      2: 'PLAYING',
+      3: 'PAUSED'
+    };
+
+    // Initialize the WASM module
+    async function init() {
+      try {
+        // Load WASM module
+        const wasmModule = await import('./audio_sequencer_wasm.js');
+        AudioModule = await wasmModule.default();
+
+        // Initialize audio context
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        // Create sequencer
+        AudioModule._sequencer_create();
+        AudioModule._sequencer_initialize();
+
+        // Register callback
+        const callbackFn = new AudioModule.cwrap(
+          'sequencer_setEventCallback',
+          'void',
+          ['number']
+        );
+        callbackFn(handleNoteEvent);
+
+        updateStatus();
+        logEvent('✅ Audio engine initialized');
+
+        // Start update loop
+        startUpdateLoop();
+
+      } catch (error) {
+        logEvent(`❌ Error: ${error.message}`);
+        console.error(error);
+      }
+    }
+
+    // Handle note events from C++
+    function handleNoteEvent(eventPtr) {
+      if (!AudioModule) return;
+
+      try {
+        // Read event data from memory
+        const instrumentPtr = AudioModule.getValue(eventPtr, '*');
+        const frequencyHz = AudioModule.getValue(eventPtr + 8, 'double');
+        const positionSeconds = AudioModule.getValue(eventPtr + 16, 'double');
+        const timestampMs = AudioModule.getValue(eventPtr + 24, 'i64');
+
+        const instrument = UTF8ToString(instrumentPtr);
+        logEvent(`🎶 ${instrument} @ ${frequencyHz.toFixed(0)}Hz (${positionSeconds.toFixed(2)}s)`);
+      } catch (error) {
+        console.error('Error in callback:', error);
+      }
+    }
+
+    function UTF8ToString(ptr) {
+      let str = '';
+      let i = 0;
+      while (true) {
+        const char = AudioModule.getValue(ptr + i, 'i8');
+        if (char === 0) break;
+        str += String.fromCharCode(char);
+        i++;
+      }
+      return str;
+    }
+
+    // Load and play score from textarea
+    function loadScore() {
+      if (!AudioModule) {
+        logEvent('❌ Audio engine not initialized');
+        return;
+      }
+
+      try {
+        const scoreJson = document.getElementById('scoreInput').value;
+        const scorePtr = AudioModule.allocate(AudioModule.intArrayFromString(scoreJson), 'i8', AudioModule.ALLOC_NORMAL);
+
+        AudioModule._sequencer_loadScore(scorePtr);
+        AudioModule._free(scorePtr);
+
+        updateStatus();
+        logEvent('✅ Score loaded');
+      } catch (error) {
+        logEvent(`❌ Error loading score: ${error.message}`);
+      }
+    }
+
+    function playScore() {
+      if (!AudioModule) return;
+      AudioModule._sequencer_play();
+      isPlaying = true;
+      updateStatus();
+      logEvent('▶️ Playback started');
+    }
+
+    function pauseSequencer() {
+      if (!AudioModule) return;
+      AudioModule._sequencer_pause();
+      isPlaying = false;
+      updateStatus();
+      logEvent('⏸ Playback paused');
+    }
+
+    function resumeSequencer() {
+      if (!AudioModule) return;
+      AudioModule._sequencer_resume();
+      isPlaying = true;
+      updateStatus();
+      logEvent('▶️ Playback resumed');
+    }
+
+    function stopSequencer() {
+      if (!AudioModule) return;
+      AudioModule._sequencer_stop();
+      isPlaying = false;
+      updateStatus();
+      logEvent('⏹ Playback stopped');
+    }
+
+    function triggerDrumKick() {
+      if (!AudioModule) return;
+      const instrumentPtr = AudioModule.allocate(
+        AudioModule.intArrayFromString('drum'),
+        'i8',
+        AudioModule.ALLOC_NORMAL
+      );
+      AudioModule._sequencer_triggerNote(instrumentPtr, 80, 100, 0.8);
+      AudioModule._free(instrumentPtr);
+    }
+
+    function triggerDrumSnare() {
+      if (!AudioModule) return;
+      const instrumentPtr = AudioModule.allocate(
+        AudioModule.intArrayFromString('drum'),
+        'i8',
+        AudioModule.ALLOC_NORMAL
+      );
+      AudioModule._sequencer_triggerNote(instrumentPtr, 150, 100, 0.7);
+      AudioModule._free(instrumentPtr);
+    }
+
+    function triggerDrumHat() {
+      if (!AudioModule) return;
+      const instrumentPtr = AudioModule.allocate(
+        AudioModule.intArrayFromString('drum'),
+        'i8',
+        AudioModule.ALLOC_NORMAL
+      );
+      AudioModule._sequencer_triggerNote(instrumentPtr, 200, 50, 0.6);
+      AudioModule._free(instrumentPtr);
+    }
+
+    function clearScore() {
+      document.getElementById('scoreInput').value = '';
+    }
+
+    function updateStatus() {
+      if (!AudioModule) return;
+
+      const state = AudioModule._sequencer_getState();
+      const position = AudioModule._sequencer_getPosition();
+      const playing = AudioModule._sequencer_isPlaying();
+
+      document.getElementById('state').textContent = stateNames[state] || 'UNKNOWN';
+      document.getElementById('position').textContent = position.toFixed(2) + 's';
+      document.getElementById('playing').textContent = playing ? 'Yes' : 'No';
+    }
+
+    function startUpdateLoop() {
+      function update() {
+        if (AudioModule) {
+          // Update status every 100ms
+          updateStatus();
+        }
+        animationFrameId = requestAnimationFrame(update);
+      }
+      update();
+    }
+
+    function logEvent(message) {
+      const eventLog = document.getElementById('eventLog');
+      const item = document.createElement('div');
+      item.className = 'event-item';
+      const timestamp = new Date().toLocaleTimeString();
+      item.textContent = `[${timestamp}] ${message}`;
+
+      // Keep only last 50 events
+      if (eventLog.children.length > 50) {
+        eventLog.removeChild(eventLog.firstChild);
+      }
+
+      eventLog.appendChild(item);
+      eventLog.scrollTop = eventLog.scrollHeight;
+    }
+
+    // Initialize on load
+    window.addEventListener('load', init);
+
+    // Cleanup on unload
+    window.addEventListener('beforeunload', () => {
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+      }
+      if (AudioModule) {
+        AudioModule._sequencer_delete();
+      }
+    });
+  </script>
+</body>
+</html>
