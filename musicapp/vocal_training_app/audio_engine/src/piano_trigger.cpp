@@ -32,15 +32,15 @@ struct NoteInfo {
 };
 
 int main() {
-  // Configurable note duration (in milliseconds)
-  // For live triggers, this is how long each key press sustains
-  const int NOTE_DURATION_MS = 10000;  // 10 seconds - change this value as needed
+  // Note duration and repeat settings
+  const int NOTE_DURATION_MS = 500;      // Each note plays for 500ms
+  const int REPEAT_THRESHOLD_MS = 400;   // Re-trigger if held for 400ms (overlaps sustain)
 
-  std::cout << "🎹 Piano Trigger (True Polyphony via Live Triggers)\n";
-  std::cout << "===================================================\n";
+  std::cout << "🎹 Piano Trigger (Repeat on Hold)\n";
+  std::cout << "=================================\n";
   std::cout << "White keys:  a s d f g h j k    (C D E F G A B C)\n";
   std::cout << "Sharp keys:  w e t y u i o      (C# D# F# G# A#)\n\n";
-  std::cout << "Note duration: " << NOTE_DURATION_MS << "ms\n";
+  std::cout << "Hold a key to sustain (500ms repeats)\n";
   std::cout << "Press q to quit\n\n" << std::flush;
 
   Sequencer sequencer;
@@ -74,8 +74,8 @@ int main() {
   for (auto& pair : keyMap) {
     auto noteBuffer = synth.synthesizeNote(pair.second.freq, NOTE_DURATION_MS, 0.8);
 
-    // Apply fade out at the end
-    int fadeOutSamples = (200 * 48000) / 1000;
+    // Apply soft fade out at the end
+    int fadeOutSamples = (50 * 48000) / 1000;
     if (fadeOutSamples > noteBuffer.size()) fadeOutSamples = noteBuffer.size() / 4;
 
     for (int i = 0; i < fadeOutSamples; i++) {
@@ -102,8 +102,7 @@ int main() {
   sequencer.play();
 
   bool running = true;
-  char lastKey = 0;
-  int lastKeyRepeatMs = 0;
+  std::map<char, int> keyLastTriggeredMs;  // Track when each key was last triggered
 
   while (running) {
     char ch;
@@ -116,14 +115,15 @@ int main() {
         double freq = it->second.freq;
         const char* noteName = it->second.name;
 
-        // Ignore rapid repeats of the same key (OS auto-repeat) within 100ms
-        if (ch != lastKey || lastKeyRepeatMs > 100) {
-          // Use live trigger with configured duration
-          sequencer.triggerNote("piano", freq, NOTE_DURATION_MS, 0.8);
+        // Trigger note if this is a new key press or held key that needs refresh
+        int timeSinceLastTrigger = (keyLastTriggeredMs.find(ch) != keyLastTriggeredMs.end())
+                                    ? keyLastTriggeredMs[ch]
+                                    : REPEAT_THRESHOLD_MS;
 
+        if (timeSinceLastTrigger >= REPEAT_THRESHOLD_MS) {
+          sequencer.triggerNote("piano", freq, NOTE_DURATION_MS, 0.8);
+          keyLastTriggeredMs[ch] = 0;
           std::cout << "🎵 " << noteName << " " << std::flush;
-          lastKey = ch;
-          lastKeyRepeatMs = 0;
         }
       } else if (ch == 'q' || ch == 'Q') {
         running = false;
@@ -131,7 +131,11 @@ int main() {
       }
     }
 
-    lastKeyRepeatMs += 10;
+    // Increment timers for all active keys
+    for (auto& pair : keyLastTriggeredMs) {
+      pair.second += 10;
+    }
+
     std::this_thread::sleep_for(std::chrono::microseconds(100));
   }
 
