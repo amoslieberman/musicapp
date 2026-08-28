@@ -1,6 +1,0 @@
-/Users/amoslieberman/development/musicapp/vocal_training_app/audio_engine/build/CMakeFiles/audio_sequencer.dir
-/Users/amoslieberman/development/musicapp/vocal_training_app/audio_engine/build/CMakeFiles/audio_sequencer_tests.dir
-/Users/amoslieberman/development/musicapp/vocal_training_app/audio_engine/build/CMakeFiles/sequencer_demo.dir
-/Users/amoslieberman/development/musicapp/vocal_training_app/audio_engine/build/CMakeFiles/test.dir
-/Users/amoslieberman/development/musicapp/vocal_training_app/audio_engine/build/CMakeFiles/edit_cache.dir
-/Users/amoslieberman/development/musicapp/vocal_training_app/audio_engine/build/CMakeFiles/rebuild_cache.dir
