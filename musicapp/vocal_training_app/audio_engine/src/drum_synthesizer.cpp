@@ -74,21 +74,18 @@ std::vector< float > DrumSynthesizer::synthesizeSnare(int durationMs, double vel
   int numSamples = (durationMs * sampleRateHz_) / 1000;
   std::vector< float > buffer(numSamples);
 
-  auto envelope = generateEnvelope(numSamples, 2, durationMs * 0.7);
+  auto envelope = generateEnvelope(numSamples, 2, durationMs * 0.5);
 
   double phase = 0.0;
-  double freq = 200.0;
+  double freq = 130.0;
   double phaseIncrement = 2.0 * PI * freq / sampleRateHz_;
 
   for (int i = 0; i < numSamples; i++) {
     double sine = std::sin(phase);
+    double sine2 = std::sin(phase * 0.5);
 
-    double rand = (std::sin(i * 12.9898 + 78.233) * 43758.5453);
-    rand = rand - std::floor(rand);
-    rand = (rand * 2.0) - 1.0;
-
-    double sample = (sine * 0.6) + (rand * 0.4);
-    buffer[i] = static_cast<float>(sample * envelope[i] * velocity * 0.35);
+    double sample = (sine * 0.8) + (sine2 * 0.2);
+    buffer[i] = static_cast<float>(sample * envelope[i] * velocity * 0.4);
 
     phase += phaseIncrement;
   }
