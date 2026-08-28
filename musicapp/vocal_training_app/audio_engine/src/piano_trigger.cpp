@@ -1,6 +1,5 @@
 #include "sequencer.h"
 #include "audio_backend_macos.h"
-#include "sample_synthesizer.h"
 #include <iostream>
 #include <thread>
 #include <memory>
@@ -32,8 +31,8 @@ struct NoteInfo {
 };
 
 int main() {
-  std::cout << "🎹 Piano Trigger (Ultra-Low Latency)\n";
-  std::cout << "=====================================\n";
+  std::cout << "🎹 Piano Trigger (True Polyphony via Live Triggers)\n";
+  std::cout << "===================================================\n";
   std::cout << "White keys:  a s d f g h j k    (C D E F G A B C)\n";
   std::cout << "Sharp keys:  w e t y u i o      (C# D# F# G# A#)\n\n";
   std::cout << "Press q to quit\n\n" << std::flush;
@@ -43,8 +42,6 @@ int main() {
 
   auto audioBackend = std::make_unique<MacOSAudioBackend>();
   audioBackend->initialize(48000);
-
-  SampleSynthesizer synth(48000);
 
   // Piano note frequencies (C4 octave)
   std::map<char, NoteInfo> keyMap = {
@@ -64,27 +61,7 @@ int main() {
     {'k', {523.25, "C5"}},
   };
 
-  // Pre-synthesize all piano notes
-  std::cout << "🎵 Synthesizing piano notes...\n";
-  for (auto& pair : keyMap) {
-    auto noteBuffer = synth.synthesizeNote(pair.second.freq, 500, 0.8);
-
-    // Apply fade out
-    int fadeOutSamples = (100 * 48000) / 1000;
-    if (fadeOutSamples > noteBuffer.size()) fadeOutSamples = noteBuffer.size() / 4;
-
-    for (int i = 0; i < fadeOutSamples; i++) {
-      int sampleIdx = noteBuffer.size() - fadeOutSamples + i;
-      double envelope = static_cast<double>(i) / fadeOutSamples;
-      envelope = 1.0 - (envelope * envelope);
-      noteBuffer[sampleIdx] *= envelope;
-    }
-
-    std::string cacheKey = std::to_string(static_cast<int>(pair.second.freq * 100)) + "_500_80";
-    sequencer.cacheSample(cacheKey, noteBuffer);
-  }
-
-  std::cout << "✅ All piano notes cached\n\n" << std::flush;
+  std::cout << "✅ Ready for live polyphonic input\n\n" << std::flush;
 
   Mixer& mixer = sequencer.getMixer();
   audioBackend->setFillBufferCallback([&mixer](float* buffer, int numSamples) {
@@ -93,11 +70,8 @@ int main() {
 
   setupTerminal();
   audioBackend->start();
+  sequencer.play();
 
-  std::map<char, int> chordNotes;  // Collect notes for current chord
-  int lastInputTime = 0;
-  const int chordTimeoutMs = 100;  // Wait 100ms for more keys before playing
-  int currentTime = 0;
   bool running = true;
 
   while (running) {
@@ -111,40 +85,16 @@ int main() {
         double freq = it->second.freq;
         const char* noteName = it->second.name;
 
-        // Add to chord if it's a new key
-        if (chordNotes.find(ch) == chordNotes.end()) {
-          chordNotes[ch] = currentTime;
-          std::cout << "🎵 " << noteName << " " << std::flush;
-        }
+        // Use live trigger for true polyphony
+        sequencer.triggerNote("piano", freq, 500, 0.8);
 
-        lastInputTime = currentTime;
+        std::cout << "🎵 " << noteName << " " << std::flush;
       } else if (ch == 'q' || ch == 'Q') {
         running = false;
         std::cout << "\n👋 Goodbye!\n";
       }
     }
 
-    // If no input for 100ms, play the chord and clear it
-    if (!chordNotes.empty() && (currentTime - lastInputTime) >= chordTimeoutMs) {
-      SequencerScore score;
-      score.version = "1.0";
-      score.sampleRateHz = 48000;
-
-      // Add all notes in the chord
-      for (auto& note : chordNotes) {
-        auto keyIt = keyMap.find(note.first);
-        if (keyIt != keyMap.end()) {
-          score.notes.push_back({"piano", note.second, 500, keyIt->second.freq, 0.8, 100});
-        }
-      }
-
-      sequencer.loadScore(score);
-      sequencer.play();
-      chordNotes.clear();
-    }
-
-    sequencer.tick(currentTime);
-    currentTime += 1;
     std::this_thread::sleep_for(std::chrono::microseconds(100));
   }
 
