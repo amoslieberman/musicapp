@@ -1,0 +1,129 @@
+#include "sequencer.h"
+#include "audio_backend.h"
+
+Sequencer::Sequencer() {
+}
+
+Sequencer::~Sequencer() {
+  release();
+}
+
+void Sequencer::initialize() {
+  mixer_.initialize(48000);
+  state_ = SequencerState::IDLE;
+}
+
+void Sequencer::loadScore(const SequencerScore& score) {
+  if (state_ == SequencerState::PLAYING) {
+    stop();
+  }
+
+  currentScore_ = score;
+  currentBpm_ = 120;
+
+  scheduler_.setScore(currentScore_);
+  scheduler_.setNoteCallback([this](const SequencerNote& note, double positionMs) {
+    this->handleNoteTriggered(note, positionMs);
+  });
+
+  state_ = SequencerState::LOADED;
+  currentPositionMs_ = 0.0;
+}
+
+void Sequencer::play() {
+  if (state_ != SequencerState::LOADED && state_ != SequencerState::PAUSED) {
+    return;
+  }
+
+  if (state_ == SequencerState::LOADED) {
+    mixer_.clear();
+    scheduler_.start();
+  } else if (state_ == SequencerState::PAUSED) {
+    scheduler_.resume();
+  }
+
+  state_ = SequencerState::PLAYING;
+}
+
+void Sequencer::pause() {
+  if (state_ != SequencerState::PLAYING) {
+    return;
+  }
+
+  scheduler_.pause();
+  state_ = SequencerState::PAUSED;
+}
+
+void Sequencer::resume() {
+  if (state_ != SequencerState::PAUSED) {
+    return;
+  }
+
+  scheduler_.resume();
+  state_ = SequencerState::PLAYING;
+}
+
+void Sequencer::stop() {
+  scheduler_.stop();
+  mixer_.clear();
+  state_ = SequencerState::IDLE;
+  currentPositionMs_ = 0.0;
+}
+
+void Sequencer::setTempo(int bpm) {
+  if (bpm <= 0 || bpm > 500) return;
+
+  if (state_ == SequencerState::PLAYING) {
+    pause();
+  }
+
+  currentBpm_ = bpm;
+  setScoreWithBpm(currentScore_, bpm);
+
+  if (state_ == SequencerState::PAUSED) {
+    resume();
+  }
+}
+
+void Sequencer::triggerNote(const std::string& instrument, double frequencyHz, int durationMs, double velocity) {
+  mixer_.playNote(instrument, frequencyHz, durationMs, velocity);
+}
+
+double Sequencer::getPosition() const {
+  return scheduler_.getPosition() / 1000.0;
+}
+
+SequencerState Sequencer::getState() const {
+  return state_;
+}
+
+bool Sequencer::isPlaying() const {
+  return state_ == SequencerState::PLAYING;
+}
+
+void Sequencer::setNoteCallback(OnNoteTriggeredFn callback) {
+  noteCallback_ = callback;
+}
+
+void Sequencer::tick(double elapsedMs) {
+  if (state_ != SequencerState::PLAYING) return;
+
+  scheduler_.tick(elapsedMs);
+  currentPositionMs_ = elapsedMs;
+}
+
+void Sequencer::setScoreWithBpm(const SequencerScore& baseScore, int bpm) {
+  scheduler_.setScore(baseScore);
+}
+
+void Sequencer::handleNoteTriggered(const SequencerNote& note, double positionMs) {
+  mixer_.playNote(note.instrument, note.frequencyHz, note.durationMs, note.velocity);
+
+  if (noteCallback_) {
+    noteCallback_(note.instrument, note.frequencyHz, positionMs / 1000.0);
+  }
+}
+
+void Sequencer::release() {
+  stop();
+}
