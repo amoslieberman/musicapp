@@ -118,3 +118,15 @@ target_link_libraries(hihat_trigger
 target_include_directories(hihat_trigger PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
+
+add_executable(hihat_ultra
+  src/hihat_ultra.cpp
+)
+
+target_link_libraries(hihat_ultra
+  audio_sequencer
+)
+
+target_include_directories(hihat_ultra PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
