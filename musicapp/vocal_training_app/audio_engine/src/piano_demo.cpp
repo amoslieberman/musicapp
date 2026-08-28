@@ -26,54 +26,55 @@ int main() {
   arpeggio.version = "1.0";
   arpeggio.sampleRateHz = 48000;
 
-  const char* notes[] = {"C4", "E4", "G4", "B4", "D5"};
-  const double frequencies[] = {261.63, 329.63, 392.00, 493.88, 587.33};
+  const char* voicing_notes[] = {"E4", "G4", "B4", "D5"};
+  const double voicing_freqs[] = {329.63, 392.00, 493.88, 587.33};
 
-  std::cout << "📋 C9 Chord (C E G B D):\n";
+  std::cout << "📋 C9 Jazz Voicing (Shell Voicing: E G B D - no root):\n";
 
   int currentTime = 0;
   const int NOTE_DURATION = 1500;
   const int ARPEGGIO_DELAY = 1700;
 
-  std::cout << "C9 Chord (all notes play together at 0ms, reduced gain to prevent clipping):\n";
-  for (int i = 0; i < 5; i++) {
+  std::cout << "\nC9 Jazz Chord (shell voicing - 3rd, 5th, 7th, 9th):\n";
+  std::cout << "All notes play together at 0ms:\n";
+  for (int i = 0; i < 4; i++) {
     arpeggio.notes.push_back({
       "piano",
       currentTime,
       NOTE_DURATION,
-      frequencies[i],
-      0.5,
+      voicing_freqs[i],
+      0.6,
       100
     });
-    std::cout << "   " << notes[i] << " (concurrent, 100ms fade-out)\n";
+    std::cout << "   " << voicing_notes[i] << " (E=3rd, G=5th, B=7th, D=9th) - 100ms fade\n";
   }
 
   std::cout << "\nArpeggio up (after chord):\n";
   currentTime = ARPEGGIO_DELAY;
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < 4; i++) {
     arpeggio.notes.push_back({
       "piano",
       currentTime,
       300,
-      frequencies[i],
+      voicing_freqs[i],
       0.8,
       50
     });
-    std::cout << "   " << notes[i] << " at " << currentTime << "ms (50ms fade-out)\n";
+    std::cout << "   " << voicing_notes[i] << " at " << currentTime << "ms (50ms fade)\n";
     currentTime += 350;
   }
 
-  std::cout << "\nArpeggio down:\n";
-  for (int i = 4; i >= 0; i--) {
+  std::cout << "\nArpeggio down (shell voicing reverse):\n";
+  for (int i = 3; i >= 0; i--) {
     arpeggio.notes.push_back({
       "piano",
       currentTime,
       300,
-      frequencies[i],
+      voicing_freqs[i],
       0.8,
       50
     });
-    std::cout << "   " << notes[i] << " at " << currentTime << "ms (50ms fade-out)\n";
+    std::cout << "   " << voicing_notes[i] << " at " << currentTime << "ms (50ms fade)\n";
     currentTime += 350;
   }
 
@@ -82,9 +83,9 @@ int main() {
   sequencer.loadScore(arpeggio);
   std::cout << "✅ Score loaded\n";
 
-  std::cout << "\n🎹 Caching piano samples in mixer...\n";
-  const double freqs[] = {261.63, 329.63, 392.00, 493.88, 587.33};
-  const char* noteNames[] = {"C4", "E4", "G4", "B4", "D5"};
+  std::cout << "\n🎹 Caching piano samples in mixer (jazz voicing)...\n";
+  const double freqs[] = {329.63, 392.00, 493.88, 587.33};
+  const char* noteNames[] = {"E4", "G4", "B4", "D5"};
 
   auto applyFadeOut = [](std::vector< float >& sample, int fadeOutMs, int sampleRateHz) {
     int fadeOutSamples = (fadeOutMs * sampleRateHz) / 1000;
@@ -98,7 +99,7 @@ int main() {
     }
   };
 
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < 4; i++) {
     std::vector< float > sample = piano.playNote(noteNames[i]);
 
     int samples1500 = (1500 * 48000) / 1000;
@@ -116,13 +117,13 @@ int main() {
     }
     applyFadeOut(arp_sample, 50, 48000);
 
-    std::string cacheKey1500 = std::to_string(static_cast<int>(freqs[i] * 100)) + "_1500_50";
+    std::string cacheKey1500 = std::to_string(static_cast<int>(freqs[i] * 100)) + "_1500_60";
     std::string cacheKey300 = std::to_string(static_cast<int>(freqs[i] * 100)) + "_300_80";
 
     sequencer.cacheSample(cacheKey1500, chord_sample);
     sequencer.cacheSample(cacheKey300, arp_sample);
   }
-  std::cout << "✅ Piano samples cached with fade-out envelopes (100ms for chord, 50ms for arpeggio)\n";
+  std::cout << "✅ Jazz voicing samples cached (E G B D - 3rd, 5th, 7th, 9th)\n";
 
   Mixer& mixer = sequencer.getMixer();
   audioBackend->setFillBufferCallback([&mixer](float* buffer, int numSamples) {
