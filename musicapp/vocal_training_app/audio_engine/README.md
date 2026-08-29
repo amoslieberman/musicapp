@@ -10,7 +10,7 @@ A high-performance, cross-platform C++ audio sequencer library for precise, jitt
 ✅ **Tempo Control**: Change BPM mid-playback, recalculates note timings  
 ✅ **Live Triggers**: Real-time note triggering (e.g., keyboard input)  
 ✅ **Extensible Instruments**: Plugin architecture (sine wave included)  
-✅ **Platform Agnostic**: Pure C++, compiles to iOS/Android/WASM  
+✅ **Platform Agnostic**: Pure C++, compiles to macOS, iOS, Android  
 
 ## Quick Start
 
@@ -205,10 +205,6 @@ TBD - Will use AVFoundation backend
 ### Android (Requires Android NDK)
 
 TBD - Will use Oboe backend
-
-### WebAssembly
-
-TBD - Will use Web Audio API backend
 
 ## Testing
 

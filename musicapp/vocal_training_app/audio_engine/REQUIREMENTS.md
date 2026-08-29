@@ -133,10 +133,9 @@ The sequencer has an instrument registry where consumers register implementation
 ### Portability
 - Single C++ codebase
 - Compiles to:
-  - WebAssembly (browser)
-  - Android (via NDK)
-  - iOS (via native code)
-  - Flutter FFI (mobile UI framework)
+  - Android (via NDK with Oboe backend)
+  - iOS (via native code with AVAudioEngine)
+  - macOS (via Core Audio backend)
 
 ### Testability
 - Unit tests for core logic (no platform dependencies)
@@ -161,7 +160,7 @@ The sequencer has an instrument registry where consumers register implementation
 4. **Sample rate**: **48kHz** (cross-platform standard)
    - iOS: 48kHz (AVAudioEngine native)
    - Android: 48kHz (Oboe native)
-   - WASM: 48kHz (Web Audio API modern default)
+   - macOS: 48kHz (Core Audio native)
    - Rationale: Consistent across all platforms, native for modern devices
 
 5. **Polyphony limit**: **32 concurrent voices** (starting point)
@@ -218,4 +217,4 @@ void sequencer_set_note_callback(OnNoteTriggeredFn callback);
 - ✅ Live triggers mix with score playback
 - ✅ Extensible instrument system
 - ✅ Comprehensive test coverage
-- ✅ Compiles on iOS, Android, WASM with identical behavior
+- ✅ Compiles on iOS, Android, macOS with identical behavior

@@ -19,8 +19,8 @@ Audio sequencer core is **COMPLETE and WORKING**. Major scale plays perfectly at
 
 ### What Doesn't Work Yet
 - ❌ Test suite (tests are stubs, not implemented)
-- ❌ Platform-specific backends (no Android, iOS, WASM backends yet)
-- ❌ Consumer app integration (Flutter, web, etc.)
+- ❌ Platform-specific backends (no Android, iOS backends yet)
+- ❌ Consumer app integration (Flutter, etc.)
 
 ## How to Resume
 
