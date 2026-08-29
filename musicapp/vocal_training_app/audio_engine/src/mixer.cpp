@@ -7,6 +7,7 @@ constexpr double PI = 3.14159265359;
 void Mixer::initialize(int sampleRateHz) {
   sampleRateHz_ = sampleRateHz;
   activeNotes_.clear();
+  synthesizer_ = std::make_unique<SampleSynthesizer>(sampleRateHz_);
 }
 
 void Mixer::playNote(const std::string& instrument, double frequencyHz, int durationMs, double velocity) {
@@ -21,6 +22,12 @@ void Mixer::playNote(const std::string& instrument, double frequencyHz, int dura
                         std::to_string(static_cast<int>(velocity * 100));
 
   const std::vector< float >* cachedSample = getCachedSample(cacheKey);
+
+  if (cachedSample == nullptr && synthesizer_) {
+    auto synthesized = synthesizer_->synthesizeNote(frequencyHz, durationMs, velocity);
+    cacheSample(cacheKey, synthesized);
+    cachedSample = getCachedSample(cacheKey);
+  }
 
   activeNotes_.push_back({
     instrument,

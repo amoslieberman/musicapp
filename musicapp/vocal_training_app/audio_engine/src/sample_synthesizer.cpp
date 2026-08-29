@@ -29,19 +29,27 @@ std::vector<float> SampleSynthesizer::generateSineWave(double frequencyHz, int d
   double phaseIncrement = 2.0 * PI * frequencyHz / sampleRateHz_;
   double phase = 0.0;
 
-  int fadeOutSamples = sampleRateHz_ / 20;
-  if (fadeOutSamples > durationSamples / 4) {
-    fadeOutSamples = durationSamples / 4;
+  int attackSamples = sampleRateHz_ / 100;
+  if (attackSamples > durationSamples / 8) {
+    attackSamples = durationSamples / 8;
+  }
+
+  int fadeOutSamples = sampleRateHz_ / 10;
+  if (fadeOutSamples > durationSamples / 3) {
+    fadeOutSamples = durationSamples / 3;
   }
 
   for (int i = 0; i < durationSamples; i++) {
     double sample = std::sin(phase);
     double envelope = 1.0;
 
-    if (i >= durationSamples - fadeOutSamples) {
+    if (i < attackSamples) {
+      double t = static_cast<double>(i) / attackSamples;
+      envelope = 0.5 * (1.0 - std::cos(PI * t));
+    } else if (i >= durationSamples - fadeOutSamples) {
       int samplesFromEnd = durationSamples - i;
-      envelope = static_cast<double>(samplesFromEnd) / fadeOutSamples;
-      envelope = envelope * envelope;
+      double t = static_cast<double>(samplesFromEnd) / fadeOutSamples;
+      envelope = 0.5 * (1.0 + std::cos(PI * (1.0 - t)));
     }
 
     buffer[i] = static_cast<float>(sample * velocity * 0.3 * envelope);

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Audio Sequencer</title>
+  <style>
+    body { font-family: sans-serif; background: linear-gradient(135deg, #667eea, #764ba2); min-height: 100vh; display: flex; align-items: center; justify-content: center; margin: 0; }
+    .container { background: white; padding: 40px; border-radius: 12px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.3); max-width: 400px; }
+    h1 { color: #667eea; margin-bottom: 30px; }
+    button { padding: 16px 32px; font-size: 18px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; border-radius: 8px; cursor: pointer; }
+    button:hover { transform: translateY(-2px); }
+    button:disabled { opacity: 0.7; }
+    #status { margin: 20px 0; font-size: 14px; color: #666; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎵 Audio Sequencer</h1>
+    <p id="status">Loading audio engine...</p>
+    <button id="btn" disabled>Trigger C Note</button>
+  </div>
+
+  <script src="/wasm/audio_sequencer_wasm.js"></script>
+  <script>
+    const btn = document.getElementById('btn');
+    const status = document.getElementById('status');
+
+    async function init() {
+      try {
+        status.textContent = 'Initializing...';
+
+        // AudioSequencer is exported as a factory function by Emscripten
+        if (typeof AudioSequencer !== 'function') {
+          throw new Error('WASM module not found');
+        }
+
+        const wasmModule = await AudioSequencer();
+
+
+        // Create audio context
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const bufferSize = 16384;
+        const buffer = wasmModule.ccall('allocate_buffer', 'number', ['number'], [bufferSize]);
+
+        // Setup processor - use smaller chunk for real-time responsiveness
+        const chunkSize = 4096;
+        const processor = audioCtx.createScriptProcessor(chunkSize, 0, 2);
+        let bufferPos = 0;
+
+        processor.onaudioprocess = (e) => {
+          const outL = e.outputBuffer.getChannelData(0);
+          const outR = e.outputBuffer.getChannelData(1);
+          const chunkSamples = e.outputBuffer.length;
+
+          // Fill large buffer if needed
+          if (bufferPos === 0 || bufferPos + chunkSamples > bufferSize) {
+            wasmModule.ccall('mixer_fillBuffer', null, ['number', 'number'], [buffer, bufferSize]);
+            bufferPos = 0;
+          }
+
+          // Read from large buffer into output
+          if (wasmModule.HEAPF32) {
+            const wasmBuf = new Float32Array(wasmModule.HEAPF32.buffer, buffer, bufferSize);
+            for (let i = 0; i < chunkSamples; i++) {
+              const sample = wasmBuf[bufferPos + i];
+              outL[i] = outR[i] = sample;
+            }
+            bufferPos += chunkSamples;
+          } else if (wasmModule.getValue) {
+            for (let i = 0; i < chunkSamples; i++) {
+              const sample = wasmModule.getValue(buffer + ((bufferPos + i) * 4), 'float');
+              outL[i] = outR[i] = sample;
+            }
+            bufferPos += chunkSamples;
+          }
+
+          const tickMs = (chunkSamples / audioCtx.sampleRate) * 1000;
+          wasmModule.ccall('sequencer_tick', null, ['number'], [tickMs]);
+        };
+        processor.connect(audioCtx.destination);
+
+        // Initialize
+        wasmModule.ccall('sequencer_create', null, [], []);
+        wasmModule.ccall('sequencer_initialize', null, [], []);
+
+        status.textContent = 'Ready!';
+        btn.disabled = false;
+
+        btn.onclick = () => {
+          btn.disabled = true;
+          wasmModule.ccall('sequencer_triggerNote', null, ['string', 'number', 'number', 'number'], ['sine', 261.63, 500, 0.8]);
+          setTimeout(() => { btn.disabled = false; }, 500);
+        };
+
+      } catch (e) {
+        status.textContent = 'Error: ' + e.message;
+        console.error(e);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

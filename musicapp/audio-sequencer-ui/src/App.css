@@ -1,0 +1,68 @@
+.container {
+  background: white;
+  border-radius: 12px;
+  padding: 40px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  max-width: 500px;
+  text-align: center;
+}
+
+h1 {
+  color: #667eea;
+  margin-bottom: 30px;
+  font-size: 28px;
+}
+
+.status {
+  color: #666;
+  font-size: 16px;
+  margin: 20px 0;
+}
+
+.error {
+  background: #fee;
+  color: #c33;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.trigger-button {
+  padding: 16px 32px;
+  font-size: 18px;
+  font-weight: 600;
+  color: white;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+.trigger-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+}
+
+.trigger-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.trigger-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.note-info {
+  color: #999;
+  font-size: 14px;
+  margin: 0;
+}
