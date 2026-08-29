@@ -21,6 +21,10 @@ if(APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")
   # macOS backend using Core Audio
   list(APPEND AUDIO_SEQUENCER_SOURCES src/audio_backend_macos.cpp)
   message(STATUS "Building macOS backend with Core Audio")
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Android")
+  # Android backend using Oboe
+  list(APPEND AUDIO_SEQUENCER_SOURCES src/audio_backend_android.cpp)
+  message(STATUS "Building Android backend with Oboe")
 endif()
 
 add_library(audio_sequencer STATIC ${AUDIO_SEQUENCER_SOURCES})
@@ -28,6 +32,16 @@ add_library(audio_sequencer STATIC ${AUDIO_SEQUENCER_SOURCES})
 target_include_directories(audio_sequencer PUBLIC
   ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
+
+# Fetch Oboe for Android builds
+if(CMAKE_SYSTEM_NAME STREQUAL "Android")
+  include(FetchContent)
+  FetchContent_Declare(oboe
+    URL https://github.com/google/oboe/archive/refs/tags/1.8.1.zip
+  )
+  FetchContent_MakeAvailable(oboe)
+  target_link_libraries(audio_sequencer PUBLIC oboe)
+endif()
 
 # Link Core Audio framework on macOS
 if(APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")

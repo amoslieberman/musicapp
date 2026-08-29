@@ -1,33 +1,29 @@
 #pragma once
 
 #include "audio_backend.h"
+#include <oboe/Oboe.h>
+#include <memory>
 
-// TODO: Implement Android backend using Oboe
-// This is a placeholder for future Android implementation
-
-class AndroidAudioBackend : public AudioBackend {
+class AndroidAudioBackend : public AudioBackend, public oboe::AudioStreamCallback {
 public:
-  void initialize(int sampleRateHz) override {
-    // TODO: Initialize Oboe audio stream
-  }
+  AndroidAudioBackend();
+  ~AndroidAudioBackend();
 
-  void start() override {
-    // TODO: Start playback
-  }
+  void initialize(int sampleRateHz) override;
+  void start() override;
+  void pause() override;
+  void resume() override;
+  void stop() override;
+  void setFillBufferCallback(FillBufferFn callback) override;
 
-  void pause() override {
-    // TODO: Pause playback
-  }
+  oboe::DataCallbackResult onAudioReady(oboe::AudioStream* audioStream,
+                                         void* audioData,
+                                         int32_t numFrames) override;
+  void onErrorAfterClose(oboe::AudioStream* audioStream, oboe::Result error) override;
 
-  void resume() override {
-    // TODO: Resume playback
-  }
-
-  void stop() override {
-    // TODO: Stop playback
-  }
-
-  void setFillBufferCallback(FillBufferFn callback) override {
-    // TODO: Set callback
-  }
+private:
+  std::shared_ptr<oboe::AudioStream> audioStream_;
+  FillBufferFn fillBufferCallback_;
+  int sampleRateHz_ = 48000;
+  bool isRunning_ = false;
 };
