@@ -124,30 +124,46 @@
         wasmModule.ccall('sequencer_create', null, [], []);
         wasmModule.ccall('sequencer_initialize', null, [], []);
 
-        // Load piano samples
-        status.textContent = 'Loading piano samples...';
-        const pianoNotes = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'];
+        // Piano samples map
+        const sampleMap = {
+          'C4': 261.63, 'D4': 293.66, 'E4': 329.63, 'F4': 349.23,
+          'G4': 392.00, 'A4': 440.00, 'B4': 493.88, 'C5': 523.25
+        };
         const pianoSamples = {};
 
-        async function loadPianoSamples() {
-          for (const noteName of pianoNotes) {
+        async function preloadPianoSamples(noteNames) {
+          status.textContent = `Decoding ${noteNames.length} embedded piano samples...`;
+
+          for (const noteName of noteNames) {
+            if (pianoSamples[noteName]) continue;
+
             try {
-              const response = await fetch(`/piano/${noteName}.mp3`);
-              const arrayBuffer = await response.arrayBuffer();
+              // Get base64-encoded MP3 from embedded WASM data
+              const b64 = wasmModule.ccall('get_embedded_sample_base64', 'string', ['string'], [noteName]);
+              if (!b64) {
+                console.warn(`No embedded sample for ${noteName}`);
+                continue;
+              }
+
+              // Decode base64 to ArrayBuffer
+              const binaryString = atob(b64);
+              const bytes = new Uint8Array(binaryString.length);
+              for (let i = 0; i < binaryString.length; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+              }
+              const arrayBuffer = bytes.buffer;
+
+              // Decode MP3 with Web Audio API
               const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
               const samples = audioBuffer.getChannelData(0);
               pianoSamples[noteName] = Array.from(samples);
+              console.log(`✅ Decoded embedded piano sample: ${noteName}`);
             } catch (e) {
-              console.warn(`Failed to load piano sample ${noteName}:`, e);
+              console.warn(`❌ Failed to decode ${noteName}:`, e);
             }
           }
 
-          // Cache samples in WASM - one cache entry per frequency for all durations
-          const sampleMap = {
-            'C4': 261.63, 'D4': 293.66, 'E4': 329.63, 'F4': 349.23,
-            'G4': 392.00, 'A4': 440.00, 'B4': 493.88, 'C5': 523.25
-          };
-
+          // Cache all decoded samples in WASM
           for (const [noteName, freq] of Object.entries(sampleMap)) {
             if (pianoSamples[noteName]) {
               const samples = pianoSamples[noteName];
@@ -157,12 +173,11 @@
                 wasmBuf.set(samples);
               }
 
-              // Cache once per frequency - mixer will play requested duration from sample
-              // Use a generic duration-independent key: just freq_velocity (80 = 0.8)
+              // Cache for all common durations/velocities
               const cacheKeys = [
-                Math.floor(freq * 100) + '_500_70',   // chord velocity
-                Math.floor(freq * 100) + '_500_80',   // scale velocity
-                Math.floor(freq * 100) + '_1000_70',  // longer durations
+                Math.floor(freq * 100) + '_500_70',
+                Math.floor(freq * 100) + '_500_80',
+                Math.floor(freq * 100) + '_1000_70',
                 Math.floor(freq * 100) + '_1000_80'
               ];
 
@@ -172,9 +187,10 @@
               }
             }
           }
+
+          status.textContent = 'Ready!';
         }
 
-        await loadPianoSamples();
         status.textContent = 'Ready!';
         btn.disabled = false;
         scaleBtn.disabled = false;
@@ -185,13 +201,17 @@
           setTimeout(() => { btn.disabled = false; }, 500);
         };
 
-        scaleBtn.onclick = () => {
+        scaleBtn.onclick = async () => {
           scaleBtn.disabled = true;
           const scoreJson = buildMajorScaleScore();
           const score = JSON.parse(scoreJson);
           console.log(`🎵 Score loaded with ${score.notes.length} notes (120 BPM)`);
           const totalMs = Math.max(...score.notes.map(n => n.timeMs + n.durationMs));
           console.log(`   Total duration: ${totalMs}ms`);
+
+          // Preload embedded samples before playing
+          await preloadPianoSamples(['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5']);
+
           wasmModule.ccall('sequencer_loadScore', null, ['string'], [scoreJson]);
           wasmModule.ccall('sequencer_play', null, [], []);
           setTimeout(() => { scaleBtn.disabled = false; }, totalMs + 500);
