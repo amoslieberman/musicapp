@@ -50,4 +50,5 @@ private:
   void setScoreWithBpm(const SequencerScore& baseScore, int bpm);
   void handleNoteTriggered(const SequencerNote& note, double positionMs);
   void preSynthesizeScore(const SequencerScore& score);
+  void preSynthesizeCommonPianoNotes();
 };

@@ -6,9 +6,10 @@
     body { font-family: sans-serif; background: linear-gradient(135deg, #667eea, #764ba2); min-height: 100vh; display: flex; align-items: center; justify-content: center; margin: 0; }
     .container { background: white; padding: 40px; border-radius: 12px; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.3); max-width: 400px; }
     h1 { color: #667eea; margin-bottom: 30px; }
-    button { padding: 16px 32px; font-size: 18px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; border-radius: 8px; cursor: pointer; }
+    .button-group { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: 20px 0; }
+    button { padding: 12px 24px; font-size: 16px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; border-radius: 8px; cursor: pointer; flex: 1; min-width: 140px; }
     button:hover { transform: translateY(-2px); }
-    button:disabled { opacity: 0.7; }
+    button:disabled { opacity: 0.7; cursor: not-allowed; }
     #status { margin: 20px 0; font-size: 14px; color: #666; }
   </style>
 </head>
@@ -16,13 +17,54 @@
   <div class="container">
     <h1>🎵 Audio Sequencer</h1>
     <p id="status">Loading audio engine...</p>
-    <button id="btn" disabled>Trigger C Note</button>
+    <div class="button-group">
+      <button id="btn" disabled>Trigger C Note</button>
+      <button id="scaleBtn" disabled>Play Scale</button>
+    </div>
   </div>
 
   <script src="/wasm/audio_sequencer_wasm.js"></script>
   <script>
     const btn = document.getElementById('btn');
+    const scaleBtn = document.getElementById('scaleBtn');
     const status = document.getElementById('status');
+
+    function buildMajorScaleScore() {
+      const notes = [
+        { freq: 261.63, name: 'C4' }, { freq: 293.66, name: 'D4' }, { freq: 329.63, name: 'E4' },
+        { freq: 349.23, name: 'F4' }, { freq: 392.00, name: 'G4' }, { freq: 440.00, name: 'A4' },
+        { freq: 493.88, name: 'B4' }, { freq: 523.25, name: 'C5' }
+      ];
+
+      const scoreNotes = [];
+      let timeMs = 0;
+      const BEAT_MS = 500;  // 120 BPM = 2 beats per second = 500ms
+
+      // Chord (C, E, G) - 1 beat
+      scoreNotes.push({ instrument: 'piano', timeMs, durationMs: BEAT_MS, frequencyHz: 261.63, velocity: 0.7 });
+      scoreNotes.push({ instrument: 'piano', timeMs, durationMs: BEAT_MS, frequencyHz: 329.63, velocity: 0.7 });
+      scoreNotes.push({ instrument: 'piano', timeMs, durationMs: BEAT_MS, frequencyHz: 392.00, velocity: 0.7 });
+
+      timeMs += BEAT_MS;
+
+      // Ascending scale - 1 beat each
+      for (const note of notes) {
+        scoreNotes.push({ instrument: 'piano', timeMs, durationMs: BEAT_MS, frequencyHz: note.freq, velocity: 0.8 });
+        timeMs += BEAT_MS;
+      }
+
+      // Descending scale - 1 beat each
+      for (let i = notes.length - 1; i >= 0; i--) {
+        scoreNotes.push({ instrument: 'piano', timeMs, durationMs: BEAT_MS, frequencyHz: notes[i].freq, velocity: 0.8 });
+        timeMs += BEAT_MS;
+      }
+
+      return JSON.stringify({
+        version: '1.0',
+        sampleRateHz: 48000,
+        notes: scoreNotes
+      });
+    }
 
     async function init() {
       try {
@@ -82,13 +124,77 @@
         wasmModule.ccall('sequencer_create', null, [], []);
         wasmModule.ccall('sequencer_initialize', null, [], []);
 
+        // Load piano samples
+        status.textContent = 'Loading piano samples...';
+        const pianoNotes = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'];
+        const pianoSamples = {};
+
+        async function loadPianoSamples() {
+          for (const noteName of pianoNotes) {
+            try {
+              const response = await fetch(`/piano/${noteName}.mp3`);
+              const arrayBuffer = await response.arrayBuffer();
+              const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+              const samples = audioBuffer.getChannelData(0);
+              pianoSamples[noteName] = Array.from(samples);
+            } catch (e) {
+              console.warn(`Failed to load piano sample ${noteName}:`, e);
+            }
+          }
+
+          // Cache samples in WASM - one cache entry per frequency for all durations
+          const sampleMap = {
+            'C4': 261.63, 'D4': 293.66, 'E4': 329.63, 'F4': 349.23,
+            'G4': 392.00, 'A4': 440.00, 'B4': 493.88, 'C5': 523.25
+          };
+
+          for (const [noteName, freq] of Object.entries(sampleMap)) {
+            if (pianoSamples[noteName]) {
+              const samples = pianoSamples[noteName];
+              const ptr = wasmModule.ccall('allocate_buffer', 'number', ['number'], [samples.length]);
+              if (wasmModule.HEAPF32) {
+                const wasmBuf = new Float32Array(wasmModule.HEAPF32.buffer, ptr, samples.length);
+                wasmBuf.set(samples);
+              }
+
+              // Cache once per frequency - mixer will play requested duration from sample
+              // Use a generic duration-independent key: just freq_velocity (80 = 0.8)
+              const cacheKeys = [
+                Math.floor(freq * 100) + '_500_70',   // chord velocity
+                Math.floor(freq * 100) + '_500_80',   // scale velocity
+                Math.floor(freq * 100) + '_1000_70',  // longer durations
+                Math.floor(freq * 100) + '_1000_80'
+              ];
+
+              for (const key of cacheKeys) {
+                wasmModule.ccall('mixer_cacheSampleFromBuffer', null, ['string', 'number', 'number'],
+                  [key, ptr, samples.length]);
+              }
+            }
+          }
+        }
+
+        await loadPianoSamples();
         status.textContent = 'Ready!';
         btn.disabled = false;
+        scaleBtn.disabled = false;
 
         btn.onclick = () => {
           btn.disabled = true;
           wasmModule.ccall('sequencer_triggerNote', null, ['string', 'number', 'number', 'number'], ['sine', 261.63, 500, 0.8]);
           setTimeout(() => { btn.disabled = false; }, 500);
+        };
+
+        scaleBtn.onclick = () => {
+          scaleBtn.disabled = true;
+          const scoreJson = buildMajorScaleScore();
+          const score = JSON.parse(scoreJson);
+          console.log(`🎵 Score loaded with ${score.notes.length} notes (120 BPM)`);
+          const totalMs = Math.max(...score.notes.map(n => n.timeMs + n.durationMs));
+          console.log(`   Total duration: ${totalMs}ms`);
+          wasmModule.ccall('sequencer_loadScore', null, ['string'], [scoreJson]);
+          wasmModule.ccall('sequencer_play', null, [], []);
+          setTimeout(() => { scaleBtn.disabled = false; }, totalMs + 500);
         };
 
       } catch (e) {

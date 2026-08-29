@@ -48,7 +48,7 @@ void Scheduler::stop() {
 void Scheduler::tick(double elapsedMs) {
   if (!isStarted_ || isPaused_) return;
 
-  currentPositionMs_ = elapsedMs;
+  currentPositionMs_ += elapsedMs;
   triggerPendingNotes(currentPositionMs_);
 }
 

@@ -11,6 +11,31 @@ Sequencer::~Sequencer() {
 void Sequencer::initialize() {
   mixer_.initialize(48000);
   state_ = SequencerState::IDLE;
+
+  preSynthesizeCommonPianoNotes();
+}
+
+void Sequencer::preSynthesizeCommonPianoNotes() {
+  const double pianoFrequencies[] = {
+    261.63, 293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25
+  };
+  const int commonDurations[] = {500, 1000};
+  const double commonVelocities[] = {0.7, 0.8};
+
+  for (double freq : pianoFrequencies) {
+    for (int duration : commonDurations) {
+      for (double velocity : commonVelocities) {
+        std::string cacheKey = std::to_string(static_cast<int>(freq * 100)) + "_" +
+                              std::to_string(duration) + "_" +
+                              std::to_string(static_cast<int>(velocity * 100));
+
+        if (!mixer_.getCachedSample(cacheKey)) {
+          std::vector<float> audioBuffer = synthesizer_.synthesizeNote(freq, duration, velocity);
+          mixer_.cacheSample(cacheKey, audioBuffer);
+        }
+      }
+    }
+  }
 }
 
 void Sequencer::loadScore(const SequencerScore& score) {
@@ -163,16 +188,14 @@ void Sequencer::preSynthesizeScore(const SequencerScore& score) {
                           std::to_string(static_cast<int>(note.velocity * 100));
 
     if (!mixer_.getCachedSample(cacheKey)) {
-      if (note.instrument == "piano" || note.instrument != "sine") {
-        continue;
+      if (note.instrument == "sine" || note.instrument == "piano") {
+        std::vector<float> audioBuffer = synthesizer_.synthesizeNote(
+          note.frequencyHz,
+          note.durationMs,
+          note.velocity
+        );
+        mixer_.cacheSample(cacheKey, audioBuffer);
       }
-
-      std::vector<float> audioBuffer = synthesizer_.synthesizeNote(
-        note.frequencyHz,
-        note.durationMs,
-        note.velocity
-      );
-      mixer_.cacheSample(cacheKey, audioBuffer);
     }
   }
 }

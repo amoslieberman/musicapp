@@ -248,6 +248,12 @@ extern "C" {
     free(buffer);
   }
 
+  void mixer_cacheSampleFromBuffer(const char* cacheKey, float* buffer, int numSamples) {
+    if (!g_sequencer) return;
+    std::vector<float> audioData(buffer, buffer + numSamples);
+    g_sequencer->cacheSample(cacheKey, audioData);
+  }
+
   // Optional: Convert note event to JSON string for consumers that need it
   // This is NOT in the real-time path - call only when needed
   const char* noteEventToJson(NoteEventData event) {
