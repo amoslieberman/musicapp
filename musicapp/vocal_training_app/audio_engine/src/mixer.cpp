@@ -51,10 +51,24 @@ void Mixer::fillBuffer(float* outputBuffer, int numSamples) {
     int samplesToPlay = std::min(numSamples, note.remainingSamples);
 
     if (note.cachedSample != nullptr && note.cachedSample->size() > 0) {
+      // Calculate fade-out envelope (100ms fade)
+      int fadeOutSamples = sampleRateHz_ / 10;
+      int samplesFromEnd = note.remainingSamples;
+
       for (int i = 0; i < samplesToPlay; i++) {
         int sampleIdx = note.sampleOffset + i;
         if (sampleIdx < static_cast<int>(note.cachedSample->size())) {
-          outputBuffer[i] += (*note.cachedSample)[sampleIdx];
+          float sample = (*note.cachedSample)[sampleIdx];
+
+          // Apply fade-out in last fadeOutSamples
+          if (samplesFromEnd <= fadeOutSamples) {
+            double t = static_cast<double>(samplesFromEnd) / fadeOutSamples;
+            double envelope = 0.5 * (1.0 + std::cos(3.14159265359 * (1.0 - t)));
+            sample *= envelope;
+          }
+
+          outputBuffer[i] += sample;
+          samplesFromEnd--;
         }
       }
       note.sampleOffset += samplesToPlay;
