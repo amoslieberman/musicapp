@@ -14,6 +14,7 @@ set(AUDIO_SEQUENCER_SOURCES
   src/sample_loader.cpp
   src/piano_instrument.cpp
   src/drum_synthesizer.cpp
+  src/sequencer_c.cpp
 )
 
 # Platform-specific backends
@@ -33,6 +34,19 @@ target_include_directories(audio_sequencer PUBLIC
   ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
+# Shared library for Android (JNI/NDK)
+if(CMAKE_SYSTEM_NAME STREQUAL "Android")
+  add_library(audio_sequencer_shared SHARED ${AUDIO_SEQUENCER_SOURCES})
+
+  target_include_directories(audio_sequencer_shared PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+  )
+
+  set_target_properties(audio_sequencer_shared PROPERTIES
+    OUTPUT_NAME "audio_sequencer"
+  )
+endif()
+
 # Fetch Oboe for Android builds
 if(CMAKE_SYSTEM_NAME STREQUAL "Android")
   include(FetchContent)
@@ -41,6 +55,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Android")
   )
   FetchContent_MakeAvailable(oboe)
   target_link_libraries(audio_sequencer PUBLIC oboe)
+  target_link_libraries(audio_sequencer_shared PUBLIC oboe)
 endif()
 
 # Link Core Audio framework on macOS
