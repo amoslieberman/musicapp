@@ -12,6 +12,7 @@ add_library(ae_engine STATIC
 target_include_directories(ae_engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(ae_engine PRIVATE -Wall -Wextra)
 
+if(NOT ANDROID)
 # Tests (no framework needed).
 add_executable(ae_tests tests/test_engine.cpp)
 target_link_libraries(ae_tests PRIVATE ae_engine)
@@ -29,3 +30,4 @@ endif()
 if(UNIX AND NOT APPLE)
   target_link_libraries(ae_player PRIVATE pthread m dl)
 endif()
+endif()  # NOT ANDROID

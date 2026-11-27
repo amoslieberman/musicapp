@@ -1,24 +1,21 @@
 cmake_minimum_required(VERSION 3.22.1)
-project(audio_sequencer_app)
+project(musicapp_native)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Audio engine library (built from parent CMakeLists)
-add_subdirectory(
-    ../../audio_engine
-    audio_engine
-)
+# Pure audio engine (no platform code).
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../../audio_engine_v2 ae_engine)
 
-# JNI wrapper for Kotlin integration
-add_library(audio_sequencer_jni SHARED
-    src/main/cpp/sequencer_jni.cpp
+# Oboe: Google's low-latency Android audio library.
+include(FetchContent)
+FetchContent_Declare(oboe
+  URL https://github.com/google/oboe/archive/refs/tags/1.8.1.zip
 )
+set(OBOE_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(OBOE_BUILD_APPS OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(oboe)
 
-target_link_libraries(audio_sequencer_jni
-    audio_sequencer_shared
-)
-
-target_include_directories(audio_sequencer_jni PRIVATE
-    ../../audio_engine/include
-)
+# JNI bridge: Kotlin <-> engine, with an Oboe output stream.
+add_library(ae_jni SHARED src/main/cpp/ae_jni.cpp)
+target_link_libraries(ae_jni PRIVATE ae_engine oboe log)

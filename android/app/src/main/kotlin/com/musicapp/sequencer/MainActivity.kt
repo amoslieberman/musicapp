@@ -1,6 +1,8 @@
 package com.musicapp.sequencer
 
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -8,22 +10,12 @@ import androidx.appcompat.app.AppCompatActivity
 
 class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
-    private lateinit var sequencer: SequencerController
+    private var engine: AudioEngine? = null
+    private var padId = -1
+    private val handler = Handler(Looper.getMainLooper())
 
-    private val majorScaleJson = """{
-        "version": "1.0",
-        "sampleRateHz": 48000,
-        "notes": [
-            {"timeMs": 0, "durationMs": 500, "frequencyHz": 261.63, "velocity": 0.8, "fadeOutMs": 50},
-            {"timeMs": 500, "durationMs": 500, "frequencyHz": 293.66, "velocity": 0.8, "fadeOutMs": 50},
-            {"timeMs": 1000, "durationMs": 500, "frequencyHz": 329.63, "velocity": 0.8, "fadeOutMs": 50},
-            {"timeMs": 1500, "durationMs": 500, "frequencyHz": 349.23, "velocity": 0.8, "fadeOutMs": 50},
-            {"timeMs": 2000, "durationMs": 500, "frequencyHz": 392.0, "velocity": 0.8, "fadeOutMs": 50},
-            {"timeMs": 2500, "durationMs": 500, "frequencyHz": 440.0, "velocity": 0.8, "fadeOutMs": 50},
-            {"timeMs": 3000, "durationMs": 500, "frequencyHz": 493.88, "velocity": 0.8, "fadeOutMs": 50},
-            {"timeMs": 3500, "durationMs": 500, "frequencyHz": 523.25, "velocity": 0.8, "fadeOutMs": 50}
-        ]
-    }"""
+    // C major triad, played as a chord on part 0.
+    private val chord = intArrayOf(60, 64, 67)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,13 +24,11 @@ class MainActivity : AppCompatActivity() {
         webView = findViewById(R.id.webView)
         setupWebView()
 
-        sequencer = SequencerController()
-        try {
-            sequencer.create()
-            sequencer.initialize()
-            sequencer.loadScore(majorScaleJson)
-        } catch (e: Exception) {
-            e.printStackTrace()
+        engine = AudioEngine.create()
+        engine?.let { e ->
+            padId = e.addSynth(AudioEngine.Waveform.TRIANGLE)
+            e.setPartInstrument(0, padId)
+            e.setPartGain(0, 0.6f)
         }
     }
 
@@ -57,26 +47,19 @@ class MainActivity : AppCompatActivity() {
     }
 
     private inner class JavaScriptInterface {
+        // Plays the chord and releases it after 1.5 seconds.
         fun play() {
-            sequencer.play()
-        }
-
-        fun pause() {
-            sequencer.pause()
-        }
-
-        fun resume() {
-            sequencer.resume()
-        }
-
-        fun stop() {
-            sequencer.stop()
+            val e = engine ?: return
+            for (key in chord) e.noteOn(0, key, 0.8f)
+            handler.postDelayed({
+                for (key in chord) e.noteOff(0, key)
+            }, 1500L)
         }
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        sequencer.release()
-        sequencer.destroy()
+        engine?.close()
+        engine = null
     }
 }
