@@ -110,12 +110,9 @@ Java_com_musicapp_sequencer_AudioEngine_nativeAddSampleZone(JNIEnv* env, jobject
   }
   jsize n = env->GetArrayLength(pcm);
   jshort* data = env->GetShortArrayElements(pcm, nullptr);
-  std::vector<float> samples(static_cast<size_t>(n));
-  for (jsize i = 0; i < n; ++i) {
-    samples[i] = data[i] / 32768.0f;
-  }
+  std::vector<int16_t> samples(data, data + n);
   env->ReleaseShortArrayElements(pcm, data, JNI_ABORT);
-  // Note: only safe before this instrument is assigned to a part.
+  // Control thread only, and only before this instrument is assigned to a part.
   host->samplers[instrumentId]->addZone(rootKey, std::move(samples), sourceRate);
   return JNI_TRUE;
 }

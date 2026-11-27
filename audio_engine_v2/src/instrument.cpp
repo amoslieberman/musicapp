@@ -67,7 +67,7 @@ SampleInstrument::SampleInstrument(EnvelopeParams envelope) : envelope_(envelope
   }
 }
 
-void SampleInstrument::addZone(int rootKey, std::vector<float> samples, int sourceRate) {
+void SampleInstrument::addZone(int rootKey, std::vector<int16_t> samples, int sourceRate) {
   zones_.push_back(Zone{rootKey, sourceRate, std::move(samples)});
   rebuildKeyMap();
 }
@@ -117,14 +117,15 @@ int SampleInstrument::render(VoiceState& voice, float* out, int frames) const {
     return 0;
   }
 
+  constexpr float kScale = 1.0f / 32768.0f;
   int i = 0;
   for (; i < frames; ++i) {
     const int index = static_cast<int>(voice.pos);
     if (index >= voice.srcLength) {
       break;  // ran out of audio
     }
-    const float a = voice.src[index];
-    const float b = (index + 1 < voice.srcLength) ? voice.src[index + 1] : 0.0f;
+    const float a = voice.src[index] * kScale;
+    const float b = (index + 1 < voice.srcLength) ? voice.src[index + 1] * kScale : 0.0f;
     const float frac = static_cast<float>(voice.pos - index);
     out[i] = a + (b - a) * frac;  // linear interpolation
     voice.pos += voice.rate;

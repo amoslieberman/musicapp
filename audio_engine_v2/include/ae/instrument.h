@@ -25,7 +25,7 @@ struct VoiceState {
   double phaseInc = 0.0;   // cycles per output frame
 
   // Sample playback state (sampled instruments).
-  const float* src = nullptr;
+  const int16_t* src = nullptr;
   int srcLength = 0;
   double pos = 0.0;        // read position in src, in source frames
   double rate = 1.0;       // source frames per output frame
@@ -71,9 +71,11 @@ class SampleInstrument final : public Instrument {
 public:
   explicit SampleInstrument(EnvelopeParams envelope = {});
 
-  // Takes ownership of mono float samples recorded at sourceRate.
-  // Call only on the control thread, before the instrument is used.
-  void addZone(int rootKey, std::vector<float> samples, int sourceRate);
+  // Takes ownership of mono signed 16-bit samples recorded at sourceRate.
+  // int16 keeps memory at 2 bytes per sample, which matters for a full
+  // piano set on a phone. Call only on the control thread, before the
+  // instrument is assigned to a part.
+  void addZone(int rootKey, std::vector<int16_t> samples, int sourceRate);
 
   void start(VoiceState& voice, int key, float velocity, double sampleRate) const override;
   int render(VoiceState& voice, float* out, int frames) const override;
@@ -85,7 +87,7 @@ private:
   struct Zone {
     int rootKey;
     int sourceRate;
-    std::vector<float> samples;
+    std::vector<int16_t> samples;
   };
 
   void rebuildKeyMap();

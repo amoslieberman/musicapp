@@ -52,9 +52,9 @@ double estimateFrequency(const std::vector<float>& stereo) {
 
 // A sampled instrument whose single zone is a sine at 440 Hz recorded at 48k.
 std::unique_ptr<SampleInstrument> makeSineSampler(int rootKey, double freq, double seconds) {
-  std::vector<float> data(static_cast<size_t>(seconds * kSR));
+  std::vector<int16_t> data(static_cast<size_t>(seconds * kSR));
   for (size_t i = 0; i < data.size(); ++i) {
-    data[i] = static_cast<float>(0.5 * std::sin(2.0 * M_PI * freq * i / kSR));
+    data[i] = static_cast<int16_t>(16384.0 * std::sin(2.0 * M_PI * freq * i / kSR));  // -6 dBFS
   }
   auto inst = std::make_unique<SampleInstrument>();
   inst->addZone(rootKey, std::move(data), kSR);

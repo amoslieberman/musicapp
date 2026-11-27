@@ -1,7 +1,7 @@
 // Demo player. Shows how a sequencer sits outside the engine: it turns beats
 // into engine sample times and schedules notes ahead of playback.
 //
-//   ae_player [samples_dir] [--render out.wav [seconds]]
+//   ae_player [samples_dir] [--render out.wav [seconds]] [--export-pcm outDir]
 //
 // With no --render flag it plays through the default audio device.
 #include <cctype>
@@ -73,6 +73,18 @@ bool decodeToMono(const std::string& path, std::vector<float>& out) {
   return !out.empty();
 }
 
+// Float -> signed 16-bit with clamping. The engine stores samples as int16.
+std::vector<int16_t> toInt16(const std::vector<float>& in) {
+  std::vector<int16_t> out(in.size());
+  for (size_t i = 0; i < in.size(); ++i) {
+    float v = in[i] * 32767.0f;
+    if (v > 32767.0f) v = 32767.0f;
+    if (v < -32768.0f) v = -32768.0f;
+    out[i] = static_cast<int16_t>(v);
+  }
+  return out;
+}
+
 // Loads every piano sample in a directory into one sampled instrument.
 int loadPiano(Engine& engine, const std::string& dir) {
   auto piano = std::make_unique<SampleInstrument>(EnvelopeParams{0.002f, 0.2f, 0.6f, 0.4f});
@@ -83,7 +95,7 @@ int loadPiano(Engine& engine, const std::string& dir) {
     if (midi < 0) continue;
     std::vector<float> samples;
     if (decodeToMono(entry.path().string(), samples)) {
-      piano->addZone(midi, std::move(samples), kSampleRate);
+      piano->addZone(midi, toInt16(samples), kSampleRate);
       ++zones;
     }
   }
@@ -222,20 +234,50 @@ void printEvents(Engine& engine) {
   }
 }
 
+// Writes every MP3 in samplesDir to outDir as "<midi>.pcm" (e.g. "60.pcm"):
+// headerless little-endian signed 16-bit mono at kSampleRate. Android loads these.
+int exportPcm(const std::string& samplesDir, const std::string& outDir) {
+  fs::create_directories(outDir);
+  size_t totalBytes = 0;
+  int files = 0;
+  for (const auto& entry : fs::directory_iterator(samplesDir)) {
+    if (entry.path().extension() != ".mp3") continue;
+    const int midi = midiFromNoteName(entry.path().stem().string());
+    if (midi < 0) continue;
+    std::vector<float> samples;
+    if (!decodeToMono(entry.path().string(), samples)) continue;
+    std::vector<int16_t> pcm = toInt16(samples);
+    std::string out = outDir + "/" + std::to_string(midi) + ".pcm";
+    FILE* f = std::fopen(out.c_str(), "wb");
+    if (!f) return 1;
+    std::fwrite(pcm.data(), sizeof(int16_t), pcm.size(), f);
+    std::fclose(f);
+    totalBytes += pcm.size() * sizeof(int16_t);
+    ++files;
+  }
+  std::printf("Exported %d files, %.1f MB total to %s\n", files,
+              totalBytes / (1024.0 * 1024.0), outDir.c_str());
+  return files > 0 ? 0 : 1;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
   std::string samplesDir = kDefaultPianoDir;
   std::string renderPath;
+  std::string exportDir;
   double renderSeconds = 20.0;
   for (int i = 1; i < argc; ++i) {
     if (std::strcmp(argv[i], "--render") == 0 && i + 1 < argc) {
       renderPath = argv[++i];
       if (i + 1 < argc && argv[i + 1][0] != '-') renderSeconds = std::atof(argv[++i]);
+    } else if (std::strcmp(argv[i], "--export-pcm") == 0 && i + 1 < argc) {
+      exportDir = argv[++i];
     } else {
       samplesDir = argv[i];
     }
   }
+  if (!exportDir.empty()) return exportPcm(samplesDir, exportDir);
 
   Engine engine(kSampleRate);
   int pianoId = loadPiano(engine, samplesDir);
