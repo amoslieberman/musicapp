@@ -91,4 +91,81 @@ PitchResult PitchDetector::analyze(const float* x) {
   return result;
 }
 
+// ------------------------------------------------------------ PitchSmoother
+
+namespace {
+
+double median(std::vector<double> values) {
+  std::sort(values.begin(), values.end());
+  const size_t n = values.size();
+  return n % 2 ? values[n / 2] : 0.5 * (values[n / 2 - 1] + values[n / 2]);
+}
+
+}  // namespace
+
+PitchSmoother::PitchSmoother(SmootherConfig config) : cfg_(config) {
+  recent_.reserve(static_cast<size_t>(cfg_.medianLength));
+}
+
+void PitchSmoother::reset() {
+  recent_.clear();
+  ema_ = 0.0;
+  haveEma_ = false;
+  missing_ = 0;
+  outliers_ = 0;
+  haveNote_ = false;
+  last_ = SmoothedPitch{};
+}
+
+SmoothedPitch PitchSmoother::update(const PitchResult& raw) {
+  const bool usable = raw.voiced && raw.confidence >= cfg_.minConfidence && raw.frequencyHz > 0.0;
+  if (usable) {
+    const double midi = 69.0 + 12.0 * std::log2(raw.frequencyHz / 440.0);
+    bool accept = true;
+    if (haveEma_ && std::fabs(midi - ema_) > cfg_.outlierSemitones) {
+      // Likely an octave error or a glitch. A real jump shows up as a run of
+      // readings that agree with each other, so accept it after a few.
+      ++outliers_;
+      accept = outliers_ >= cfg_.outlierRunToAccept;
+      if (accept) reset();
+    } else {
+      outliers_ = 0;
+    }
+
+    if (accept) {
+      recent_.push_back(midi);
+      if (static_cast<int>(recent_.size()) > cfg_.medianLength) {
+        recent_.erase(recent_.begin());
+      }
+      const double med = median(recent_);
+      ema_ = haveEma_ ? ema_ + cfg_.alpha * (med - ema_) : med;
+      haveEma_ = true;
+      missing_ = 0;
+      lastConfidence_ = raw.confidence;
+    }
+  } else {
+    ++missing_;
+  }
+
+  if (missing_ > cfg_.holdFrames) {
+    reset();
+    return last_;  // unvoiced
+  }
+  if (!haveEma_) return SmoothedPitch{};
+
+  // The note name changes only when the pitch has clearly moved past the
+  // midpoint, so a voice sitting between two notes does not flicker.
+  if (!haveNote_ || std::fabs(ema_ - noteMidi_) > cfg_.switchSemitones) {
+    noteMidi_ = static_cast<int>(std::lround(ema_));
+    haveNote_ = true;
+  }
+
+  last_.voiced = true;
+  last_.midi = ema_;
+  last_.noteMidi = noteMidi_;
+  last_.centsOff = (ema_ - noteMidi_) * 100.0;
+  last_.confidence = lastConfidence_;
+  return last_;
+}
+
 }  // namespace ae

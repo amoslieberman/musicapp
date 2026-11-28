@@ -178,6 +178,7 @@ window.onNoteOn = (beat, key) => {
 function renderVoice() {
     currentExercise = null;
     onVoicePage = true;
+    pitchHistory = [];
     app.innerHTML = `
         <a class="back" href="#/">&larr; Exercises</a>
         <h1>Voice Recording</h1>
@@ -186,6 +187,7 @@ function renderVoice() {
         <div class="pitch">
             <div id="pitchNote" class="pitch-note">&ndash;</div>
             <div id="pitchCents" class="pitch-cents">&nbsp;</div>
+            <canvas id="pitchTrace" class="trace"></canvas>
             <div id="pitchHz" class="pitch-hz">Sing or hum into the microphone</div>
         </div>
         <div class="voice-controls">
@@ -219,6 +221,7 @@ function renderVoice() {
     } else {
         setVoiceStatus('Recording needs the app.');
     }
+    requestAnimationFrame(drawPitchTrace);
 }
 
 function setVoiceStatus(text) {
@@ -254,31 +257,121 @@ window.onVoiceState = (state) => {
 // Called by the app when a voice action fails. message is plain text.
 window.onVoiceError = (message) => setVoiceStatus(message);
 
-// Called by the app with each pitch analysis from the native side.
-// Detection runs natively (YIN in C++). The note and cents below are only
-// converted for display, not used for any audio or analysis.
-// voiced: a clear pitch was found. frequencyHz: its frequency. confidence: 0 to 1.
-window.onPitch = (voiced, frequencyHz, confidence) => {
-    const note = document.getElementById('pitchNote');
-    if (!note) return;  // not on the voice page
-    const cents = document.getElementById('pitchCents');
-    const hz = document.getElementById('pitchHz');
+// ---- Pitch display
 
-    if (!voiced || confidence < 0.8) {
+// Called by the app with each smoothed pitch reading from the native side.
+// Detection and smoothing run natively. Here we only draw the result.
+//   voiced: a note is held. midi: smoothed pitch (69 = A4).
+//   noteMidi: the note name to show. cents: offset from that note.
+window.onPitch = (voiced, midi, noteMidi, cents, confidence) => {
+    if (!document.getElementById('pitchNote')) return;  // not on the voice page
+
+    const now = performance.now();
+    pitchHistory.push({ t: now, voiced: voiced, midi: midi });
+    while (pitchHistory.length && pitchHistory[0].t < now - TRACE_SECONDS * 1000) {
+        pitchHistory.shift();
+    }
+    if (voiced) pitchCenter = noteMidi;
+
+    const note = document.getElementById('pitchNote');
+    const centsEl = document.getElementById('pitchCents');
+    const hz = document.getElementById('pitchHz');
+    if (!voiced) {
         note.textContent = '–';
-        cents.innerHTML = '&nbsp;';
+        centsEl.innerHTML = '&nbsp;';
+        centsEl.classList.remove('in-tune');
         hz.textContent = 'Sing or hum into the microphone';
         return;
     }
 
-    const midi = 69 + 12 * Math.log2(frequencyHz / 440);
-    const nearest = Math.round(midi);
-    const off = Math.round((midi - nearest) * 100);
-    note.textContent = noteName(nearest);
-    cents.textContent = (off >= 0 ? '+' : '−') + Math.abs(off) + ' cents';
-    cents.classList.toggle('in-tune', Math.abs(off) <= 10);
-    hz.textContent = frequencyHz.toFixed(1) + ' Hz';
+    const rounded = Math.round(cents);
+    note.textContent = NOTE_NAMES[((noteMidi % 12) + 12) % 12];  // name only, no octave
+    centsEl.textContent = (rounded >= 0 ? '+' : '−') + Math.abs(rounded) + ' cents';
+    centsEl.classList.toggle('in-tune', Math.abs(rounded) <= 10);
+    hz.textContent = (440 * Math.pow(2, (midi - 69) / 12)).toFixed(1) + ' Hz';
 };
+
+// The trace is a ruler of note names, one row per semitone. The middle row is
+// the current note. The line shows how far above or below it the voice is,
+// over the last few seconds.
+const TRACE_SECONDS = 4;
+const TRACE_ROWS = 5;  // semitones visible at once
+let pitchHistory = [];
+let pitchCenter = 60;
+
+function drawPitchTrace() {
+    const canvas = document.getElementById('pitchTrace');
+    if (!canvas) return;  // left the voice page: stop drawing
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const labelWidth = 34;
+    const plotLeft = labelWidth;
+    const plotWidth = w - labelWidth;
+    const pxPerSemitone = h / TRACE_ROWS;
+    const yFor = (m) => h / 2 - (m - pitchCenter) * pxPerSemitone;
+
+    // Note-name ruler: one line per semitone.
+    ctx.font = '12px -apple-system, Roboto, sans-serif';
+    ctx.textBaseline = 'middle';
+    const lowest = Math.ceil(pitchCenter - TRACE_ROWS / 2);
+    const highest = Math.floor(pitchCenter + TRACE_ROWS / 2);
+    for (let m = lowest; m <= highest; m++) {
+        const y = yFor(m);
+        const isCenter = m === pitchCenter;
+        ctx.strokeStyle = isCenter ? 'rgba(159,180,255,0.7)' : 'rgba(255,255,255,0.12)';
+        ctx.lineWidth = isCenter ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(plotLeft, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+        ctx.fillStyle = isCenter ? '#9fb4ff' : '#8a8fa3';
+        ctx.fillText(NOTE_NAMES[((m % 12) + 12) % 12], 0, y);
+    }
+
+    // The pitch line over the last TRACE_SECONDS. Gaps where nothing was voiced.
+    const now = performance.now();
+    const xFor = (t) => plotLeft + plotWidth * (1 - (now - t) / (TRACE_SECONDS * 1000));
+    ctx.strokeStyle = '#f093fb';
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    let drawing = false;
+    for (const p of pitchHistory) {
+        if (!p.voiced) {
+            drawing = false;
+            continue;
+        }
+        const x = xFor(p.t);
+        const y = yFor(p.midi);
+        if (drawing) {
+            ctx.lineTo(x, y);
+        } else {
+            ctx.moveTo(x, y);
+            drawing = true;
+        }
+    }
+    ctx.stroke();
+
+    // Dot at the newest reading.
+    const last = pitchHistory[pitchHistory.length - 1];
+    if (last && last.voiced) {
+        ctx.fillStyle = '#f093fb';
+        ctx.beginPath();
+        ctx.arc(xFor(last.t), yFor(last.midi), 4, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    requestAnimationFrame(drawPitchTrace);
+}
 
 // ---- Routing
 

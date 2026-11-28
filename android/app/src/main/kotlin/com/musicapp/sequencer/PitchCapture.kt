@@ -4,11 +4,15 @@ package com.musicapp.sequencer
 // (voice_capture.cpp). Call from the main thread.
 class PitchCapture private constructor(private var handle: Long) {
 
-    // Latest analysis. seq increases with each new analysis.
+    // Latest smoothed analysis. seq increases with each new analysis.
+    // midi: smoothed pitch, fractional MIDI (69 = A4). noteMidi: the note name to show.
+    // centsOff: how far above (+) or below (-) noteMidi, in cents.
     data class Reading(
         val seq: Long,
         val voiced: Boolean,
-        val frequencyHz: Double,
+        val midi: Double,
+        val noteMidi: Int,
+        val centsOff: Double,
         val confidence: Double,
         val rms: Double,
         val sampleRate: Int,
@@ -38,10 +42,12 @@ class PitchCapture private constructor(private var handle: Long) {
         return Reading(
             seq = v[0].toLong(),
             voiced = v[1] > 0.5,
-            frequencyHz = v[2],
-            confidence = v[3],
-            rms = v[4],
-            sampleRate = v[5].toInt(),
+            midi = v[2],
+            noteMidi = v[3].toInt(),
+            centsOff = v[4],
+            confidence = v[5],
+            rms = v[6],
+            sampleRate = v[7].toInt(),
         )
     }
 

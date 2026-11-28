@@ -47,4 +47,46 @@ private:
   std::vector<float> cmnd_;   // cumulative mean normalized difference
 };
 
+// Smoothed pitch, for display. The raw detector output jitters frame to frame;
+// this gives a steady value and a note name that does not flicker.
+struct SmoothedPitch {
+  bool voiced = false;      // true while a note is held, including short dropouts
+  double midi = 0.0;        // smoothed pitch as a fractional MIDI note (69 = A4)
+  int noteMidi = 0;         // note name to show, with hysteresis so it does not flicker
+  double centsOff = 0.0;    // midi relative to noteMidi, in cents
+  double confidence = 0.0;  // confidence of the most recent accepted raw reading
+};
+
+struct SmootherConfig {
+  double minConfidence = 0.8;      // raw readings below this count as missing
+  int medianLength = 5;            // readings in the median filter
+  double alpha = 0.3;              // exponential smoothing weight for each new median
+  int holdFrames = 14;             // missing frames held before the note is dropped (about 150 ms)
+  double switchSemitones = 0.6;    // the note name changes only past this distance
+  double outlierSemitones = 6.0;   // a reading this far from the current pitch is a glitch...
+  int outlierRunToAccept = 3;      // ...unless this many in a row agree (a real jump)
+};
+
+class PitchSmoother {
+public:
+  explicit PitchSmoother(SmootherConfig config = SmootherConfig{});
+
+  // Feed one raw detector result per analysis hop.
+  SmoothedPitch update(const PitchResult& raw);
+
+  void reset();
+
+private:
+  SmootherConfig cfg_;
+  std::vector<double> recent_;   // last medianLength accepted readings, in MIDI
+  double ema_ = 0.0;
+  bool haveEma_ = false;
+  int missing_ = 0;              // consecutive frames with no usable reading
+  int outliers_ = 0;             // consecutive outlier readings
+  int noteMidi_ = 0;
+  bool haveNote_ = false;
+  double lastConfidence_ = 0.0;
+  SmoothedPitch last_;
+};
+
 }  // namespace ae

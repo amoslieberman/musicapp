@@ -84,8 +84,8 @@ class MainActivity : AppCompatActivity() {
         voiceDemo.onPitch = { r ->
             webView.evaluateJavascript(
                 String.format(
-                    Locale.US, "window.onPitch(%s,%.3f,%.3f)",
-                    r.voiced, r.frequencyHz, r.confidence
+                    Locale.US, "window.onPitch(%s,%.3f,%d,%.2f,%.3f)",
+                    r.voiced, r.midi, r.noteMidi, r.centsOff, r.confidence
                 ), null
             )
         }

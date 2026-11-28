@@ -30,10 +30,13 @@ constexpr int kRequestedRate = 48000;
 constexpr int kHop = 512;             // samples between analyses (about 10.7 ms at 48 kHz)
 constexpr std::size_t kRingSize = 16384;
 
+// The smoothed result the page displays.
 struct Reading {
   uint64_t seq = 0;      // increases with each analysis, so the page can tell new results
   bool voiced = false;
-  double frequencyHz = 0.0;
+  double midi = 0.0;     // smoothed pitch, fractional MIDI (69 = A4)
+  int noteMidi = 0;      // note name to show (stable, with hysteresis)
+  double centsOff = 0.0; // how far above (+) or below (-) that note, in cents
   double confidence = 0.0;
   double rms = 0.0;
 };
@@ -181,20 +184,24 @@ private:
       }
 
       if (hopsSeen >= warmHops) {
-        const ae::PitchResult r = detector_->analyze(window_.data());
+        const ae::PitchResult raw = detector_->analyze(window_.data());
+        const ae::SmoothedPitch s = smoother_.update(raw);  // median, smoothing, hysteresis
         ++seq;
         std::lock_guard<std::mutex> lock(mutex_);
         latest_.seq = seq;
-        latest_.voiced = r.voiced;
-        latest_.frequencyHz = r.frequencyHz;
-        latest_.confidence = r.confidence;
-        latest_.rms = r.rms;
+        latest_.voiced = s.voiced;
+        latest_.midi = s.midi;
+        latest_.noteMidi = s.noteMidi;
+        latest_.centsOff = s.centsOff;
+        latest_.confidence = s.confidence;
+        latest_.rms = raw.rms;
       }
     }
   }
 
   std::shared_ptr<oboe::AudioStream> stream_;
   std::unique_ptr<ae::PitchDetector> detector_;
+  ae::PitchSmoother smoother_;  // only used by the analysis thread
   ae::SpscRing<float, kRingSize> samples_;
   std::vector<float> window_;
   int sampleRate_ = kRequestedRate;
@@ -246,21 +253,23 @@ Java_com_musicapp_sequencer_PitchCapture_nativeStopTake(JNIEnv* env, jobject, jl
   return static_cast<jlong>(c->stopTakeToWav(p));
 }
 
-// Returns [seq, voiced (1 or 0), frequencyHz, confidence, rms, sampleRate].
+// Returns [seq, voiced (1 or 0), midi, noteMidi, centsOff, confidence, rms, sampleRate].
 JNIEXPORT jdoubleArray JNICALL
 Java_com_musicapp_sequencer_PitchCapture_nativePoll(JNIEnv* env, jobject, jlong handle) {
-  jdouble values[6] = {0, 0, 0, 0, 0, 0};
+  jdouble values[8] = {0, 0, 0, 0, 0, 0, 0, 0};
   if (VoiceCapture* c = asCapture(handle)) {
     const Reading r = c->latest();
     values[0] = static_cast<double>(r.seq);
     values[1] = r.voiced ? 1.0 : 0.0;
-    values[2] = r.frequencyHz;
-    values[3] = r.confidence;
-    values[4] = r.rms;
-    values[5] = c->sampleRate();
+    values[2] = r.midi;
+    values[3] = r.noteMidi;
+    values[4] = r.centsOff;
+    values[5] = r.confidence;
+    values[6] = r.rms;
+    values[7] = c->sampleRate();
   }
-  jdoubleArray arr = env->NewDoubleArray(6);
-  env->SetDoubleArrayRegion(arr, 0, 6, values);
+  jdoubleArray arr = env->NewDoubleArray(8);
+  env->SetDoubleArrayRegion(arr, 0, 8, values);
   return arr;
 }
 

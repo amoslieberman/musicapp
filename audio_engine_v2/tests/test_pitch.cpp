@@ -104,6 +104,101 @@ void testNearestNote() {
   check(flat.midiNote == 69 && flat.centsOff < -35.0, "430 Hz is flat of A4");
 }
 
+// Steady voice with vibrato (about 5.5 Hz, +/-40 cents) run through the detector
+// and the smoother, hop by hop, as the capture thread does.
+void testVibratoSmoothing() {
+  const double sr = 48000.0;
+  PitchDetector det(48000);
+  PitchSmoother smoother;
+  const int n = det.frameLength();
+  const int hop = 512;
+  const int total = static_cast<int>(3.0 * sr);
+  const double base = 220.0;
+  const double baseMidi = 69.0 + 12.0 * std::log2(base / 440.0);  // 57
+
+  std::vector<float> x(total);
+  double phase = 0.0;
+  for (int i = 0; i < total; ++i) {
+    const double t = i / sr;
+    const double cents = 40.0 * std::sin(2.0 * M_PI * 5.5 * t);
+    const double f = base * std::pow(2.0, cents / 1200.0);
+    phase += 2.0 * M_PI * f / sr;
+    x[i] = static_cast<float>(0.3 * std::sin(phase));
+  }
+
+  double sumErr = 0.0;
+  int count = 0;
+  bool noteStable = true;
+  double maxAbsCents = 0.0;
+  for (int start = 0; start + n <= total; start += hop) {
+    const double t = start / sr;
+    SmoothedPitch s = smoother.update(det.analyze(x.data() + start));
+    if (t < 0.5) continue;  // let the smoother settle
+    check(s.voiced, "vibrato: held as voiced");
+    if (s.noteMidi != 57) noteStable = false;
+    sumErr += s.midi - baseMidi;
+    ++count;
+    maxAbsCents = std::max(maxAbsCents, std::fabs(s.midi - baseMidi) * 100.0);
+  }
+  const double meanCents = count ? 100.0 * sumErr / count : 999.0;
+  std::printf("vibrato: mean pitch error %.2f cents, peak deviation %.1f cents\n",
+              meanCents, maxAbsCents);
+  check(std::fabs(meanCents) < 5.0, "vibrato: average pitch within 5 cents");
+  check(noteStable, "vibrato: note name does not change");
+}
+
+// One octave glitch in the middle of a steady note must not move the reading.
+void testOctaveGlitchRejected() {
+  PitchSmoother smoother;
+  PitchResult steady;
+  steady.voiced = true;
+  steady.confidence = 0.95;
+  steady.frequencyHz = 220.0;
+  for (int i = 0; i < 20; ++i) smoother.update(steady);
+
+  PitchResult glitch = steady;
+  glitch.frequencyHz = 440.0;
+  SmoothedPitch g = smoother.update(glitch);
+  check(std::fabs(g.midi - 57.0) < 0.01, "octave glitch: single reading ignored");
+
+  SmoothedPitch after = smoother.update(steady);
+  check(after.noteMidi == 57, "octave glitch: note name unchanged");
+}
+
+// A real move to a new note is accepted after a short run of agreeing readings.
+void testRealJumpAccepted() {
+  PitchSmoother smoother;
+  PitchResult a;
+  a.voiced = true;
+  a.confidence = 0.95;
+  a.frequencyHz = 220.0;
+  for (int i = 0; i < 20; ++i) smoother.update(a);
+
+  PitchResult b = a;
+  b.frequencyHz = 440.0;
+  SmoothedPitch s{};
+  for (int i = 0; i < 12; ++i) s = smoother.update(b);
+  check(s.noteMidi == 69, "real jump: note moves to A4 after the run");
+}
+
+// Short dropouts are held. Long silence drops the note.
+void testHoldAndDrop() {
+  PitchSmoother smoother;
+  PitchResult a;
+  a.voiced = true;
+  a.confidence = 0.95;
+  a.frequencyHz = 220.0;
+  for (int i = 0; i < 20; ++i) smoother.update(a);
+
+  PitchResult none;  // unvoiced
+  SmoothedPitch s{};
+  for (int i = 0; i < 5; ++i) s = smoother.update(none);
+  check(s.voiced, "dropout: short gap is held");
+
+  for (int i = 0; i < 30; ++i) s = smoother.update(none);
+  check(!s.voiced, "dropout: long silence drops the note");
+}
+
 }  // namespace
 
 int main() {
@@ -111,6 +206,10 @@ int main() {
   testAccuracy(48000.0);
   testAccuracy(44100.0);
   testSilenceAndNoise();
+  testVibratoSmoothing();
+  testOctaveGlitchRejected();
+  testRealJumpAccepted();
+  testHoldAndDrop();
 
   if (failures == 0) {
     std::printf("All pitch tests passed.\n");
