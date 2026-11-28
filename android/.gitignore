@@ -1,0 +1,17 @@
+# Build output
+.gradle/
+build/
+app/build/
+app/.cxx/
+local.properties
+
+# Generated from the MP3 samples. Regenerate with:
+#   audio_engine_v2/build/ae_player --export-pcm app/src/main/assets/piano
+app/src/main/assets/piano/
+
+# Gradle library jars that were copied into the wrapper folder. Only the wrapper is needed.
+gradle/*
+!gradle/wrapper/
+gradle/wrapper/*
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
