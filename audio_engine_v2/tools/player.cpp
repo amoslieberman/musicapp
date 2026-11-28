@@ -168,6 +168,15 @@ void setupParts(Engine& engine, int pianoId) {
   engine.setPartPan(2, 0.4f);
 }
 
+// C major scale, one note per beat, C4 up to C5 on the piano part. Used by
+// --scale to check tempo changes by ear and by timing.
+void buildScale(Score& score) {
+  const int keys[] = {60, 62, 64, 65, 67, 69, 71, 72};
+  for (int i = 0; i < 8; ++i) {
+    score.addNote(ScoreNote{static_cast<double>(i), 0.9, 0, static_cast<uint8_t>(keys[i]), 0.8f});
+  }
+}
+
 // ------------------------------------------------------------- output
 
 void writeWav(const std::string& path, const std::vector<float>& stereo) {
@@ -317,8 +326,12 @@ int main(int argc, char** argv) {
   std::string exportDir;
   double renderSeconds = 20.0;
   double startBpm = 96.0;
+  bool scaleMode = false;
   for (int i = 1; i < argc; ++i) {
-    if (std::strcmp(argv[i], "--render") == 0 && i + 1 < argc) {
+    if (std::strcmp(argv[i], "--scale") == 0) {
+      scaleMode = true;
+      startBpm = 120.0;
+    } else if (std::strcmp(argv[i], "--render") == 0 && i + 1 < argc) {
       renderPath = argv[++i];
       if (i + 1 < argc && argv[i + 1][0] != '-') renderSeconds = std::atof(argv[++i]);
     } else if (std::strcmp(argv[i], "--export-pcm") == 0 && i + 1 < argc) {
@@ -336,8 +349,21 @@ int main(int argc, char** argv) {
   setupParts(engine, pianoId);
 
   Score score;
-  buildSong(score);
+  if (scaleMode) {
+    buildScale(score);
+  } else {
+    buildSong(score);
+  }
   Sequencer sequencer(engine, startBpm);
+  // Scale mode: drop to 60 bpm once the playhead reaches beat 4.
+  bool scaleSlowed = false;
+  auto maybeSlowScale = [&] {
+    if (scaleMode && !scaleSlowed && sequencer.playheadBeat() >= 4.0) {
+      sequencer.setBpm(60.0);
+      scaleSlowed = true;
+      std::printf("-- tempo changed to 60 bpm at beat %.3f --\n", sequencer.playheadBeat());
+    }
+  };
   sequencer.load(score);
 
   // Apply the part setup before the song starts.
@@ -352,6 +378,7 @@ int main(int argc, char** argv) {
     out.reserve(total * 2);
     std::vector<float> block(2 * 480);
     while (out.size() < total * 2) {
+      maybeSlowScale();
       sequencer.tick();
       engine.render(block.data(), 480);
       out.insert(out.end(), block.begin(), block.end());
@@ -391,6 +418,7 @@ int main(int argc, char** argv) {
     while (commands.pop(line)) {
       quit = handleCommand(line, engine, sequencer, stdinClosed) || quit;
     }
+    maybeSlowScale();
     sequencer.tick();
     printEvents(engine, sequencer);
 
