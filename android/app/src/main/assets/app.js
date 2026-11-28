@@ -21,8 +21,21 @@ const EXERCISES = [
     },
 ];
 
+// Demo pages that are not exercises. They show on the home list too.
+const DEMOS = [
+    {
+        id: 'voice',
+        title: 'Voice Recording',
+        level: 'Demo',
+        description: 'Record a short take, play it back, then delete it. It stays on this phone.',
+        href: '#/voice',
+    },
+];
+
 const app = document.getElementById('app');
 let currentExercise = null;
+let onVoicePage = false;
+let voiceState = 'none';
 
 function esc(text) {
     return String(text).replace(/[&<>"']/g, (c) => ({
@@ -53,23 +66,27 @@ function renderHome() {
 
 function renderList(query) {
     const q = query.trim().toLowerCase();
-    const matches = EXERCISES.filter((ex) =>
+    const items = [
+        ...EXERCISES.map((ex) => ({ ...ex, href: '#/exercise/' + ex.id })),
+        ...DEMOS,
+    ];
+    const matches = items.filter((item) =>
         !q ||
-        ex.title.toLowerCase().includes(q) ||
-        ex.level.toLowerCase().includes(q) ||
-        ex.description.toLowerCase().includes(q));
+        item.title.toLowerCase().includes(q) ||
+        item.level.toLowerCase().includes(q) ||
+        item.description.toLowerCase().includes(q));
 
     const list = document.getElementById('list');
     if (matches.length === 0) {
         list.innerHTML = '<li class="empty">No exercises match.</li>';
         return;
     }
-    list.innerHTML = matches.map((ex) => `
+    list.innerHTML = matches.map((item) => `
         <li>
-            <a class="card" href="#/exercise/${esc(ex.id)}">
-                <span class="level">${esc(ex.level)}</span>
-                <span class="title">${esc(ex.title)}</span>
-                <span class="desc">${esc(ex.description)}</span>
+            <a class="card" href="${esc(item.href)}">
+                <span class="level">${esc(item.level)}</span>
+                <span class="title">${esc(item.title)}</span>
+                <span class="desc">${esc(item.description)}</span>
             </a>
         </li>`).join('');
 }
@@ -132,7 +149,8 @@ function setPlayButton(state) {
 
 // Called by the app with the playback state: playing, paused, or finished.
 window.onPlaybackState = (state) => {
-    if (currentExercise) currentExercise.state = state;
+    if (!currentExercise) return;  // not on an exercise page
+    currentExercise.state = state;
     setPlayButton(state);
     const labels = {
         playing: 'Playing',
@@ -155,17 +173,99 @@ window.onNoteOn = (beat, key) => {
     });
 };
 
+// ---- Voice recording demo
+
+function renderVoice() {
+    currentExercise = null;
+    onVoicePage = true;
+    app.innerHTML = `
+        <a class="back" href="#/">&larr; Exercises</a>
+        <h1>Voice Recording</h1>
+        <p class="desc">Demo. Record a short take, play it back, then delete it.
+            The recording stays on this phone and is not uploaded.</p>
+        <div class="voice-controls">
+            <button id="rec" class="play" type="button" aria-label="Record">
+                <span class="play-icon">&#9679;</span>
+            </button>
+            <div class="pill-row">
+                <button id="playVoice" class="pill" type="button" disabled>Play</button>
+                <button id="deleteVoice" class="pill danger" type="button" disabled>Delete</button>
+            </div>
+        </div>
+        <p id="status" class="status">Checking&hellip;</p>`;
+
+    document.getElementById('rec').addEventListener('click', () => {
+        if (androidBridge()) androidBridge().toggleRecording();
+    });
+    document.getElementById('playVoice').addEventListener('click', () => {
+        if (!androidBridge()) return;
+        if (voiceState === 'playing') {
+            androidBridge().stopVoice();
+        } else {
+            androidBridge().playVoice();
+        }
+    });
+    document.getElementById('deleteVoice').addEventListener('click', () => {
+        if (androidBridge()) androidBridge().deleteVoice();
+    });
+
+    if (androidBridge()) {
+        androidBridge().requestVoiceState();
+    } else {
+        setVoiceStatus('Recording needs the app.');
+    }
+}
+
+function setVoiceStatus(text) {
+    const status = document.getElementById('status');
+    if (status) status.textContent = text;
+}
+
+// Called by the app with the recording state: none, recording, ready, or playing.
+window.onVoiceState = (state) => {
+    voiceState = state;
+    const rec = document.getElementById('rec');
+    if (!rec) return;
+    const recording = state === 'recording';
+    rec.classList.toggle('playing', recording);
+    rec.setAttribute('aria-label', recording ? 'Stop recording' : 'Record');
+    rec.querySelector('.play-icon').innerHTML = recording ? '&#9632;' : '&#9679;';
+
+    const hasTake = state === 'ready' || state === 'playing';
+    const playButton = document.getElementById('playVoice');
+    playButton.disabled = !hasTake && state !== 'playing';
+    playButton.textContent = state === 'playing' ? 'Stop' : 'Play';
+    document.getElementById('deleteVoice').disabled = !hasTake;
+
+    const labels = {
+        none: 'No recording yet. Tap the red button to record.',
+        recording: 'Recording. Tap the button to stop.',
+        ready: 'Saved. Play it back or delete it.',
+        playing: 'Playing.',
+    };
+    setVoiceStatus(labels[state] || '');
+};
+
+// Called by the app when a voice action fails. message is plain text.
+window.onVoiceError = (message) => setVoiceStatus(message);
+
 // ---- Routing
 
 function route() {
     const match = location.hash.match(/^#\/exercise\/(.+)$/);
     const ex = match && EXERCISES.find((e) => e.id === match[1]);
-    if (currentExercise && !ex && androidBridge()) {
-        // Leaving an exercise: stop its playback.
-        androidBridge().pausePlayback();
+    const onVoice = location.hash === '#/voice';
+
+    if (androidBridge()) {
+        if (currentExercise && !ex) androidBridge().pausePlayback();
+        if (onVoicePage && !onVoice) androidBridge().stopVoice();
     }
+    onVoicePage = false;
+
     if (ex) {
         renderExercise(ex);
+    } else if (onVoice) {
+        renderVoice();
     } else {
         renderHome();
     }

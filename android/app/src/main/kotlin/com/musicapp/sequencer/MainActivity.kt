@@ -1,5 +1,7 @@
 package com.musicapp.sequencer
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -7,7 +9,9 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import org.json.JSONObject
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -25,6 +29,18 @@ class MainActivity : AppCompatActivity() {
     // The engine and sequencer are single-producer, so every call runs on the
     // main thread. WebView calls arrive on a binder thread and are posted here.
     private val handler = Handler(Looper.getMainLooper())
+
+    // Voice recording demo page.
+    private lateinit var voiceDemo: VoiceDemo
+    private val micPermission = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            voiceDemo.toggleRecord()
+        } else {
+            reportVoiceError("Microphone permission is needed to record.")
+        }
+    }
 
     // The score being played. The part is the piano if its samples are loaded.
     private var scorePart = 0
@@ -59,6 +75,12 @@ class MainActivity : AppCompatActivity() {
 
         webView = findViewById(R.id.webView)
         setupWebView()
+
+        voiceDemo = VoiceDemo(this)
+        voiceDemo.onStateChanged = { s ->
+            webView.evaluateJavascript("window.onVoiceState('${s.name.lowercase()}')", null)
+        }
+        voiceDemo.onError = { msg -> reportVoiceError(msg) }
 
         engine = AudioEngine.create()
         engine?.let { e ->
@@ -221,12 +243,55 @@ class MainActivity : AppCompatActivity() {
         fun pausePlayback() {
             handler.post { pausePlay() }
         }
+
+        // Voice demo. Reported back through window.onVoiceState.
+        @JavascriptInterface
+        fun requestVoiceState() {
+            handler.post { voiceDemo.onStateChanged?.invoke(voiceDemo.state) }
+        }
+
+        @JavascriptInterface
+        fun toggleRecording() {
+            handler.post {
+                val granted = ContextCompat.checkSelfPermission(
+                    this@MainActivity, Manifest.permission.RECORD_AUDIO
+                ) == PackageManager.PERMISSION_GRANTED
+                when {
+                    voiceDemo.state == VoiceDemo.State.RECORDING -> voiceDemo.stopRecording()
+                    granted -> voiceDemo.toggleRecord()
+                    else -> micPermission.launch(Manifest.permission.RECORD_AUDIO)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun playVoice() {
+            handler.post { voiceDemo.play() }
+        }
+
+        @JavascriptInterface
+        fun stopVoice() {
+            handler.post {
+                voiceDemo.stopRecording()
+                voiceDemo.stopPlayback()
+            }
+        }
+
+        @JavascriptInterface
+        fun deleteVoice() {
+            handler.post { voiceDemo.delete() }
+        }
+    }
+
+    private fun reportVoiceError(message: String) {
+        webView.evaluateJavascript("window.onVoiceError(${JSONObject.quote(message)})", null)
     }
 
     override fun onDestroy() {
         super.onDestroy()
         handler.removeCallbacksAndMessages(null)
         tickerOn = false
+        voiceDemo.release()
         pianoReady = false
         engine?.close()
         engine = null
