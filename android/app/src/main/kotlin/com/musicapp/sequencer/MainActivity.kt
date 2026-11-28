@@ -81,6 +81,14 @@ class MainActivity : AppCompatActivity() {
             webView.evaluateJavascript("window.onVoiceState('${s.name.lowercase()}')", null)
         }
         voiceDemo.onError = { msg -> reportVoiceError(msg) }
+        voiceDemo.onPitch = { r ->
+            webView.evaluateJavascript(
+                String.format(
+                    Locale.US, "window.onPitch(%s,%.3f,%.3f)",
+                    r.voiced, r.frequencyHz, r.confidence
+                ), null
+            )
+        }
 
         engine = AudioEngine.create()
         engine?.let { e ->
@@ -245,9 +253,15 @@ class MainActivity : AppCompatActivity() {
         }
 
         // Voice demo. Reported back through window.onVoiceState.
+        // Called when the voice page opens. Starts live pitch if the microphone is allowed.
         @JavascriptInterface
         fun requestVoiceState() {
-            handler.post { voiceDemo.onStateChanged?.invoke(voiceDemo.state) }
+            handler.post {
+                if (hasMicPermission()) {
+                    voiceDemo.startListening()
+                }
+                voiceDemo.onStateChanged?.invoke(voiceDemo.state)
+            }
         }
 
         @JavascriptInterface
@@ -274,6 +288,7 @@ class MainActivity : AppCompatActivity() {
             handler.post {
                 voiceDemo.stopRecording()
                 voiceDemo.stopPlayback()
+                voiceDemo.stopListening()
             }
         }
 
@@ -282,6 +297,10 @@ class MainActivity : AppCompatActivity() {
             handler.post { voiceDemo.delete() }
         }
     }
+
+    private fun hasMicPermission(): Boolean =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
 
     private fun reportVoiceError(message: String) {
         webView.evaluateJavascript("window.onVoiceError(${JSONObject.quote(message)})", null)

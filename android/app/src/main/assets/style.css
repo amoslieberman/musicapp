@@ -208,3 +208,29 @@ h1 {
     border-color: rgba(245, 87, 108, 0.6);
     color: #ff8fa0;
 }
+
+.pitch {
+    text-align: center;
+    margin: 24px 0 0;
+}
+
+.pitch-note {
+    font-size: 4em;
+    font-weight: 300;
+    line-height: 1.1;
+}
+
+.pitch-cents {
+    font-size: 1.3em;
+    color: #ffb36b;
+    height: 1.5em;
+}
+
+.pitch-cents.in-tune {
+    color: #7ee0a0;
+}
+
+.pitch-hz {
+    color: #8a8fa3;
+    margin-top: 4px;
+}

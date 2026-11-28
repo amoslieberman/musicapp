@@ -17,5 +17,5 @@ set(OBOE_BUILD_APPS OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(oboe)
 
 # JNI bridge: Kotlin <-> engine, with an Oboe output stream.
-add_library(ae_jni SHARED src/main/cpp/ae_jni.cpp)
+add_library(ae_jni SHARED src/main/cpp/ae_jni.cpp src/main/cpp/voice_capture.cpp)
 target_link_libraries(ae_jni PRIVATE ae_engine oboe log)

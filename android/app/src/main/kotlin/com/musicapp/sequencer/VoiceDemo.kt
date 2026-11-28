@@ -2,68 +2,105 @@ package com.musicapp.sequencer
 
 import android.content.Context
 import android.media.MediaPlayer
-import android.media.MediaRecorder
-import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import java.io.File
 
-// Records one demo voice take to app-private storage, plays it back, and
-// deletes it. Only one take is kept. Call from the main thread.
+// Live pitch tracking plus one saved take. Audio comes from the native capture
+// (raw microphone samples, no encoding), so the take is an uncompressed WAV.
+// Only one take is kept. Call from the main thread.
 class VoiceDemo(private val context: Context) {
 
     enum class State { NONE, RECORDING, READY, PLAYING }
 
     var onStateChanged: ((State) -> Unit)? = null
     var onError: ((String) -> Unit)? = null
+    var onPitch: ((PitchCapture.Reading) -> Unit)? = null
 
-    private val file = File(context.filesDir, "demo_voice.m4a")
-    private var recorder: MediaRecorder? = null
+    private val file = File(context.filesDir, "demo_voice.wav")
+    private val handler = Handler(Looper.getMainLooper())
+    private var capture: PitchCapture? = null
+    private var recording = false
     private var player: MediaPlayer? = null
+    private var lastSeq = -1L
+
+    init {
+        // Take from the MediaRecorder version of this page.
+        File(context.filesDir, "demo_voice.m4a").delete()
+    }
 
     val state: State
         get() = when {
-            recorder != null -> State.RECORDING
+            recording -> State.RECORDING
             player != null -> State.PLAYING
             file.exists() -> State.READY
             else -> State.NONE
         }
 
-    // Starts recording if idle, or stops it. The caller checks the microphone permission first.
-    fun toggleRecord() {
-        if (recorder != null) stopRecording() else startRecording()
+    // ---- Live pitch. The microphone is open while the voice page is showing.
+
+    // Opens the microphone and starts pitch reports. The caller checks the permission.
+    fun startListening(): Boolean {
+        if (capture != null) return true
+        val c = PitchCapture.create()
+        if (c == null) {
+            onError?.invoke("Could not open the microphone.")
+            return false
+        }
+        capture = c
+        lastSeq = -1L
+        handler.post(pitchPoll)
+        return true
     }
 
-    private fun startRecording() {
-        stopPlayback()
-        val r = newRecorder()
-        try {
-            r.setAudioSource(MediaRecorder.AudioSource.MIC)
-            r.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
-            r.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-            r.setAudioSamplingRate(44100)
-            r.setAudioEncodingBitRate(128_000)
-            r.setOutputFile(file.absolutePath)
-            r.prepare()
-            r.start()
-            recorder = r
-        } catch (e: Exception) {
-            r.release()
-            file.delete()
-            onError?.invoke("Could not start recording.")
+    fun stopListening() {
+        handler.removeCallbacks(pitchPoll)
+        stopRecording()
+        capture?.close()
+        capture = null
+    }
+
+    private val pitchPoll = object : Runnable {
+        override fun run() {
+            val c = capture ?: return
+            val reading = c.poll()
+            if (reading != null && reading.seq != lastSeq) {
+                lastSeq = reading.seq
+                onPitch?.invoke(reading)
+            }
+            handler.postDelayed(this, POLL_MS)
         }
+    }
+
+    // ---- Take
+
+    // Starts a take if idle, or ends it. The caller checks the microphone permission first.
+    fun toggleRecord() {
+        if (recording) stopRecording() else beginRecording()
+    }
+
+    private fun beginRecording() {
+        stopPlayback()
+        if (!startListening()) return
+        capture?.startTake()
+        recording = true
         notifyState()
     }
 
     fun stopRecording() {
-        val r = recorder ?: return
-        recorder = null
-        try {
-            r.stop()
-        } catch (e: RuntimeException) {
-            // stop() throws if the recording is too short to contain any audio.
-            file.delete()
-            onError?.invoke("That was too short. Try again.")
+        if (!recording) return
+        recording = false
+        val samples = capture?.stopTake(file.absolutePath) ?: -1L
+        when {
+            samples < 0 -> {
+                file.delete()
+                onError?.invoke("Could not save the recording.")
+            }
+            samples < MIN_SAMPLES -> {
+                file.delete()
+                onError?.invoke("That was too short. Try again.")
+            }
         }
-        r.release()
         notifyState()
     }
 
@@ -103,8 +140,7 @@ class VoiceDemo(private val context: Context) {
     }
 
     fun release() {
-        recorder?.release()
-        recorder = null
+        stopListening()
         player?.release()
         player = null
     }
@@ -113,7 +149,9 @@ class VoiceDemo(private val context: Context) {
         onStateChanged?.invoke(state)
     }
 
-    @Suppress("DEPRECATION")
-    private fun newRecorder(): MediaRecorder =
-        if (Build.VERSION.SDK_INT >= 31) MediaRecorder(context) else MediaRecorder()
+    companion object {
+        private const val POLL_MS = 20L
+        // 0.2 seconds at 48 kHz. Shorter takes are discarded.
+        private const val MIN_SAMPLES = 9600L
+    }
 }

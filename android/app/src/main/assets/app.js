@@ -183,6 +183,11 @@ function renderVoice() {
         <h1>Voice Recording</h1>
         <p class="desc">Demo. Record a short take, play it back, then delete it.
             The recording stays on this phone and is not uploaded.</p>
+        <div class="pitch">
+            <div id="pitchNote" class="pitch-note">&ndash;</div>
+            <div id="pitchCents" class="pitch-cents">&nbsp;</div>
+            <div id="pitchHz" class="pitch-hz">Sing or hum into the microphone</div>
+        </div>
         <div class="voice-controls">
             <button id="rec" class="play" type="button" aria-label="Record">
                 <span class="play-icon">&#9679;</span>
@@ -248,6 +253,32 @@ window.onVoiceState = (state) => {
 
 // Called by the app when a voice action fails. message is plain text.
 window.onVoiceError = (message) => setVoiceStatus(message);
+
+// Called by the app with each pitch analysis from the native side.
+// Detection runs natively (YIN in C++). The note and cents below are only
+// converted for display, not used for any audio or analysis.
+// voiced: a clear pitch was found. frequencyHz: its frequency. confidence: 0 to 1.
+window.onPitch = (voiced, frequencyHz, confidence) => {
+    const note = document.getElementById('pitchNote');
+    if (!note) return;  // not on the voice page
+    const cents = document.getElementById('pitchCents');
+    const hz = document.getElementById('pitchHz');
+
+    if (!voiced || confidence < 0.8) {
+        note.textContent = '–';
+        cents.innerHTML = '&nbsp;';
+        hz.textContent = 'Sing or hum into the microphone';
+        return;
+    }
+
+    const midi = 69 + 12 * Math.log2(frequencyHz / 440);
+    const nearest = Math.round(midi);
+    const off = Math.round((midi - nearest) * 100);
+    note.textContent = noteName(nearest);
+    cents.textContent = (off >= 0 ? '+' : '−') + Math.abs(off) + ' cents';
+    cents.classList.toggle('in-tune', Math.abs(off) <= 10);
+    hz.textContent = frequencyHz.toFixed(1) + ' Hz';
+};
 
 // ---- Routing
 
