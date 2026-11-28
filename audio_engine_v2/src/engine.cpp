@@ -57,6 +57,7 @@ struct Command {
     SetPartInstrument,
     SetPartGain,
     SetPartPan,
+    CancelScheduled,  // handled at drain time; clears the pending list
   };
   Op op = Op::NoteOn;
   uint8_t part = 0;
@@ -171,6 +172,12 @@ void Engine::allNotesOff(uint64_t atSample) {
   Command c;
   c.op = Command::Op::AllOff;
   c.at = atSample;
+  impl_->commands.push(c);
+}
+
+void Engine::cancelScheduled() {
+  Command c;
+  c.op = Command::Op::CancelScheduled;
   impl_->commands.push(c);
 }
 
@@ -323,6 +330,8 @@ void applyCommand(EngineImpl& impl, const Command& c, uint64_t now) {
     case Command::Op::SetPartPan:
       impl.parts[c.part].pan = c.value;
       break;
+    case Command::Op::CancelScheduled:
+      break;  // handled when commands are drained in render()
   }
 }
 
@@ -399,6 +408,19 @@ void Engine::render(float* interleavedStereo, int frames) {
   // Move newly submitted commands into the time-ordered pending list.
   Command c;
   while (impl.commands.pop(c)) {
+    if (c.op == Command::Op::CancelScheduled) {
+      // Drop future commands that were queued before this point. Commands due
+      // at blockStart (immediate ones, such as live notes) are kept. Commands
+      // still in the ring were submitted after the cancel and are not touched.
+      int kept = 0;
+      for (int i = 0; i < impl.pendingCount; ++i) {
+        if (impl.pending[i].at <= blockStart) {
+          impl.pending[kept++] = impl.pending[i];
+        }
+      }
+      impl.pendingCount = kept;
+      continue;
+    }
     if (c.at == kNow || c.at < blockStart) {
       c.at = blockStart;  // immediate (or late) commands run at the top of this block
     }

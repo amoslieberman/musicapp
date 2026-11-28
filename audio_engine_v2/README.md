@@ -20,9 +20,11 @@ scores, tempo, files, or UI.
 | `include/ae/engine.h` | Public engine API |
 | `include/ae/instrument.h` | Instrument interface, synth and sampler |
 | `include/ae/spsc_ring.h` | Lock-free queue used between threads |
-| `src/` | Engine and instrument implementation |
+| `include/ae/sequencer.h` | Score, tempo map, and sequencer |
+| `src/` | Engine, instrument, and sequencer implementation |
 | `tests/test_engine.cpp` | Engine tests (`ae_tests`) |
-| `tools/player.cpp` | Demo: a small sequencer feeding the engine, real-time or `--render` to WAV |
+| `tests/test_sequencer.cpp` | Sequencer tests, checked to the sample (`ae_sequencer_tests`) |
+| `tools/player.cpp` | Demo: plays a score through the sequencer, real-time (with stdin commands) or `--render` to WAV |
 | `third_party/miniaudio.h` | Vendored miniaudio (device output and decoding, used by tools only) |
 
 ## Threading
@@ -31,6 +33,32 @@ scores, tempo, files, or UI.
   `noteOn`/`noteOff`, `addInstrument`, `pollEvent`. These never block; they
   push commands into a lock-free queue.
 - **Audio thread**: `render()` only. It does no allocation, locking, or I/O.
+
+## Sequencer
+
+The engine plays notes at the samples it is given. It has no notion of a
+score or a tempo. `ae::Sequencer` (in `ae/sequencer.h`) provides that layer:
+
+- `Score` holds notes in **beats** (part, key, velocity, length).
+- `TempoMap` converts beats to engine samples and back. Each tempo change is a
+  segment, so beats stay continuous across changes.
+- `Sequencer` queues notes into the engine about 0.1 s ahead, each with its
+  exact sample time. Timing depends on the sample, not on how often `tick()`
+  runs, as long as `tick()` runs more often than the lookahead.
+- `setBpm` changes tempo at the playhead. The sequencer cancels the notes it
+  queued at the old tempo and queues them again at the new one. Notes that
+  were sounding keep their note-off at the new time.
+- `pause` releases sounding notes and cancels the queue. `play` resumes from
+  the playhead.
+- Live notes go straight to `Engine::noteOn`/`noteOff` and sound alongside
+  the score.
+
+For visual sync, poll `Engine::pollEvent`. Each NoteOn event has the sample it
+took effect at. `Sequencer::beatAt(sample)` gives the beat, which is the
+position to highlight.
+
+Threading: `Sequencer` calls run on the same control thread as the engine.
+Call `tick()` every 10 to 20 ms.
 
 ## Usage
 
@@ -60,9 +88,13 @@ while (engine.pollEvent(ev)) { /* highlight key ev.key at ev.sample */ }
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ./build/ae_tests
+./build/ae_sequencer_tests
 ./build/ae_player --render song.wav 12   # render the demo to WAV
 ./build/ae_player                        # play through the default device
 ```
+
+Demo commands on stdin, in real-time mode: `p` (pause or resume),
+`bpm N`, `seek BEAT`, `n KEY` (live note), `q` (quit).
 
 ## Known limits
 
@@ -71,5 +103,11 @@ cmake --build build
 - No effects (reverb, filters, EQ) yet.
 - The demo decodes MP3s at startup on the desktop. On Android, samples should be
   pre-decoded into raw PCM assets.
-- The command queue holds 1024 pending events. Scheduling a long score all at
-  once can overflow it; the engine reports `CommandDropped` when that happens.
+- The command queue holds 1024 pending events. The sequencer only queues about
+  one lookahead ahead, so this is only a limit for very dense passages (more than
+  about 1000 note events in 0.1 s). The engine reports `CommandDropped` when that happens.
+- A pause releases the notes that are sounding. A tempo change keeps them
+  sounding and moves their note-off to the new tempo. Either change takes effect
+  within one lookahead (0.1 s by default).
+- Live and score notes on the same key and part share a note-off, so a live
+  `noteOff` can end a score note on that key.

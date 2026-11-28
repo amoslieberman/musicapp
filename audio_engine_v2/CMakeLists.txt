@@ -8,6 +8,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 add_library(ae_engine STATIC
   src/engine.cpp
   src/instrument.cpp
+  src/sequencer.cpp
 )
 target_include_directories(ae_engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(ae_engine PRIVATE -Wall -Wextra)
@@ -16,6 +17,9 @@ if(NOT ANDROID)
 # Tests (no framework needed).
 add_executable(ae_tests tests/test_engine.cpp)
 target_link_libraries(ae_tests PRIVATE ae_engine)
+
+add_executable(ae_sequencer_tests tests/test_sequencer.cpp)
+target_link_libraries(ae_sequencer_tests PRIVATE ae_engine)
 
 # Tools that need audio decoding and a real device (miniaudio is vendored).
 add_executable(ae_player

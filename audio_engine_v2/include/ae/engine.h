@@ -55,6 +55,11 @@ public:
   bool noteOff(int part, int key, uint64_t atSample = kNow);
   void allNotesOff(uint64_t atSample = kNow);
 
+  // Drops every scheduled command that has not run yet (notes and part
+  // changes with a future atSample). Sounding notes are not affected.
+  // Commands submitted after this call are kept.
+  void cancelScheduled();
+
   // Returns the next event, or false if none are queued.
   bool pollEvent(EngineEvent& out);
 
