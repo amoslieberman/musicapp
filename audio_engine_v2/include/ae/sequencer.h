@@ -82,10 +82,9 @@ private:
 // not depend on how often tick() runs. tick() must run at least every few
 // tens of milliseconds, and faster than the lookahead.
 //
-// Tempo changes and pauses cancel the notes already queued in the engine and
-// reschedule from the current position. A tempo change or pause therefore
-// takes effect within one lookahead period, and notes that were sounding
-// when the change happened are released or continued at their new times.
+// A pause cancels the notes already queued in the engine and releases the
+// ones sounding. A tempo change is a pause, a tempo change, and a resume from
+// the same beat after the start delay, so no note is stretched across it.
 //
 // Threading: all methods run on the engine's control thread, the same thread
 // that calls Engine::noteOn and friends. Live notes can go straight to the
@@ -106,7 +105,8 @@ public:
   void pause();
   // Moves the playhead to a beat. Playback continues from there if it was playing.
   void seek(double beat);
-  // Changes the tempo now. Takes effect within one lookahead period.
+  // Changes tempo. While playing, the score pauses for the change and resumes
+  // from the same beat after the start delay.
   void setBpm(double bpm);
 
   // Call often from the control thread: queues notes that are due soon.
@@ -138,10 +138,8 @@ private:
     double endBeat;
   };
 
-  // Cancels queued notes at engine time `now`. Notes that have ended are
-  // released, and notes whose note-on was cancelled are forgotten. Notes
-  // still sounding keep their note-off queued (or are released if releaseAll).
-  void stopScheduled(uint64_t now, bool releaseAll);
+  // Cancels queued notes at engine time `now` and releases the notes sounding.
+  void stopScheduled(uint64_t now);
   // Points cursor_ at the first event at or after `beat` (or strictly after it).
   void reseekCursor(double beat, bool strict);
   void send(const Event& e, uint64_t at);

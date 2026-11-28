@@ -183,8 +183,8 @@ void testTempoChangeWhilePlaying() {
       // Already sent at 120 bpm before the change.
       want = c0 + 2400 + static_cast<uint64_t>(std::llround(beat * kSamplesPerBeat120));
     } else {
-      // Sent at 60 bpm from the change point: one beat is 48000 samples.
-      want = changeClock + static_cast<uint64_t>(std::llround((beat - pb) * 48000.0));
+      // Resumes at 60 bpm after the 2400-sample start delay. One beat is 48000 samples.
+      want = changeClock + 2400 + static_cast<uint64_t>(std::llround((beat - pb) * 48000.0));
     }
     const int64_t diff = static_cast<int64_t>(ev.sample) - static_cast<int64_t>(want);
     if (diff > 1 || diff < -1) {
@@ -192,6 +192,12 @@ void testTempoChangeWhilePlaying() {
                   static_cast<unsigned long long>(ev.sample), static_cast<unsigned long long>(want));
     }
     check(diff <= 1 && diff >= -1, "tempo change: note-on uses the tempo in force when it plays");
+  }
+
+  // The score is paused for the change: nothing plays between the change and the resume.
+  for (const EngineEvent& ev : ons) {
+    check(ev.sample < changeClock || ev.sample >= changeClock + 2400,
+          "tempo change: no note-on during the pause");
   }
 }
 

@@ -127,7 +127,7 @@ void Sequencer::pause() {
   // Events at the playhead that were already due were sent, so resuming skips them.
   // Ones not yet due were just cancelled, so resuming must send them.
   resumeAfterPause_ = map_.sampleAt(playhead) <= now;
-  stopScheduled(now, /*releaseAll=*/true);
+  stopScheduled(now);
   pausedBeat_ = playhead;
   playing_ = false;
 }
@@ -152,16 +152,12 @@ void Sequencer::setBpm(double bpm) {
     return;
   }
 
-  // Playing: the playhead keeps its beat, the tempo changes from here on.
-  const uint64_t now = engine_.clock();
-  const double playhead = map_.beatAt(now);
-  stopScheduled(now, /*releaseAll=*/false);
+  // Pause at the playhead, change tempo, and resume from the same beat after
+  // the start delay. The pause releases sounding notes, so none is stretched
+  // across the change.
+  pause();
   bpm_ = bpm;
-  map_.append(now, playhead, bpm);
-  // Events at the playhead that were already due were sent, so skip them.
-  // Ones not yet due were just cancelled, so they must be sent again.
-  const bool due = map_.sampleAt(playhead) <= now;
-  reseekCursor(playhead, due);
+  play();
 }
 
 double Sequencer::playheadBeat() const {
@@ -195,25 +191,17 @@ void Sequencer::tick() {
   }
 }
 
-void Sequencer::stopScheduled(uint64_t now, bool releaseAll) {
+void Sequencer::stopScheduled(uint64_t now) {
   engine_.cancelScheduled();
 
-  for (size_t i = 0; i < sounding_.size();) {
-    const Sounding& s = sounding_[i];
-    // A note-on due at or before `now` was already sent, and cancelScheduled
-    // keeps anything due exactly at `now`. Later note-ons were cancelled, so
-    // forget them. Uses the current tempo map, before any change is appended.
-    if (map_.sampleAt(s.onBeat) > now) {
-      sounding_.erase(sounding_.begin() + static_cast<std::ptrdiff_t>(i));
-      continue;
-    }
-    if (releaseAll || map_.sampleAt(s.endBeat) <= now) {
+  for (const Sounding& s : sounding_) {
+    // A note-on due after `now` was just cancelled, so there is nothing to
+    // release. Releasing it anyway could end a live note on the same key.
+    if (map_.sampleAt(s.onBeat) <= now) {
       engine_.noteOff(s.part, s.key, kNow);
-      sounding_.erase(sounding_.begin() + static_cast<std::ptrdiff_t>(i));
-      continue;
     }
-    ++i;  // still sounding; its note-off is queued and will be resent by the cursor
   }
+  sounding_.clear();
 }
 
 void Sequencer::reseekCursor(double beat, bool strict) {

@@ -45,9 +45,8 @@ score or a tempo. `ae::Sequencer` (in `ae/sequencer.h`) provides that layer:
 - `Sequencer` queues notes into the engine about 0.1 s ahead, each with its
   exact sample time. Timing depends on the sample, not on how often `tick()`
   runs, as long as `tick()` runs more often than the lookahead.
-- `setBpm` changes tempo at the playhead. The sequencer cancels the notes it
-  queued at the old tempo and queues them again at the new one. Notes that
-  were sounding keep their note-off at the new time.
+- `setBpm` pauses the score at the playhead, changes tempo, and resumes from
+  the same beat after the start delay (50 ms). Nothing plays during the pause.
 - `pause` releases sounding notes and cancels the queue. `play` resumes from
   the playhead.
 - Live notes go straight to `Engine::noteOn`/`noteOff` and sound alongside
@@ -106,8 +105,7 @@ Demo commands on stdin, in real-time mode: `p` (pause or resume),
 - The command queue holds 1024 pending events. The sequencer only queues about
   one lookahead ahead, so this is only a limit for very dense passages (more than
   about 1000 note events in 0.1 s). The engine reports `CommandDropped` when that happens.
-- A pause releases the notes that are sounding. A tempo change keeps them
-  sounding and moves their note-off to the new tempo. Either change takes effect
-  within one lookahead (0.1 s by default).
+- A tempo change is a short pause. Notes that are sounding are released at the
+  pause, not stretched to the new tempo.
 - Live and score notes on the same key and part share a note-off, so a live
   `noteOff` can end a score note on that key.
