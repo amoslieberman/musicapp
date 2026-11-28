@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "ae/engine.h"
+#include "ae/sequencer.h"
 
 namespace {
 
@@ -19,6 +20,8 @@ constexpr const char* kTag = "ae_jni";
 class Host : public oboe::AudioStreamDataCallback {
 public:
   ae::Engine engine{kSampleRate};
+  // Declared after the engine so it is destroyed first.
+  std::unique_ptr<ae::Sequencer> sequencer;
   std::vector<ae::SampleInstrument*> samplers;  // owned by engine
 
   oboe::DataCallbackResult onAudioReady(oboe::AudioStream*, void* audioData,
@@ -60,6 +63,7 @@ Java_com_musicapp_sequencer_AudioEngine_nativeCreate(JNIEnv*, jobject) {
     __android_log_print(ANDROID_LOG_WARN, kTag, "device runs at %d Hz, not %d",
                         host->stream->getSampleRate(), kSampleRate);
   }
+  host->sequencer = std::make_unique<ae::Sequencer>(host->engine, 120.0);
   host->stream->requestStart();
   return reinterpret_cast<jlong>(host);
 }
@@ -156,6 +160,90 @@ JNIEXPORT void JNICALL
 Java_com_musicapp_sequencer_AudioEngine_nativeAllNotesOff(JNIEnv*, jobject, jlong handle) {
   Host* host = asHost(handle);
   if (host) host->engine.allNotesOff();
+}
+
+// ---- Sequencer. Call from the control (main) thread only.
+
+// Loads a score: note i is keys[i] starting at beats[i] for lengths[i] beats.
+JNIEXPORT void JNICALL
+Java_com_musicapp_sequencer_AudioEngine_nativeSeqLoad(JNIEnv* env, jobject, jlong handle,
+                                                      jintArray keys, jdoubleArray beats,
+                                                      jdoubleArray lengths, jint part) {
+  Host* host = asHost(handle);
+  if (!host || !host->sequencer) return;
+  const jsize n = env->GetArrayLength(keys);
+  jint* k = env->GetIntArrayElements(keys, nullptr);
+  jdouble* b = env->GetDoubleArrayElements(beats, nullptr);
+  jdouble* l = env->GetDoubleArrayElements(lengths, nullptr);
+  ae::Score score;
+  for (jsize i = 0; i < n; ++i) {
+    score.addNote(ae::ScoreNote{b[i], l[i], static_cast<uint8_t>(part),
+                                static_cast<uint8_t>(k[i]), 0.8f});
+  }
+  env->ReleaseIntArrayElements(keys, k, JNI_ABORT);
+  env->ReleaseDoubleArrayElements(beats, b, JNI_ABORT);
+  env->ReleaseDoubleArrayElements(lengths, l, JNI_ABORT);
+  host->sequencer->load(score);
+}
+
+JNIEXPORT void JNICALL
+Java_com_musicapp_sequencer_AudioEngine_nativeSeqPlay(JNIEnv*, jobject, jlong handle) {
+  Host* host = asHost(handle);
+  if (host && host->sequencer) host->sequencer->play();
+}
+
+JNIEXPORT void JNICALL
+Java_com_musicapp_sequencer_AudioEngine_nativeSeqPause(JNIEnv*, jobject, jlong handle) {
+  Host* host = asHost(handle);
+  if (host && host->sequencer) host->sequencer->pause();
+}
+
+JNIEXPORT void JNICALL
+Java_com_musicapp_sequencer_AudioEngine_nativeSeqSetBpm(JNIEnv*, jobject, jlong handle,
+                                                        jdouble bpm) {
+  Host* host = asHost(handle);
+  if (host && host->sequencer) host->sequencer->setBpm(bpm);
+}
+
+JNIEXPORT void JNICALL
+Java_com_musicapp_sequencer_AudioEngine_nativeSeqTick(JNIEnv*, jobject, jlong handle) {
+  Host* host = asHost(handle);
+  if (host && host->sequencer) host->sequencer->tick();
+}
+
+JNIEXPORT jboolean JNICALL
+Java_com_musicapp_sequencer_AudioEngine_nativeSeqIsPlaying(JNIEnv*, jobject, jlong handle) {
+  Host* host = asHost(handle);
+  return host && host->sequencer && host->sequencer->playing();
+}
+
+JNIEXPORT jdouble JNICALL
+Java_com_musicapp_sequencer_AudioEngine_nativeSeqPlayhead(JNIEnv*, jobject, jlong handle) {
+  Host* host = asHost(handle);
+  return (host && host->sequencer) ? host->sequencer->playheadBeat() : 0.0;
+}
+
+// Returns (beat, key) pairs for note-ons on `part` queued since the last call.
+// The beat is where the note sounded, mapped through the tempo map.
+JNIEXPORT jdoubleArray JNICALL
+Java_com_musicapp_sequencer_AudioEngine_nativeSeqDrainNoteOns(JNIEnv* env, jobject,
+                                                              jlong handle, jint part) {
+  Host* host = asHost(handle);
+  std::vector<double> out;
+  if (host && host->sequencer) {
+    ae::EngineEvent ev;
+    while (host->engine.pollEvent(ev)) {
+      if (ev.kind == ae::EngineEvent::Kind::NoteOn && ev.part == part) {
+        out.push_back(host->sequencer->beatAt(ev.sample));
+        out.push_back(static_cast<double>(ev.key));
+      }
+    }
+  }
+  jdoubleArray arr = env->NewDoubleArray(static_cast<jsize>(out.size()));
+  if (!out.empty()) {
+    env->SetDoubleArrayRegion(arr, 0, static_cast<jsize>(out.size()), out.data());
+  }
+  return arr;
 }
 
 }  // extern "C"

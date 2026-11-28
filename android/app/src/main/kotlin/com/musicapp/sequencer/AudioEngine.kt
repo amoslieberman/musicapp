@@ -30,6 +30,16 @@ class AudioEngine private constructor(private var handle: Long) {
         @JvmStatic private external fun nativeNoteOn(handle: Long, part: Int, key: Int, velocity: Float): Boolean
         @JvmStatic private external fun nativeNoteOff(handle: Long, part: Int, key: Int): Boolean
         @JvmStatic private external fun nativeAllNotesOff(handle: Long)
+        @JvmStatic private external fun nativeSeqLoad(
+            handle: Long, keys: IntArray, beats: DoubleArray, lengths: DoubleArray, part: Int
+        )
+        @JvmStatic private external fun nativeSeqPlay(handle: Long)
+        @JvmStatic private external fun nativeSeqPause(handle: Long)
+        @JvmStatic private external fun nativeSeqSetBpm(handle: Long, bpm: Double)
+        @JvmStatic private external fun nativeSeqTick(handle: Long)
+        @JvmStatic private external fun nativeSeqIsPlaying(handle: Long): Boolean
+        @JvmStatic private external fun nativeSeqPlayhead(handle: Long): Double
+        @JvmStatic private external fun nativeSeqDrainNoteOns(handle: Long, part: Int): DoubleArray
     }
 
     fun addSynth(waveform: Waveform): Int = nativeAddSynth(handle, waveform.code)
@@ -48,6 +58,21 @@ class AudioEngine private constructor(private var handle: Long) {
     fun noteOn(part: Int, key: Int, velocity: Float) = nativeNoteOn(handle, part, key, velocity)
     fun noteOff(part: Int, key: Int) = nativeNoteOff(handle, part, key)
     fun allNotesOff() = nativeAllNotesOff(handle)
+
+    // ---- Sequencer. Control thread only (same thread as the calls above).
+
+    // Replaces the score. Each note is (keys[i], beats[i], lengths[i]) on `part`.
+    fun sequencerLoad(keys: IntArray, beats: DoubleArray, lengths: DoubleArray, part: Int) =
+        nativeSeqLoad(handle, keys, beats, lengths, part)
+    fun sequencerPlay() = nativeSeqPlay(handle)
+    fun sequencerPause() = nativeSeqPause(handle)
+    fun sequencerSetBpm(bpm: Double) = nativeSeqSetBpm(handle, bpm)
+    fun sequencerTick() = nativeSeqTick(handle)
+    fun sequencerIsPlaying(): Boolean = nativeSeqIsPlaying(handle)
+    fun sequencerPlayhead(): Double = nativeSeqPlayhead(handle)
+
+    // Returns (beat, key) pairs for note-ons on `part` since the last call.
+    fun drainNoteOns(part: Int): DoubleArray = nativeSeqDrainNoteOns(handle, part)
 
     fun close() {
         if (handle != 0L) {

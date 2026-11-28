@@ -3,12 +3,15 @@ package com.musicapp.sequencer
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
+import org.json.JSONObject
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
@@ -19,12 +22,36 @@ class MainActivity : AppCompatActivity() {
     // Set on the main thread, read from the WebView's binder thread.
     @Volatile private var pianoReady = false
 
-    // The engine is single-producer, so every engine call runs on the main
-    // thread. WebView calls arrive on a binder thread and are posted here.
+    // The engine and sequencer are single-producer, so every call runs on the
+    // main thread. WebView calls arrive on a binder thread and are posted here.
     private val handler = Handler(Looper.getMainLooper())
 
-    // C major triad.
-    private val chord = intArrayOf(60, 64, 67)
+    // The score being played. The part is the piano if its samples are loaded.
+    private var scorePart = 0
+    private var scoreLength = 0.0
+    private var lastState = ""
+
+    // Ticks the sequencer while it plays. Queues notes ahead, and reports
+    // note-ons and state changes to the page.
+    private var tickerOn = false
+    private val ticker = object : Runnable {
+        override fun run() {
+            val e = engine
+            if (e == null) {
+                tickerOn = false
+                return
+            }
+            e.sequencerTick()
+            drainHighlights(e)
+            val playing = e.sequencerIsPlaying()
+            reportState(e, playing)
+            if (playing) {
+                handler.postDelayed(this, TICK_MS)
+            } else {
+                tickerOn = false
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,7 +62,7 @@ class MainActivity : AppCompatActivity() {
 
         engine = AudioEngine.create()
         engine?.let { e ->
-            // Part 0: synthesized triangle wave.
+            // Part 0: synthesized triangle wave, used if the piano samples are missing.
             synthId = e.addSynth(AudioEngine.Waveform.TRIANGLE)
             e.setPartInstrument(0, synthId)
             e.setPartGain(0, 0.6f)
@@ -98,27 +125,108 @@ class MainActivity : AppCompatActivity() {
         return samples
     }
 
-    // Plays the chord on the given part and releases it after 1.5 seconds.
-    private fun playChord(part: Int) {
-        handler.post {
-            val e = engine ?: return@post
-            for (key in chord) e.noteOn(part, key, 0.8f)
-            handler.postDelayed({
-                if (engine === e) for (key in chord) e.noteOff(part, key)
-            }, 1500L)
+    // ---- Playback (main thread only)
+
+    // Loads an exercise and starts it from the beginning.
+    // json: {"bpm": 120, "notes": [{"key": 60, "beat": 0, "length": 0.9}, ...]}
+    private fun loadAndPlay(json: String) {
+        val e = engine ?: return
+        val obj = JSONObject(json)
+        val notes = obj.getJSONArray("notes")
+        val n = notes.length()
+        val keys = IntArray(n)
+        val beats = DoubleArray(n)
+        val lengths = DoubleArray(n)
+        var end = 0.0
+        for (i in 0 until n) {
+            val note = notes.getJSONObject(i)
+            keys[i] = note.getInt("key")
+            beats[i] = note.getDouble("beat")
+            lengths[i] = note.getDouble("length")
+            end = maxOf(end, beats[i] + lengths[i])
+        }
+
+        scorePart = if (pianoReady) 1 else 0
+        scoreLength = end
+        // Load first: it pauses whatever was playing. Then set the tempo
+        // (cheap while stopped), then start.
+        e.sequencerLoad(keys, beats, lengths, scorePart)
+        e.sequencerSetBpm(obj.getDouble("bpm"))
+        e.sequencerPlay()
+        lastState = ""
+        startTicker()
+    }
+
+    private fun togglePlay() {
+        val e = engine ?: return
+        if (e.sequencerIsPlaying()) {
+            e.sequencerPause()
+        } else {
+            e.sequencerPlay()  // restarts from the beginning if the score had finished
+        }
+        startTicker()
+    }
+
+    private fun pausePlay() {
+        engine?.sequencerPause()
+    }
+
+    private fun startTicker() {
+        if (!tickerOn) {
+            tickerOn = true
+            handler.post(ticker)
         }
     }
 
-    private inner class JavaScriptInterface {
-        // Piano if its samples have loaded, otherwise the synth.
-        fun play() = playChord(if (pianoReady) 1 else 0)
+    // Sends each note-on to the page with the beat it sounded on.
+    private fun drainHighlights(e: AudioEngine) {
+        val pairs = e.drainNoteOns(scorePart)
+        var i = 0
+        while (i + 1 < pairs.size) {
+            val beat = pairs[i]
+            val key = pairs[i + 1].toInt()
+            webView.evaluateJavascript(
+                String.format(Locale.US, "window.onNoteOn(%.4f,%d)", beat, key), null
+            )
+            i += 2
+        }
+    }
 
-        // Always the synth.
-        fun playSynth() = playChord(0)
+    private fun reportState(e: AudioEngine, playing: Boolean) {
+        val state = when {
+            playing -> "playing"
+            scoreLength > 0.0 && e.sequencerPlayhead() >= scoreLength -> "finished"
+            else -> "paused"
+        }
+        if (state != lastState) {
+            lastState = state
+            webView.evaluateJavascript("window.onPlaybackState('$state')", null)
+        }
+    }
+
+    // Methods the page calls as window.Android.<name>(...). They run on a
+    // binder thread, so they post to the main thread.
+    private inner class JavaScriptInterface {
+        @JavascriptInterface
+        fun playExercise(json: String) {
+            handler.post { loadAndPlay(json) }
+        }
+
+        @JavascriptInterface
+        fun togglePlayback() {
+            handler.post { togglePlay() }
+        }
+
+        @JavascriptInterface
+        fun pausePlayback() {
+            handler.post { pausePlay() }
+        }
     }
 
     override fun onDestroy() {
         super.onDestroy()
+        handler.removeCallbacksAndMessages(null)
+        tickerOn = false
         pianoReady = false
         engine?.close()
         engine = null
@@ -126,5 +234,6 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val SAMPLE_RATE = 48000
+        private const val TICK_MS = 10L
     }
 }
