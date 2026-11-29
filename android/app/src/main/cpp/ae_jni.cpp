@@ -206,6 +206,13 @@ Java_com_musicapp_sequencer_AudioEngine_nativeSeqSetBpm(JNIEnv*, jobject, jlong 
 }
 
 JNIEXPORT void JNICALL
+Java_com_musicapp_sequencer_AudioEngine_nativeSeqSeek(JNIEnv*, jobject, jlong handle,
+                                                      jdouble beat) {
+  Host* host = asHost(handle);
+  if (host && host->sequencer) host->sequencer->seek(beat);
+}
+
+JNIEXPORT void JNICALL
 Java_com_musicapp_sequencer_AudioEngine_nativeSeqTick(JNIEnv*, jobject, jlong handle) {
   Host* host = asHost(handle);
   if (host && host->sequencer) host->sequencer->tick();

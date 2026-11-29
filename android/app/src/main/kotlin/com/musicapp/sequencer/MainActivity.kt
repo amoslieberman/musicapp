@@ -59,6 +59,9 @@ class MainActivity : AppCompatActivity() {
             }
             e.sequencerTick()
             drainHighlights(e)
+            webView.evaluateJavascript(
+                String.format(Locale.US, "window.onPlayhead(%.4f)", e.sequencerPlayhead()), null
+            )
             val playing = e.sequencerIsPlaying()
             reportState(e, playing)
             if (playing) {
@@ -157,9 +160,9 @@ class MainActivity : AppCompatActivity() {
 
     // ---- Playback (main thread only)
 
-    // Loads an exercise and starts it from the beginning.
+    // Loads a score, moves to startBeat, and plays it if play is true.
     // json: {"bpm": 120, "notes": [{"key": 60, "beat": 0, "length": 0.9}, ...]}
-    private fun loadAndPlay(json: String) {
+    private fun loadScore(json: String, startBeat: Double, play: Boolean) {
         val e = engine ?: return
         val obj = JSONObject(json)
         val notes = obj.getJSONArray("notes")
@@ -178,13 +181,23 @@ class MainActivity : AppCompatActivity() {
 
         scorePart = if (pianoReady) 1 else 0
         scoreLength = end
-        // Load first: it pauses whatever was playing. Then set the tempo
-        // (cheap while stopped), then start.
+        // Load first: it pauses whatever was playing. Then set the tempo and
+        // position (both cheap while stopped), then start if asked.
         e.sequencerLoad(keys, beats, lengths, scorePart)
         e.sequencerSetBpm(obj.getDouble("bpm"))
-        e.sequencerPlay()
+        e.sequencerSeek(startBeat)
+        if (play) e.sequencerPlay()
         lastState = ""
         startTicker()
+    }
+
+    // Moves the playhead of the loaded score. Keeps playing if it was playing,
+    // or starts it if play is true.
+    private fun moveScore(beat: Double, play: Boolean) {
+        val e = engine ?: return
+        e.sequencerSeek(beat)
+        if (play && !e.sequencerIsPlaying()) e.sequencerPlay()
+        startTicker()  // reports the new position and state to the page
     }
 
     private fun togglePlay() {
@@ -199,6 +212,15 @@ class MainActivity : AppCompatActivity() {
 
     private fun pausePlay() {
         engine?.sequencerPause()
+    }
+
+    // A tempo change pauses the score. Play resumes from the same beat at the new tempo.
+    // The engine's own setBpm would resume by itself, so pause first.
+    private fun changeTempo(bpm: Double) {
+        val e = engine ?: return
+        e.sequencerPause()
+        e.sequencerSetBpm(bpm)
+        startTicker()  // reports the paused state and playhead to the page
     }
 
     private fun startTicker() {
@@ -239,7 +261,19 @@ class MainActivity : AppCompatActivity() {
     private inner class JavaScriptInterface {
         @JavascriptInterface
         fun playExercise(json: String) {
-            handler.post { loadAndPlay(json) }
+            handler.post { loadScore(json, 0.0, true) }
+        }
+
+        // Loads a score and starts it at beat, or only moves to beat if play is false.
+        @JavascriptInterface
+        fun playExerciseFrom(json: String, beat: Double, play: Boolean) {
+            handler.post { loadScore(json, beat, play) }
+        }
+
+        // Moves the loaded score to beat. Plays from there if play is true.
+        @JavascriptInterface
+        fun seekPlayback(beat: Double, play: Boolean) {
+            handler.post { moveScore(beat, play) }
         }
 
         @JavascriptInterface
@@ -250,6 +284,11 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun pausePlayback() {
             handler.post { pausePlay() }
+        }
+
+        @JavascriptInterface
+        fun setTempo(bpm: Double) {
+            handler.post { changeTempo(bpm) }
         }
 
         // Voice demo. Reported back through window.onVoiceState.

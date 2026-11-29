@@ -36,6 +36,7 @@ class AudioEngine private constructor(private var handle: Long) {
         @JvmStatic private external fun nativeSeqPlay(handle: Long)
         @JvmStatic private external fun nativeSeqPause(handle: Long)
         @JvmStatic private external fun nativeSeqSetBpm(handle: Long, bpm: Double)
+        @JvmStatic private external fun nativeSeqSeek(handle: Long, beat: Double)
         @JvmStatic private external fun nativeSeqTick(handle: Long)
         @JvmStatic private external fun nativeSeqIsPlaying(handle: Long): Boolean
         @JvmStatic private external fun nativeSeqPlayhead(handle: Long): Double
@@ -67,6 +68,8 @@ class AudioEngine private constructor(private var handle: Long) {
     fun sequencerPlay() = nativeSeqPlay(handle)
     fun sequencerPause() = nativeSeqPause(handle)
     fun sequencerSetBpm(bpm: Double) = nativeSeqSetBpm(handle, bpm)
+    // Moves the playhead. Keeps playing if the score is playing.
+    fun sequencerSeek(beat: Double) = nativeSeqSeek(handle, beat)
     fun sequencerTick() = nativeSeqTick(handle)
     fun sequencerIsPlaying(): Boolean = nativeSeqIsPlaying(handle)
     fun sequencerPlayhead(): Double = nativeSeqPlayhead(handle)
