@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "id": "drum-standard",
+  "title": "Standard Beat",
+  "section": "Drums",
+  "level": "Beginner",
+  "description": "Hi-hat on every eighth, bass on beat 1, snare on beats 2 and 4.",
+  "meter": {
+    "beats": 4,
+    "beatType": 4
+  },
+  "tempo": {
+    "bpm": 100,
+    "min": 40,
+    "max": 200
+  },
+  "repeat": 0,
+  "bars": [
+    {
+      "label": "Standard"
+    }
+  ],
+  "events": [
+    {
+      "part": "drums",
+      "beat": 0,
+      "length": 0.25,
+      "drum": "hat",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 0,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 0.5,
+      "length": 0.25,
+      "drum": "hat",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 1,
+      "length": 0.25,
+      "drum": "hat",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 1,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 1.5,
+      "length": 0.25,
+      "drum": "hat",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 2,
+      "length": 0.25,
+      "drum": "hat",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 2.5,
+      "length": 0.25,
+      "drum": "hat",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 3,
+      "length": 0.25,
+      "drum": "hat",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 3,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 3.5,
+      "length": 0.25,
+      "drum": "hat",
+      "velocity": 1
+    }
+  ],
+  "views": [
+    {
+      "type": "drumGrid",
+      "rows": [
+        "hat",
+        "kick",
+        "snare"
+      ]
+    }
+  ],
+  "controls": {}
+}

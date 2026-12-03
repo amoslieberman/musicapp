@@ -27,6 +27,18 @@ namespace {
 
 constexpr const char* kTag = "voice_capture";
 constexpr int kRequestedRate = 48000;
+
+// Looser than the library defaults (0.8 confidence, YIN 0.15), so a quiet voice, or one
+// sung over other sound, still gives readings. The trade-off is more octave errors, which
+// the smoother already rejects.
+constexpr double kYinThreshold = 0.2;
+constexpr double kMinConfidence = 0.6;
+
+ae::SmootherConfig voiceSmootherConfig() {
+  ae::SmootherConfig c;
+  c.minConfidence = kMinConfidence;
+  return c;
+}
 constexpr int kHop = 512;             // samples between analyses (about 10.7 ms at 48 kHz)
 constexpr std::size_t kRingSize = 16384;
 
@@ -97,7 +109,7 @@ public:
     if (!stream_) return false;
 
     sampleRate_ = stream_->getSampleRate();
-    detector_ = std::make_unique<ae::PitchDetector>(sampleRate_);
+    detector_ = std::make_unique<ae::PitchDetector>(sampleRate_, 70.0, 1000.0, kYinThreshold);
     window_.assign(detector_->frameLength(), 0.0f);
 
     running_ = true;
@@ -201,7 +213,7 @@ private:
 
   std::shared_ptr<oboe::AudioStream> stream_;
   std::unique_ptr<ae::PitchDetector> detector_;
-  ae::PitchSmoother smoother_;  // only used by the analysis thread
+  ae::PitchSmoother smoother_{voiceSmootherConfig()};  // only used by the analysis thread
   ae::SpscRing<float, kRingSize> samples_;
   std::vector<float> window_;
   int sampleRate_ = kRequestedRate;

@@ -1,0 +1,684 @@
+{
+  "schemaVersion": 1,
+  "id": "piano-scrapple",
+  "title": "Scrapple from the Apple",
+  "section": "Piano",
+  "level": "Advanced",
+  "description": "The first two lines of the head, with the first bar of the third. Melody and rhythm from the chart, with no chords.",
+  "source": {
+    "title": "Scrapple From The Apple",
+    "composer": "Charlie Parker",
+    "source": "User photograph, page 21",
+    "scope": "First two systems and first measure of third system; bridge excluded",
+    "status": "Draft visual transcription; not independently verified. Measure 4 accidental and rest interpretation, and some slur/tie details need review."
+  },
+  "tempo": {
+    "bpm": 100,
+    "min": 40,
+    "max": 200
+  },
+  "meter": {
+    "beats": 4,
+    "beatType": 4,
+    "showTimeSignature": true
+  },
+  "key": {
+    "tonic": "D",
+    "signature": "G"
+  },
+  "swing": true,
+  "repeat": 1,
+  "measures": [
+    {
+      "number": 1,
+      "system": 1,
+      "events": [
+        {
+          "type": "rest",
+          "offsetQuarterNotes": "0",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "1/2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "G#4",
+          "accidental": "sharp"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "1",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "A4",
+          "beamGroup": "1a"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3/2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "C5",
+          "beamGroup": "1a"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "B4",
+          "beamGroup": "1b"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "5/2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "A4",
+          "beamGroup": "1b"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "G4",
+          "accidental": "natural",
+          "beamGroup": "1c"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "7/2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "E4",
+          "beamGroup": "1c"
+        }
+      ],
+      "totalQuarterNotes": "4",
+      "repeatStart": true
+    },
+    {
+      "number": 2,
+      "system": 1,
+      "events": [
+        {
+          "type": "note",
+          "offsetQuarterNotes": "0",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "A4",
+          "beamGroup": "2a"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "1/2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "D5",
+          "beamGroup": "2a"
+        },
+        {
+          "type": "rest",
+          "offsetQuarterNotes": "1",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter"
+        },
+        {
+          "type": "rest",
+          "offsetQuarterNotes": "2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "5/2",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "C5",
+          "articulation": "staccato"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "7/2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "B4"
+        }
+      ],
+      "totalQuarterNotes": "4"
+    },
+    {
+      "number": 3,
+      "system": 1,
+      "events": [
+        {
+          "type": "note",
+          "offsetQuarterNotes": "0",
+          "durationQuarterNotes": "3/4",
+          "notationType": "eighth",
+          "pitch": "C5",
+          "dots": 1,
+          "beamGroup": "3a"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3/4",
+          "durationQuarterNotes": "1/4",
+          "notationType": "16th",
+          "pitch": "G5",
+          "beamGroup": "3a"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "1",
+          "durationQuarterNotes": "1/3",
+          "notationType": "eighth",
+          "pitch": "E5",
+          "tuplet": {
+            "actualNotes": 3,
+            "normalNotes": 2
+          },
+          "beamGroup": "3b"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "4/3",
+          "durationQuarterNotes": "1/3",
+          "notationType": "eighth",
+          "pitch": "C5",
+          "tuplet": {
+            "actualNotes": 3,
+            "normalNotes": 2
+          },
+          "beamGroup": "3b"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "5/3",
+          "durationQuarterNotes": "1/3",
+          "notationType": "eighth",
+          "pitch": "A4",
+          "tuplet": {
+            "actualNotes": 3,
+            "normalNotes": 2
+          },
+          "beamGroup": "3b"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "B4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "5/2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "E4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "A4",
+          "beamGroup": "3c"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "7/2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "Eb4",
+          "accidental": "flat",
+          "beamGroup": "3c"
+        }
+      ],
+      "totalQuarterNotes": "4"
+    },
+    {
+      "number": 4,
+      "system": 1,
+      "events": [
+        {
+          "type": "rest",
+          "offsetQuarterNotes": "0",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter"
+        },
+        {
+          "type": "rest",
+          "offsetQuarterNotes": "1",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3/2",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "B4",
+          "articulation": "staccato",
+          "uncertain": "Accidental-like mark before note needs verification."
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "5/2",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "C5",
+          "articulation": "staccato"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "7/2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "B4"
+        }
+      ],
+      "totalQuarterNotes": "4"
+    },
+    {
+      "number": 5,
+      "system": 2,
+      "events": [
+        {
+          "type": "note",
+          "offsetQuarterNotes": "0",
+          "durationQuarterNotes": "3/4",
+          "notationType": "eighth",
+          "pitch": "D5",
+          "dots": 1,
+          "beamGroup": "5a"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3/4",
+          "durationQuarterNotes": "1/4",
+          "notationType": "16th",
+          "pitch": "B4",
+          "beamGroup": "5a"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "1",
+          "durationQuarterNotes": "1/3",
+          "notationType": "eighth",
+          "pitch": "A4",
+          "tuplet": {
+            "actualNotes": 3,
+            "normalNotes": 2
+          },
+          "beamGroup": "5b"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "4/3",
+          "durationQuarterNotes": "1/3",
+          "notationType": "eighth",
+          "pitch": "G4",
+          "tuplet": {
+            "actualNotes": 3,
+            "normalNotes": 2
+          },
+          "beamGroup": "5b"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "5/3",
+          "durationQuarterNotes": "1/3",
+          "notationType": "eighth",
+          "pitch": "A4",
+          "tuplet": {
+            "actualNotes": 3,
+            "normalNotes": 2
+          },
+          "beamGroup": "5b",
+          "tieStart": true
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "2",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "A4",
+          "tieEnd": true
+        },
+        {
+          "type": "rest",
+          "offsetQuarterNotes": "3",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "7/2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "G5",
+          "slurStart": "s1"
+        }
+      ],
+      "totalQuarterNotes": "4"
+    },
+    {
+      "number": 6,
+      "system": 2,
+      "events": [
+        {
+          "type": "note",
+          "offsetQuarterNotes": "0",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "E5",
+          "articulation": "staccato",
+          "slurEnd": "s1"
+        },
+        {
+          "type": "rest",
+          "offsetQuarterNotes": "1",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3/2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "F#5",
+          "tieStart": true
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "F#5",
+          "tieEnd": true,
+          "beamGroup": "6a"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "5/2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "E5",
+          "beamGroup": "6a"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3",
+          "durationQuarterNotes": "1/3",
+          "notationType": "eighth",
+          "pitch": "B4",
+          "tuplet": {
+            "actualNotes": 3,
+            "normalNotes": 2
+          },
+          "beamGroup": "6b"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "10/3",
+          "durationQuarterNotes": "1/3",
+          "notationType": "eighth",
+          "pitch": "C5",
+          "tuplet": {
+            "actualNotes": 3,
+            "normalNotes": 2
+          },
+          "beamGroup": "6b"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "11/3",
+          "durationQuarterNotes": "1/3",
+          "notationType": "eighth",
+          "pitch": "C#5",
+          "tuplet": {
+            "actualNotes": 3,
+            "normalNotes": 2
+          },
+          "accidental": "sharp",
+          "beamGroup": "6b"
+        }
+      ],
+      "totalQuarterNotes": "4"
+    },
+    {
+      "number": 7,
+      "system": 2,
+      "events": [
+        {
+          "type": "note",
+          "offsetQuarterNotes": "0",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "D5"
+        },
+        {
+          "type": "rest",
+          "offsetQuarterNotes": "1",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3/2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "B4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "C5",
+          "beamGroup": "7a"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "5/2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "B4",
+          "beamGroup": "7a"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "A#4",
+          "accidental": "sharp",
+          "beamGroup": "7b"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "7/2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "B4",
+          "beamGroup": "7b"
+        }
+      ],
+      "totalQuarterNotes": "4",
+      "ending": 1,
+      "endingStart": true
+    },
+    {
+      "number": 8,
+      "system": 2,
+      "events": [
+        {
+          "type": "note",
+          "offsetQuarterNotes": "0",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "D5",
+          "beamGroup": "8a"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "1/2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "B4",
+          "beamGroup": "8a"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "1",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "C5",
+          "beamGroup": "8b"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3/2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "D5",
+          "beamGroup": "8b"
+        },
+        {
+          "type": "rest",
+          "offsetQuarterNotes": "2",
+          "durationQuarterNotes": "2",
+          "notationType": "half"
+        }
+      ],
+      "totalQuarterNotes": "4",
+      "ending": 1,
+      "endingStop": true,
+      "repeatEnd": true
+    },
+    {
+      "number": 9,
+      "system": 2,
+      "events": [
+        {
+          "type": "note",
+          "offsetQuarterNotes": "0",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "D5"
+        },
+        {
+          "type": "rest",
+          "offsetQuarterNotes": "1",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3/2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "B4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "C5",
+          "beamGroup": "9a"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "5/2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "B4",
+          "beamGroup": "9a"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "A#4",
+          "accidental": "sharp",
+          "beamGroup": "9b"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "7/2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "B4",
+          "beamGroup": "9b"
+        }
+      ],
+      "totalQuarterNotes": "4",
+      "ending": 2,
+      "endingStart": true
+    },
+    {
+      "number": 10,
+      "system": 3,
+      "events": [
+        {
+          "type": "note",
+          "offsetQuarterNotes": "0",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "G4",
+          "beamGroup": "10a"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "1/2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "D4",
+          "beamGroup": "10a"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "1",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "F#4",
+          "beamGroup": "10a"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3/2",
+          "durationQuarterNotes": "1/2",
+          "notationType": "eighth",
+          "pitch": "G4",
+          "beamGroup": "10a"
+        },
+        {
+          "type": "rest",
+          "offsetQuarterNotes": "2",
+          "durationQuarterNotes": "2",
+          "notationType": "half"
+        }
+      ],
+      "totalQuarterNotes": "4",
+      "ending": 2,
+      "endingStop": true,
+      "barline": "double"
+    }
+  ],
+  "views": [
+    {
+      "type": "sheet"
+    },
+    {
+      "type": "barLabel"
+    }
+  ],
+  "controls": {}
+}

@@ -164,25 +164,28 @@ Java_com_musicapp_sequencer_AudioEngine_nativeAllNotesOff(JNIEnv*, jobject, jlon
 
 // ---- Sequencer. Call from the control (main) thread only.
 
-// Loads a score: note i is keys[i] starting at beats[i] for lengths[i] beats.
+// Loads a score: note i is keys[i] starting at beats[i] for lengths[i] beats, at velocities[i].
 JNIEXPORT void JNICALL
 Java_com_musicapp_sequencer_AudioEngine_nativeSeqLoad(JNIEnv* env, jobject, jlong handle,
                                                       jintArray keys, jdoubleArray beats,
-                                                      jdoubleArray lengths, jint part) {
+                                                      jdoubleArray lengths, jfloatArray velocities,
+                                                      jint part) {
   Host* host = asHost(handle);
   if (!host || !host->sequencer) return;
   const jsize n = env->GetArrayLength(keys);
   jint* k = env->GetIntArrayElements(keys, nullptr);
   jdouble* b = env->GetDoubleArrayElements(beats, nullptr);
   jdouble* l = env->GetDoubleArrayElements(lengths, nullptr);
+  jfloat* v = env->GetFloatArrayElements(velocities, nullptr);
   ae::Score score;
   for (jsize i = 0; i < n; ++i) {
     score.addNote(ae::ScoreNote{b[i], l[i], static_cast<uint8_t>(part),
-                                static_cast<uint8_t>(k[i]), 0.8f});
+                                static_cast<uint8_t>(k[i]), v[i]});
   }
   env->ReleaseIntArrayElements(keys, k, JNI_ABORT);
   env->ReleaseDoubleArrayElements(beats, b, JNI_ABORT);
   env->ReleaseDoubleArrayElements(lengths, l, JNI_ABORT);
+  env->ReleaseFloatArrayElements(velocities, v, JNI_ABORT);
   host->sequencer->load(score);
 }
 

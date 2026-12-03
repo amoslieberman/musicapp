@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "id": "drum-doubles",
+  "title": "Double Strokes",
+  "section": "Drums",
+  "level": "Beginner",
+  "description": "16th notes on the snare in double strokes: right, right, left, left. The first stroke of each pair is accented.",
+  "meter": {
+    "beats": 4,
+    "beatType": 4
+  },
+  "tempo": {
+    "bpm": 100,
+    "min": 40,
+    "max": 200
+  },
+  "repeat": 0,
+  "bars": [
+    {
+      "label": "Doubles"
+    }
+  ],
+  "events": [
+    {
+      "part": "drums",
+      "beat": 0,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 1,
+      "hand": "R"
+    },
+    {
+      "part": "drums",
+      "beat": 0.25,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.5,
+      "hand": "R"
+    },
+    {
+      "part": "drums",
+      "beat": 0.5,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 1,
+      "hand": "L"
+    },
+    {
+      "part": "drums",
+      "beat": 0.75,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.5,
+      "hand": "L"
+    },
+    {
+      "part": "drums",
+      "beat": 1,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 1,
+      "hand": "R"
+    },
+    {
+      "part": "drums",
+      "beat": 1.25,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.5,
+      "hand": "R"
+    },
+    {
+      "part": "drums",
+      "beat": 1.5,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 1,
+      "hand": "L"
+    },
+    {
+      "part": "drums",
+      "beat": 1.75,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.5,
+      "hand": "L"
+    },
+    {
+      "part": "drums",
+      "beat": 2,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 1,
+      "hand": "R"
+    },
+    {
+      "part": "drums",
+      "beat": 2.25,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.5,
+      "hand": "R"
+    },
+    {
+      "part": "drums",
+      "beat": 2.5,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 1,
+      "hand": "L"
+    },
+    {
+      "part": "drums",
+      "beat": 2.75,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.5,
+      "hand": "L"
+    },
+    {
+      "part": "drums",
+      "beat": 3,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 1,
+      "hand": "R"
+    },
+    {
+      "part": "drums",
+      "beat": 3.25,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.5,
+      "hand": "R"
+    },
+    {
+      "part": "drums",
+      "beat": 3.5,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 1,
+      "hand": "L"
+    },
+    {
+      "part": "drums",
+      "beat": 3.75,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.5,
+      "hand": "L"
+    }
+  ],
+  "views": [
+    {
+      "type": "drumGrid",
+      "rows": [
+        "snare"
+      ]
+    }
+  ],
+  "controls": {}
+}

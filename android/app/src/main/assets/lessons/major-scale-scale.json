@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "id": "major-scale-scale",
+  "title": "Scale",
+  "section": "Vocals",
+  "level": "Beginner",
+  "description": "Sing the major scale up one octave, then back down, one note per beat.",
+  "series": {
+    "id": "major-scale",
+    "name": "Major Scale",
+    "order": 1,
+    "level": "Beginner",
+    "description": "Scales, thirds, and neighbor tones in every major key."
+  },
+  "tempo": {
+    "bpm": 120,
+    "min": 40,
+    "max": 200
+  },
+  "key": {
+    "tonic": "C",
+    "signature": "C"
+  },
+  "swing": false,
+  "repeat": 1,
+  "events": [
+    {
+      "part": "melody",
+      "beat": 0,
+      "length": 0.9,
+      "pitch": 60,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 1,
+      "length": 0.9,
+      "pitch": 62,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 2,
+      "length": 0.9,
+      "pitch": 64,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 3,
+      "length": 0.9,
+      "pitch": 65,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 4,
+      "length": 0.9,
+      "pitch": 67,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 5,
+      "length": 0.9,
+      "pitch": 69,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 6,
+      "length": 0.9,
+      "pitch": 71,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 7,
+      "length": 0.9,
+      "pitch": 72,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 8,
+      "length": 0.9,
+      "pitch": 71,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 9,
+      "length": 0.9,
+      "pitch": 69,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 10,
+      "length": 0.9,
+      "pitch": 67,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 11,
+      "length": 0.9,
+      "pitch": 65,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 12,
+      "length": 0.9,
+      "pitch": 64,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 13,
+      "length": 0.9,
+      "pitch": 62,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 14,
+      "length": 0.9,
+      "pitch": 60,
+      "target": true
+    }
+  ],
+  "views": [
+    {
+      "type": "roll",
+      "solfege": true,
+      "alignment": true
+    }
+  ],
+  "controls": {
+    "transpose": true,
+    "voice": true
+  }
+}

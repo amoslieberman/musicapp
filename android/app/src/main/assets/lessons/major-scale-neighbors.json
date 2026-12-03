@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 1,
+  "id": "major-scale-neighbors",
+  "title": "Neighbors",
+  "section": "Vocals",
+  "level": "Beginner",
+  "description": "Up the scale with 1-2-1, 1-3-1, and so on to the octave, then back down from 8.",
+  "series": {
+    "id": "major-scale",
+    "name": "Major Scale",
+    "order": 3,
+    "level": "Beginner",
+    "description": "Scales, thirds, and neighbor tones in every major key."
+  },
+  "tempo": {
+    "bpm": 120,
+    "min": 40,
+    "max": 200
+  },
+  "key": {
+    "tonic": "C",
+    "signature": "C"
+  },
+  "swing": false,
+  "repeat": 1,
+  "events": [
+    {
+      "part": "melody",
+      "beat": 0,
+      "length": 0.9,
+      "pitch": 60,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 1,
+      "length": 0.9,
+      "pitch": 62,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 2,
+      "length": 0.9,
+      "pitch": 60,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 3,
+      "length": 0.9,
+      "pitch": 60,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 4,
+      "length": 0.9,
+      "pitch": 64,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 5,
+      "length": 0.9,
+      "pitch": 60,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 6,
+      "length": 0.9,
+      "pitch": 60,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 7,
+      "length": 0.9,
+      "pitch": 65,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 8,
+      "length": 0.9,
+      "pitch": 60,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 9,
+      "length": 0.9,
+      "pitch": 60,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 10,
+      "length": 0.9,
+      "pitch": 67,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 11,
+      "length": 0.9,
+      "pitch": 60,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 12,
+      "length": 0.9,
+      "pitch": 60,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 13,
+      "length": 0.9,
+      "pitch": 69,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 14,
+      "length": 0.9,
+      "pitch": 60,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 15,
+      "length": 0.9,
+      "pitch": 60,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 16,
+      "length": 0.9,
+      "pitch": 71,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 17,
+      "length": 0.9,
+      "pitch": 60,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 18,
+      "length": 0.9,
+      "pitch": 60,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 19,
+      "length": 0.9,
+      "pitch": 72,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 20,
+      "length": 0.9,
+      "pitch": 60,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 21,
+      "length": 0.9,
+      "pitch": 72,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 22,
+      "length": 0.9,
+      "pitch": 71,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 23,
+      "length": 0.9,
+      "pitch": 72,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 24,
+      "length": 0.9,
+      "pitch": 72,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 25,
+      "length": 0.9,
+      "pitch": 69,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 26,
+      "length": 0.9,
+      "pitch": 72,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 27,
+      "length": 0.9,
+      "pitch": 72,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 28,
+      "length": 0.9,
+      "pitch": 67,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 29,
+      "length": 0.9,
+      "pitch": 72,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 30,
+      "length": 0.9,
+      "pitch": 72,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 31,
+      "length": 0.9,
+      "pitch": 65,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 32,
+      "length": 0.9,
+      "pitch": 72,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 33,
+      "length": 0.9,
+      "pitch": 72,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 34,
+      "length": 0.9,
+      "pitch": 64,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 35,
+      "length": 0.9,
+      "pitch": 72,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 36,
+      "length": 0.9,
+      "pitch": 72,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 37,
+      "length": 0.9,
+      "pitch": 62,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 38,
+      "length": 0.9,
+      "pitch": 72,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 39,
+      "length": 0.9,
+      "pitch": 72,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 40,
+      "length": 0.9,
+      "pitch": 60,
+      "target": true
+    },
+    {
+      "part": "melody",
+      "beat": 41,
+      "length": 0.9,
+      "pitch": 72,
+      "target": true
+    }
+  ],
+  "views": [
+    {
+      "type": "roll",
+      "solfege": true,
+      "alignment": true
+    }
+  ],
+  "controls": {
+    "transpose": true,
+    "voice": true
+  }
+}

@@ -56,6 +56,24 @@ function drumContext() {
     return drumCtx;
 }
 
+// The recordings are very quiet (peaks at a few percent of full scale). Each one is scaled to
+// the same peak, so the velocity or the tap sets how loud it is.
+function normalizeDrumBuffer(buffer) {
+    let peak = 0;
+    for (let c = 0; c < buffer.numberOfChannels; c++) {
+        const d = buffer.getChannelData(c);
+        for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i]));
+    }
+    if (peak > 0) {
+        const gain = 0.8 / peak;
+        for (let c = 0; c < buffer.numberOfChannels; c++) {
+            const d = buffer.getChannelData(c);
+            for (let i = 0; i < d.length; i++) d[i] *= gain;
+        }
+    }
+    return buffer;
+}
+
 function loadDrumBuffer(url) {
     if (!drumBuffers.has(url)) {
         const p = fetch(url)
@@ -64,6 +82,7 @@ function loadDrumBuffer(url) {
                 return r.arrayBuffer();
             })
             .then((data) => drumContext().decodeAudioData(data))
+            .then(normalizeDrumBuffer)
             .catch((err) => {
                 drumBuffers.delete(url);  // retry on the next tap
                 throw err;

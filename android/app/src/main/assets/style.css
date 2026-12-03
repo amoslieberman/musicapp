@@ -380,7 +380,7 @@ main.exercise-page .top-row {
 
 .beat-grid {
     display: grid;
-    grid-template-columns: 52px repeat(16, 1fr);
+    grid-template-columns: 64px repeat(16, 1fr);
     gap: 3px;
     align-items: center;
     margin-top: 16px;
@@ -388,9 +388,9 @@ main.exercise-page .top-row {
 
 .beat-label {
     color: #b0b0b0;
-    font-size: 0.75em;
+    font-size: 0.7em;
+    line-height: 1.15;
     text-align: left;
-    white-space: nowrap;
 }
 
 .beat-count {
@@ -413,12 +413,172 @@ main.exercise-page .top-row {
     background: rgba(159, 180, 255, 0.4);
 }
 
+.beat-cell.sticking {
+    height: auto;
+    background: none;
+    color: #b0b0b0;
+    font-size: 0.75em;
+    font-weight: 600;
+    text-align: center;
+}
+
 .beat-cell.current {
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
 }
 
 .beat-cell.hit {
     background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+/* Sheet music for the piano pages: the lines of music sit in a window that scrolls. The
+   window scrolls by hand (drag up or down) and by playback, which moves it to each new line. */
+.piano-viewport {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    scrollbar-width: none;
+    position: relative;
+    margin-top: 10px;
+}
+
+.piano-viewport::-webkit-scrollbar {
+    display: none;
+}
+
+.piano-score {
+    cursor: pointer;   /* tap a bar to play from it */
+}
+
+.piano-score svg {
+    display: block;
+    width: 100%;
+}
+
+/* The piano page: the controls sit at the bottom edge of the screen and the sheet music
+   takes the space above them. */
+main.exercise-page.piano-page {
+    padding-bottom: 0;
+}
+
+main.exercise-page.piano-page .desc {
+    font-size: 0.78em;
+}
+
+.piano-controls {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* The hummed scale: one box for each scale degree, lit as it plays. */
+.hum-note {
+    text-align: center;
+    margin: 12px 0 0;
+}
+
+.hum-scale {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 24px 0 8px;
+}
+
+.hum-degree {
+    min-width: 56px;
+    padding: 10px 8px;
+    border-radius: 12px;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.06);
+    color: #b0b0b0;
+}
+
+.hum-degree.current {
+    background: #f093fb;
+    color: #1a1a2e;
+}
+
+/* Controls under the views of a lesson without sheet music sit right below them. */
+.lesson-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* A lesson with a roll takes the room the page leaves for it, as the roll did before lessons. */
+main.exercise-page.roll-page .lesson-views {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+main.exercise-page.roll-page .lesson-view {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* The note being played on the piano page is shown in yellow. */
+.score-line svg g.score-playing,
+.score-line svg g.score-playing * {
+    fill: #ffd166;
+    stroke: #ffd166;
+}
+
+/* VexFlow draws the notation in groups inside the SVG. Make them white on the dark page;
+   the bar highlight is a direct child of the SVG, so it is not changed. */
+.score-line svg g,
+.score-line svg g * {
+    fill: #ffffff;
+    stroke: #ffffff;
+}
+
+.beat-bar {
+    color: #9fb4ff;
+    font-size: 0.9em;
+    margin-top: 12px;
+    min-height: 1.2em;
+}
+
+/* Bar navigation: arrows on each side of the bar name, then the loop button. */
+.bar-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.bar-nav .beat-bar {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    text-align: center;
+}
+
+main.exercise-page .pill.arrow {
+    min-width: 52px;
+    padding: 8px 0;
+}
+
+.loop-row {
+    display: flex;
+    justify-content: center;
+    margin-top: 8px;
+}
+
+main.exercise-page .loop-row .pill {
+    min-width: 0;
+    padding: 6px 16px;
+    font-size: 0.9em;
+}
+
+.pill[aria-pressed="true"] {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-color: transparent;
 }
 
 .beat-controls {
@@ -487,4 +647,32 @@ span.pill {
     max-width: 480px;
     height: 170px;
     margin: 16px auto 0;
+}
+
+/* Microphone level meter on the scale page. */
+.mic {
+    margin: 8px auto 0;
+    max-width: 420px;
+    width: 100%;
+}
+
+.mic-bar {
+    height: 10px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+}
+
+.mic-level {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #7ee0a0 0%, #ffd166 70%, #ff8fa0 100%);
+    transition: width 0.08s linear;
+}
+
+.mic-info {
+    text-align: center;
+    color: #b0b0b0;
+    font-size: 0.85em;
+    margin-top: 4px;
 }

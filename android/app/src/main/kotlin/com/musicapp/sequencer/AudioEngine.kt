@@ -31,7 +31,8 @@ class AudioEngine private constructor(private var handle: Long) {
         @JvmStatic private external fun nativeNoteOff(handle: Long, part: Int, key: Int): Boolean
         @JvmStatic private external fun nativeAllNotesOff(handle: Long)
         @JvmStatic private external fun nativeSeqLoad(
-            handle: Long, keys: IntArray, beats: DoubleArray, lengths: DoubleArray, part: Int
+            handle: Long, keys: IntArray, beats: DoubleArray, lengths: DoubleArray,
+            velocities: FloatArray, part: Int
         )
         @JvmStatic private external fun nativeSeqPlay(handle: Long)
         @JvmStatic private external fun nativeSeqPause(handle: Long)
@@ -63,8 +64,9 @@ class AudioEngine private constructor(private var handle: Long) {
     // ---- Sequencer. Control thread only (same thread as the calls above).
 
     // Replaces the score. Each note is (keys[i], beats[i], lengths[i]) on `part`.
-    fun sequencerLoad(keys: IntArray, beats: DoubleArray, lengths: DoubleArray, part: Int) =
-        nativeSeqLoad(handle, keys, beats, lengths, part)
+    fun sequencerLoad(
+        keys: IntArray, beats: DoubleArray, lengths: DoubleArray, velocities: FloatArray, part: Int
+    ) = nativeSeqLoad(handle, keys, beats, lengths, velocities, part)
     fun sequencerPlay() = nativeSeqPlay(handle)
     fun sequencerPause() = nativeSeqPause(handle)
     fun sequencerSetBpm(bpm: Double) = nativeSeqSetBpm(handle, bpm)

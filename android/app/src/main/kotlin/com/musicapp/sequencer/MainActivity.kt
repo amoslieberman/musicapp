@@ -25,6 +25,8 @@ class MainActivity : AppCompatActivity() {
 
     // Set on the main thread, read from the WebView's binder thread.
     @Volatile private var pianoReady = false
+    // How many of the drum samples loaded (-1 until the loading has finished).
+    @Volatile private var drumsLoaded = -1
 
     // The engine and sequencer are single-producer, so every call runs on the
     // main thread. WebView calls arrive on a binder thread and are posted here.
@@ -32,13 +34,21 @@ class MainActivity : AppCompatActivity() {
 
     // Voice recording demo page.
     private lateinit var voiceDemo: VoiceDemo
+    // Set when the scale page asked for the microphone, so the answer starts pitch readings.
+    private var listenAfterPermission = false
+
     private val micPermission = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
-        if (granted) {
+        val forPitch = listenAfterPermission
+        listenAfterPermission = false
+        if (granted && forPitch) {
+            voiceDemo.startListening()  // the scale page asked for pitch readings
+        } else if (granted) {
             voiceDemo.toggleRecord()
         } else {
-            reportVoiceError("Microphone permission is needed to record.")
+            reportVoiceError(if (forPitch) "Microphone permission is needed for pitch."
+                             else "Microphone permission is needed to record.")
         }
     }
 
@@ -87,8 +97,8 @@ class MainActivity : AppCompatActivity() {
         voiceDemo.onPitch = { r ->
             webView.evaluateJavascript(
                 String.format(
-                    Locale.US, "window.onPitch(%s,%.3f,%d,%.2f,%.3f)",
-                    r.voiced, r.midi, r.noteMidi, r.centsOff, r.confidence
+                    Locale.US, "window.onPitch(%s,%.3f,%d,%.2f,%.3f,%.4f)",
+                    r.voiced, r.midi, r.noteMidi, r.centsOff, r.confidence, r.rms
                 ), null
             )
         }
@@ -124,6 +134,21 @@ class MainActivity : AppCompatActivity() {
     // thread. Each zone is handed to the main thread for the engine call.
     // If the folder is missing, the piano stays silent and synth still works.
     private fun loadPianoSamples(e: AudioEngine, samplerId: Int) {
+        // The drum samples download on their own thread, so the piano is not held up by the
+        // network. Drums that arrive within DRUM_WAIT_MS are added to the sampler with the
+        // piano, on keys below the piano's range, so a score can play both on one clock.
+        val drums = java.util.concurrent.ConcurrentHashMap<Int, Wav>()
+        val drumThread = Thread {
+            for ((key, file) in DRUM_FILES) {
+                try {
+                    drums[key] = normalizePeak(parseWav(downloadBytes(DRUM_BASE + file)))
+                } catch (err: Exception) {
+                    android.util.Log.w("Drums", "could not load $file: $err")
+                }
+            }
+        }
+        drumThread.start()
+
         Thread {
             val names = try {
                 assets.list("piano") ?: emptyArray()
@@ -141,6 +166,18 @@ class MainActivity : AppCompatActivity() {
                     if (engine === e) e.addSampleZone(samplerId, midi, pcm, SAMPLE_RATE)
                 }
             }
+
+            // Wait a little for the drums. Zones must be added before the sampler is assigned
+            // to a part, so a drum that is later than this is left out.
+            drumThread.join(DRUM_WAIT_MS)
+            val loaded = drums.entries.toList()
+            drumsLoaded = loaded.size
+            for ((key, wav) in loaded) {
+                handler.post {
+                    if (engine === e) e.addSampleZone(samplerId, key, wav.pcm, wav.rate)
+                }
+            }
+
             handler.post {
                 if (engine === e && pianoId >= 0) {
                     e.setPartInstrument(1, samplerId)
@@ -149,6 +186,85 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }.start()
+    }
+
+    private class Wav(val pcm: ShortArray, val rate: Int)
+
+    // The drum recordings are very quiet (peaks at a few percent of full scale), so each one is
+    // scaled up to the same peak. The velocity of each hit then sets how loud it is.
+    private fun normalizePeak(w: Wav, target: Int = 20000): Wav {
+        var peak = 0
+        for (s in w.pcm) peak = maxOf(peak, Math.abs(s.toInt()))
+        if (peak == 0) return w
+        val gain = target.toDouble() / peak
+        val out = ShortArray(w.pcm.size) { i ->
+            Math.round(w.pcm[i].toDouble() * gain).coerceIn(-32768L, 32767L).toInt().toShort()
+        }
+        return Wav(out, w.rate)
+    }
+
+    // Downloads a file as bytes. Throws if it cannot be fetched.
+    private fun downloadBytes(url: String): ByteArray {
+        val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+        conn.connectTimeout = 5000
+        conn.readTimeout = 10000
+        try {
+            if (conn.responseCode != 200) throw java.io.IOException("HTTP ${conn.responseCode}")
+            return conn.inputStream.use { it.readBytes() }
+        } finally {
+            conn.disconnect()
+        }
+    }
+
+    // Reads a RIFF/WAVE file as mono 16-bit samples. Handles 16, 24 and 32-bit integer
+    // and 32-bit float PCM, and any number of channels (they are averaged).
+    private fun parseWav(b: ByteArray): Wav {
+        val bb = ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN)
+        require(b.size > 12 && String(b, 0, 4, Charsets.US_ASCII) == "RIFF" &&
+            String(b, 8, 4, Charsets.US_ASCII) == "WAVE") { "not a WAVE file" }
+        var pos = 12
+        var format = 1
+        var channels = 0
+        var rate = 0
+        var bits = 0
+        var dataStart = -1
+        var dataLen = 0
+        while (pos + 8 <= b.size) {
+            val id = String(b, pos, 4, Charsets.US_ASCII)
+            val len = bb.getInt(pos + 4)
+            val body = pos + 8
+            if (id == "fmt ") {
+                format = bb.getShort(body).toInt() and 0xffff
+                channels = bb.getShort(body + 2).toInt()
+                rate = bb.getInt(body + 4)
+                bits = bb.getShort(body + 14).toInt()
+            } else if (id == "data") {
+                dataStart = body
+                dataLen = minOf(len, b.size - body)
+                break
+            }
+            pos = body + len + (len and 1)
+        }
+        require(dataStart >= 0 && channels > 0 && rate > 0 && bits > 0) { "bad WAVE header" }
+
+        val bytesPerSample = bits / 8
+        val frames = dataLen / (bytesPerSample * channels)
+        val out = ShortArray(frames)
+        for (f in 0 until frames) {
+            var sum = 0.0
+            for (c in 0 until channels) {
+                val off = dataStart + (f * channels + c) * bytesPerSample
+                sum += when {
+                    format == 3 && bits == 32 -> bb.getFloat(off) * 32767.0
+                    bits == 16 -> bb.getShort(off).toDouble()
+                    bits == 24 -> ((b[off + 2].toInt() shl 8) or (b[off + 1].toInt() and 0xff)).toDouble()
+                    bits == 32 -> (bb.getInt(off) shr 16).toDouble()
+                    else -> 0.0
+                }
+            }
+            out[f] = (sum / channels).coerceIn(-32768.0, 32767.0).toInt().toShort()
+        }
+        return Wav(out, rate)
     }
 
     private fun readPcm16(path: String): ShortArray {
@@ -170,12 +286,14 @@ class MainActivity : AppCompatActivity() {
         val keys = IntArray(n)
         val beats = DoubleArray(n)
         val lengths = DoubleArray(n)
+        val velocities = FloatArray(n)
         var end = 0.0
         for (i in 0 until n) {
             val note = notes.getJSONObject(i)
             keys[i] = note.getInt("key")
             beats[i] = note.getDouble("beat")
             lengths[i] = note.getDouble("length")
+            velocities[i] = note.optDouble("velocity", 0.8).toFloat()
             end = maxOf(end, beats[i] + lengths[i])
         }
 
@@ -183,7 +301,7 @@ class MainActivity : AppCompatActivity() {
         scoreLength = end
         // Load first: it pauses whatever was playing. Then set the tempo and
         // position (both cheap while stopped), then start if asked.
-        e.sequencerLoad(keys, beats, lengths, scorePart)
+        e.sequencerLoad(keys, beats, lengths, velocities, scorePart)
         e.sequencerSetBpm(obj.getDouble("bpm"))
         e.sequencerSeek(startBeat)
         if (play) e.sequencerPlay()
@@ -259,6 +377,21 @@ class MainActivity : AppCompatActivity() {
     // Methods the page calls as window.Android.<name>(...). They run on a
     // binder thread, so they post to the main thread.
     private inner class JavaScriptInterface {
+        // How many of the four drum samples are loaded, or -1 while they are still loading.
+        @JavascriptInterface
+        fun drumKitLoaded(): Int = drumsLoaded
+
+        // The text of a lesson file in the app's assets (lessons/...). Empty if it is missing.
+        @JavascriptInterface
+        fun readLesson(path: String): String {
+            if (!path.startsWith("lessons/") || path.contains("..")) return ""
+            return try {
+                assets.open(path).bufferedReader().use { it.readText() }
+            } catch (_: Exception) {
+                ""
+            }
+        }
+
         @JavascriptInterface
         fun playExercise(json: String) {
             handler.post { loadScore(json, 0.0, true) }
@@ -322,6 +455,22 @@ class MainActivity : AppCompatActivity() {
             handler.post { voiceDemo.play() }
         }
 
+        // Opens the microphone for pitch readings during the scale, asking for permission first.
+        @JavascriptInterface
+        fun listenForPitch() {
+            handler.post {
+                val granted = ContextCompat.checkSelfPermission(
+                    this@MainActivity, Manifest.permission.RECORD_AUDIO
+                ) == PackageManager.PERMISSION_GRANTED
+                if (granted) {
+                    voiceDemo.startListening()
+                } else {
+                    listenAfterPermission = true
+                    micPermission.launch(Manifest.permission.RECORD_AUDIO)
+                }
+            }
+        }
+
         @JavascriptInterface
         fun stopVoice() {
             handler.post {
@@ -358,5 +507,18 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val SAMPLE_RATE = 48000
         private const val TICK_MS = 10L
+        private const val DRUM_WAIT_MS = 8000L
+
+        // The GSCW drum kit used by the lessons and the drum demo. Keep in step with lesson.js (DRUM_KEYS).
+        // The key each drum plays on is in the piano sampler, below the piano's range.
+        private const val DRUM_BASE =
+            "https://raw.githubusercontent.com/gregharvey/drum-samples/master/GSCW%20Drums%20Kit%201%20Samples/"
+        private val DRUM_FILES = listOf(
+            24 to "Kick-V01-Yamaha-16x16.wav",
+            25 to "SNARE-V01-CustomWorks-6x13.wav",
+            26 to "HHats-CL-V01-SABIAN-AAX.wav",
+            27 to "Ride-V01-ROBMOR-SABIAN-22.wav",
+            28 to "TOM13-V01-StarClassic-13x13.wav",
+        )
     }
 }

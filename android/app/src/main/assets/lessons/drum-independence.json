@@ -1,0 +1,909 @@
+{
+  "schemaVersion": 1,
+  "id": "drum-independence",
+  "title": "Hand and Foot Independence",
+  "section": "Drums",
+  "level": "Intermediate",
+  "description": "The right hand keeps the ride on the eighths, the right foot keeps the bass on the quarters, and the left hand moves the snare through eight bars.",
+  "meter": {
+    "beats": 4,
+    "beatType": 4
+  },
+  "tempo": {
+    "bpm": 100,
+    "min": 40,
+    "max": 200
+  },
+  "repeat": 0,
+  "bars": [
+    {
+      "label": "Left hand 1"
+    },
+    {
+      "label": "Left hand 2"
+    },
+    {
+      "label": "Left hand 3"
+    },
+    {
+      "label": "Left hand 4"
+    },
+    {
+      "label": "Left hand 5"
+    },
+    {
+      "label": "Left hand 6"
+    },
+    {
+      "label": "Left hand 7"
+    },
+    {
+      "label": "Left hand 8"
+    }
+  ],
+  "events": [
+    {
+      "part": "drums",
+      "beat": 0,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 0,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 0.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 1,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 1,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 1,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.9
+    },
+    {
+      "part": "drums",
+      "beat": 1.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 2,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 2,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 2.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 3,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 3,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 3,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.9
+    },
+    {
+      "part": "drums",
+      "beat": 3.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 4,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 4,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 4.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 5,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 5.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 5.5,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.9
+    },
+    {
+      "part": "drums",
+      "beat": 6,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 6,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 6.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 7,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 7,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 7,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.9
+    },
+    {
+      "part": "drums",
+      "beat": 7.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 8,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 8,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 8.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 9,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 9,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 9,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.9
+    },
+    {
+      "part": "drums",
+      "beat": 9.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 10,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 10,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 10.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 10.75,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.9
+    },
+    {
+      "part": "drums",
+      "beat": 11,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 11,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 11,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.9
+    },
+    {
+      "part": "drums",
+      "beat": 11.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 12,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 12,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 12.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 12.75,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.9
+    },
+    {
+      "part": "drums",
+      "beat": 13,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 13,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 13,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.9
+    },
+    {
+      "part": "drums",
+      "beat": 13.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 14,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 14,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 14.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 15,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 15,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 15,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.9
+    },
+    {
+      "part": "drums",
+      "beat": 15.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 16,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 16,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 16.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 16.5,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.9
+    },
+    {
+      "part": "drums",
+      "beat": 17,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 17,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 17.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 17.5,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.9
+    },
+    {
+      "part": "drums",
+      "beat": 18,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 18,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 18.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 18.5,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.9
+    },
+    {
+      "part": "drums",
+      "beat": 19,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 19,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 19.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 19.5,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.9
+    },
+    {
+      "part": "drums",
+      "beat": 20,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 20,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 20.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 21,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 21,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 21,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.9
+    },
+    {
+      "part": "drums",
+      "beat": 21.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 21.75,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.9
+    },
+    {
+      "part": "drums",
+      "beat": 22,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 22,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 22.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 23,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 23,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 23,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.9
+    },
+    {
+      "part": "drums",
+      "beat": 23.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 23.75,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.9
+    },
+    {
+      "part": "drums",
+      "beat": 24,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 24,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 24.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 25,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 25,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 25,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.9
+    },
+    {
+      "part": "drums",
+      "beat": 25.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 26,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 26,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 26,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.9
+    },
+    {
+      "part": "drums",
+      "beat": 26.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 27,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 27,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 27,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.9
+    },
+    {
+      "part": "drums",
+      "beat": 27.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 28,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 28,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 28.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 29,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 29,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 29.25,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.9
+    },
+    {
+      "part": "drums",
+      "beat": 29.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 30,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 30,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 30,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.9
+    },
+    {
+      "part": "drums",
+      "beat": 30.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    },
+    {
+      "part": "drums",
+      "beat": 31,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 31,
+      "length": 0.25,
+      "drum": "kick",
+      "velocity": 1
+    },
+    {
+      "part": "drums",
+      "beat": 31,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.9
+    },
+    {
+      "part": "drums",
+      "beat": 31.25,
+      "length": 0.25,
+      "drum": "snare",
+      "velocity": 0.9
+    },
+    {
+      "part": "drums",
+      "beat": 31.5,
+      "length": 0.25,
+      "drum": "ride",
+      "velocity": 0.6
+    }
+  ],
+  "views": [
+    {
+      "type": "drumGrid",
+      "rows": [
+        "ride",
+        "kick",
+        "snare"
+      ],
+      "labels": {
+        "ride": "Right hand",
+        "kick": "Right foot",
+        "snare": "Left hand"
+      }
+    }
+  ],
+  "controls": {}
+}

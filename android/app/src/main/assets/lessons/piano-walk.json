@@ -1,0 +1,504 @@
+{
+  "schemaVersion": 1,
+  "id": "piano-walk",
+  "title": "Major Scale Walk",
+  "section": "Piano",
+  "level": "Intermediate",
+  "description": "Seven major scales, each a half step above the last, going up and down: C up, D flat down, D up, E flat down, E up, F down, G flat up.",
+  "tempo": {
+    "bpm": 100,
+    "min": 40,
+    "max": 200
+  },
+  "meter": {
+    "beats": 4,
+    "beatType": 4,
+    "showTimeSignature": false
+  },
+  "key": {
+    "tonic": "C",
+    "signature": "C"
+  },
+  "swing": false,
+  "repeat": 1,
+  "measures": [
+    {
+      "label": "C",
+      "caption": "C major, ascending",
+      "events": [
+        {
+          "type": "note",
+          "offsetQuarterNotes": "0",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "C4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "1",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "D4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "2",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "E4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "F4"
+        }
+      ]
+    },
+    {
+      "caption": "C major, ascending",
+      "events": [
+        {
+          "type": "note",
+          "offsetQuarterNotes": "0",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "G4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "1",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "A4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "2",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "B4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "C5"
+        }
+      ]
+    },
+    {
+      "label": "D flat",
+      "caption": "D flat major, descending",
+      "events": [
+        {
+          "type": "note",
+          "offsetQuarterNotes": "0",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "Db5"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "1",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "C5"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "2",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "Bb4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "Ab4"
+        }
+      ]
+    },
+    {
+      "caption": "D flat major, descending",
+      "events": [
+        {
+          "type": "note",
+          "offsetQuarterNotes": "0",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "Gb4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "1",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "F4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "2",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "Eb4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "Db4"
+        }
+      ]
+    },
+    {
+      "label": "D",
+      "caption": "D major, ascending",
+      "events": [
+        {
+          "type": "note",
+          "offsetQuarterNotes": "0",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "D4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "1",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "E4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "2",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "F#4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "G4"
+        }
+      ]
+    },
+    {
+      "caption": "D major, ascending",
+      "events": [
+        {
+          "type": "note",
+          "offsetQuarterNotes": "0",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "A4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "1",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "B4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "2",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "C#5"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "D5"
+        }
+      ]
+    },
+    {
+      "label": "E flat",
+      "caption": "E flat major, descending",
+      "events": [
+        {
+          "type": "note",
+          "offsetQuarterNotes": "0",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "Eb5"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "1",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "D5"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "2",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "C5"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "Bb4"
+        }
+      ]
+    },
+    {
+      "caption": "E flat major, descending",
+      "events": [
+        {
+          "type": "note",
+          "offsetQuarterNotes": "0",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "Ab4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "1",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "G4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "2",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "F4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "Eb4"
+        }
+      ]
+    },
+    {
+      "label": "E",
+      "caption": "E major, ascending",
+      "events": [
+        {
+          "type": "note",
+          "offsetQuarterNotes": "0",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "E4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "1",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "F#4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "2",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "G#4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "A4"
+        }
+      ]
+    },
+    {
+      "caption": "E major, ascending",
+      "events": [
+        {
+          "type": "note",
+          "offsetQuarterNotes": "0",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "B4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "1",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "C#5"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "2",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "D#5"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "E5"
+        }
+      ]
+    },
+    {
+      "label": "F",
+      "caption": "F major, descending",
+      "events": [
+        {
+          "type": "note",
+          "offsetQuarterNotes": "0",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "F5"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "1",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "E5"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "2",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "D5"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "C5"
+        }
+      ]
+    },
+    {
+      "caption": "F major, descending",
+      "events": [
+        {
+          "type": "note",
+          "offsetQuarterNotes": "0",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "Bb4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "1",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "A4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "2",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "G4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "F4"
+        }
+      ]
+    },
+    {
+      "label": "G flat",
+      "caption": "G flat major, ascending",
+      "events": [
+        {
+          "type": "note",
+          "offsetQuarterNotes": "0",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "Gb4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "1",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "Ab4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "2",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "Bb4"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "Cb5"
+        }
+      ]
+    },
+    {
+      "caption": "G flat major, ascending",
+      "events": [
+        {
+          "type": "note",
+          "offsetQuarterNotes": "0",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "Db5"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "1",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "Eb5"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "2",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "F5"
+        },
+        {
+          "type": "note",
+          "offsetQuarterNotes": "3",
+          "durationQuarterNotes": "1",
+          "notationType": "quarter",
+          "pitch": "Gb5"
+        }
+      ]
+    }
+  ],
+  "views": [
+    {
+      "type": "sheet"
+    },
+    {
+      "type": "barLabel"
+    }
+  ],
+  "controls": {}
+}

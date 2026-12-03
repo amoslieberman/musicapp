@@ -1,0 +1,576 @@
+{
+  "schemaVersion": 1,
+  "id": "backing-track",
+  "title": "Backing Track",
+  "section": "Backing Tracks",
+  "level": "Intermediate",
+  "description": "A swing beat with piano comping over Dm7, G7, Cmaj7, Cmaj7.",
+  "meter": {
+    "beats": 4,
+    "beatType": 4
+  },
+  "tempo": {
+    "bpm": 120,
+    "min": 60,
+    "max": 200
+  },
+  "swing": true,
+  "repeat": 8,
+  "bars": [
+    {
+      "label": "Dm7"
+    },
+    {
+      "label": "G7"
+    },
+    {
+      "label": "Cmaj7"
+    },
+    {
+      "label": "Cmaj7"
+    }
+  ],
+  "events": [
+    {
+      "part": "drums",
+      "beat": 0,
+      "length": 0.5,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 1,
+      "length": 0.5,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 2,
+      "length": 0.5,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 3,
+      "length": 0.5,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 1.6666666666666665,
+      "length": 0.3,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 3.6666666666666665,
+      "length": 0.3,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 1,
+      "length": 0.3,
+      "drum": "hat",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 3,
+      "length": 0.3,
+      "drum": "hat",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 0,
+      "length": 0.5,
+      "drum": "kick",
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 0,
+      "length": 0.8,
+      "pitch": 65,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 0,
+      "length": 0.8,
+      "pitch": 69,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 0,
+      "length": 0.8,
+      "pitch": 72,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 0,
+      "length": 0.8,
+      "pitch": 76,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 1.6666666666666665,
+      "length": 0.8,
+      "pitch": 65,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 1.6666666666666665,
+      "length": 0.8,
+      "pitch": 69,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 1.6666666666666665,
+      "length": 0.8,
+      "pitch": 72,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 1.6666666666666665,
+      "length": 0.8,
+      "pitch": 76,
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 4,
+      "length": 0.5,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 5,
+      "length": 0.5,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 6,
+      "length": 0.5,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 7,
+      "length": 0.5,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 5.666666666666667,
+      "length": 0.3,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 7.666666666666667,
+      "length": 0.3,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 5,
+      "length": 0.3,
+      "drum": "hat",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 7,
+      "length": 0.3,
+      "drum": "hat",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 4,
+      "length": 0.5,
+      "drum": "kick",
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 4,
+      "length": 0.8,
+      "pitch": 59,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 4,
+      "length": 0.8,
+      "pitch": 65,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 4,
+      "length": 0.8,
+      "pitch": 69,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 4,
+      "length": 0.8,
+      "pitch": 76,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 5.666666666666667,
+      "length": 0.8,
+      "pitch": 59,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 5.666666666666667,
+      "length": 0.8,
+      "pitch": 65,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 5.666666666666667,
+      "length": 0.8,
+      "pitch": 69,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 5.666666666666667,
+      "length": 0.8,
+      "pitch": 76,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 6.666666666666667,
+      "length": 0.8,
+      "pitch": 59,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 6.666666666666667,
+      "length": 0.8,
+      "pitch": 65,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 6.666666666666667,
+      "length": 0.8,
+      "pitch": 69,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 6.666666666666667,
+      "length": 0.8,
+      "pitch": 76,
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 8,
+      "length": 0.5,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 9,
+      "length": 0.5,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 10,
+      "length": 0.5,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 11,
+      "length": 0.5,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 9.666666666666666,
+      "length": 0.3,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 11.666666666666666,
+      "length": 0.3,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 9,
+      "length": 0.3,
+      "drum": "hat",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 11,
+      "length": 0.3,
+      "drum": "hat",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 8,
+      "length": 0.5,
+      "drum": "kick",
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 8,
+      "length": 0.8,
+      "pitch": 64,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 8,
+      "length": 0.8,
+      "pitch": 67,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 8,
+      "length": 0.8,
+      "pitch": 71,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 8,
+      "length": 0.8,
+      "pitch": 74,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 9.666666666666666,
+      "length": 0.8,
+      "pitch": 64,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 9.666666666666666,
+      "length": 0.8,
+      "pitch": 67,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 9.666666666666666,
+      "length": 0.8,
+      "pitch": 71,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 9.666666666666666,
+      "length": 0.8,
+      "pitch": 74,
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 12,
+      "length": 0.5,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 13,
+      "length": 0.5,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 14,
+      "length": 0.5,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 15,
+      "length": 0.5,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 13.666666666666666,
+      "length": 0.3,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 15.666666666666666,
+      "length": 0.3,
+      "drum": "ride",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 13,
+      "length": 0.3,
+      "drum": "hat",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 15,
+      "length": 0.3,
+      "drum": "hat",
+      "velocity": 0.8
+    },
+    {
+      "part": "drums",
+      "beat": 12,
+      "length": 0.5,
+      "drum": "kick",
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 12,
+      "length": 0.8,
+      "pitch": 64,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 12,
+      "length": 0.8,
+      "pitch": 67,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 12,
+      "length": 0.8,
+      "pitch": 71,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 12,
+      "length": 0.8,
+      "pitch": 74,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 13.666666666666666,
+      "length": 0.8,
+      "pitch": 64,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 13.666666666666666,
+      "length": 0.8,
+      "pitch": 67,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 13.666666666666666,
+      "length": 0.8,
+      "pitch": 71,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 13.666666666666666,
+      "length": 0.8,
+      "pitch": 74,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 14.666666666666666,
+      "length": 0.8,
+      "pitch": 64,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 14.666666666666666,
+      "length": 0.8,
+      "pitch": 67,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 14.666666666666666,
+      "length": 0.8,
+      "pitch": 71,
+      "velocity": 0.8
+    },
+    {
+      "part": "piano",
+      "beat": 14.666666666666666,
+      "length": 0.8,
+      "pitch": 74,
+      "velocity": 0.8
+    }
+  ],
+  "views": [
+    {
+      "type": "barLabel"
+    },
+    {
+      "type": "drumKit"
+    }
+  ],
+  "controls": {}
+}
